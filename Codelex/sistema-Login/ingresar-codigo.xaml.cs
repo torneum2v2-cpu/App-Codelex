@@ -11,6 +11,8 @@ namespace Codelex
     public partial class IngresarCodigo : VentanaCodelex
     {
         private const int LONGITUD_CODIGO = 5;
+        // Contraseña de aplicación de Gmail con la que se envía el código (pegarla entre las comillas).
+        private const string CLAVE_CORREO = "PEGUE_AQUI_LA_CLAVE_DE_APLICACION";
         private const int SEGUNDOS_REENVIO = 30;
         private readonly TextBox[] casillas;
         private readonly DispatcherTimer temporizador = new() { Interval = TimeSpan.FromSeconds(1) };
@@ -139,14 +141,6 @@ namespace Codelex
             {
                 codigo = RandomNumberGenerator.GetInt32(0, 100000).ToString("D5");
 
-                string? p = Environment.GetEnvironmentVariable("CODELEX_CLAVE_CORREO");
-                if (string.IsNullOrEmpty(p))
-                {
-                    codigo = "";
-                    mostrarErrorCodigo("Falta configurar la variable de entorno CODELEX_CLAVE_CORREO.");
-                    return;
-                }
-
                 using (MailMessage message = new MailMessage())
                 using (SmtpClient smtp = new SmtpClient("smtp.gmail.com", 587))
                 {
@@ -158,7 +152,7 @@ namespace Codelex
 
                     smtp.EnableSsl = true;
                     smtp.UseDefaultCredentials = false;
-                    smtp.Credentials = new NetworkCredential("codelex1hn@gmail.com", p);
+                    smtp.Credentials = new NetworkCredential("codelex1hn@gmail.com", CLAVE_CORREO);
                     smtp.DeliveryMethod = SmtpDeliveryMethod.Network;
                     await smtp.SendMailAsync(message);
                 }

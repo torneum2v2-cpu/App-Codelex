@@ -131,8 +131,31 @@ namespace Codelex
 
             foreach (DataRow fila in empleados.Rows)
             {
-                lstEmpleadosDisponibles.Items.Add(new ItemLista(Convert.ToInt32(fila["empleado_id"]), "" + fila["nombre_completo"], ""));
+                string texto = "" + fila["nombre_completo"];
+
+                // Un empleado en otra orden "En proceso" puede quedar en una orden pendiente, pero no pasarla a "En proceso".
+                if (Convert.ToInt32(fila["ocupado"]) == 1)
+                    texto += "  (en otra orden en proceso)";
+
+                lstEmpleadosDisponibles.Items.Add(new ItemLista(Convert.ToInt32(fila["empleado_id"]), texto, ""));
             }
+
+            mostrarPersonasNecesarias();
+        }
+
+        /// <summary>
+        /// Muestra cuántos empleados pide la cotización como mínimo y cuántos lleva asignados.
+        /// </summary>
+        private void mostrarPersonasNecesarias()
+        {
+            if (personasNecesarias <= 0)
+            {
+                lblPersonasNecesarias.Text = "";
+                return;
+            }
+
+            lblPersonasNecesarias.Text = "La cotización necesita al menos " + personasNecesarias + " empleados (puede asignar más). Asignados: "
+                                         + lstEmpleadosAsignados.Items.Count + ".";
         }
 
         /// <summary>
@@ -188,6 +211,7 @@ namespace Codelex
 
             origen.Items.Remove(item);
             destino.Items.Add(item);
+            mostrarPersonasNecesarias();
         }
 
         /// <summary>
@@ -279,7 +303,7 @@ namespace Codelex
                     personasNecesarias = Convert.ToInt32(fila["cantidad"]);
             }
 
-            lblPersonasNecesarias.Text = "La cotización necesita " + personasNecesarias + " empleados.";
+            mostrarPersonasNecesarias();
         }
 
         /// <summary>

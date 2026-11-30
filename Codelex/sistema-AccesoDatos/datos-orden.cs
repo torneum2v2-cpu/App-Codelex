@@ -284,7 +284,7 @@ namespace Codelex.AccesoDatos
                 if (datos.empleados.Count == 0)
                     return "Asigne al menos un empleado.";
                 if (datos.empleados.Count < datos.personasNecesarias)
-                    return "La cotización necesita " + datos.personasNecesarias + " empleados. Asigne más.";
+                    return "La cotización necesita al menos " + datos.personasNecesarias + " empleados. Asigne más.";
                 if (datos.turno.Trim() == "")
                     return "Seleccione el turno.";
                 string pisoArea = primerError(requerido(datos.pisoArea, "Escriba el piso o área."), revisarLargo(datos.pisoArea, "El piso o área", 0, 20));

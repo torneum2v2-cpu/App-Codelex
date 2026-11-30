@@ -1688,16 +1688,21 @@ BEGIN
 END
 GO
 
+-- Personal que se puede asignar a una orden: activos y de cargo operativo (los supervisores y administradores no salen).
+-- ocupado = 1 si ya esta en una orden "En proceso": se puede dejar en una orden Pendiente, pero no pasarla a "En proceso".
 CREATE OR ALTER PROCEDURE sp_ListarEmpleadosOrden
 AS
 BEGIN
 	SET NOCOUNT ON;
 
 	SELECT e.empleado_id,
-		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo
+		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo,
+		   CAST(dbo.fn_EmpleadoEnProceso(e.empleado_id, '') AS INT) AS ocupado
 	FROM empleados e
+	INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+	INNER JOIN roles r ON r.rol_id = ca.rol_id
 	WHERE e.estado_empleado = 1
-	  AND dbo.fn_EmpleadoEnProceso(e.empleado_id, '') = 0
+	  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
 	ORDER BY e.nombre_empleado, e.apellido_empleado;
 END
 GO
@@ -1865,7 +1870,10 @@ BEGIN
 		   'Empleados necesarios' AS nombre,
 		   ISNULL(MAX(d.cantidad_personas), 0) AS cantidad,
 		   (SELECT COUNT(1) FROM empleados e
+			INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+			INNER JOIN roles r ON r.rol_id = ca.rol_id
 			WHERE e.estado_empleado = 1
+			  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
 			  AND dbo.fn_EmpleadoEnProceso(e.empleado_id, '') = 0) AS disponible
 	FROM detalles_cotizacion d
 	WHERE d.cotizacion_id = @cotizacion_id
@@ -2112,9 +2120,14 @@ BEGIN
 		RETURN;
 	END
 
-	IF EXISTS (SELECT 1 FROM @empleados WHERE empleado_id = @supervisor_id)
+	-- Solo personal operativo: los supervisores y administradores no se asignan como empleados de la orden.
+	IF EXISTS (SELECT 1 FROM @empleados x
+			   INNER JOIN empleados e ON e.empleado_id = x.empleado_id
+			   INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+			   INNER JOIN roles r ON r.rol_id = ca.rol_id
+			   WHERE r.nombre_rol IN ('Usuario Medio', 'Usuario Avanzado'))
 	BEGIN
-		SET @mensaje = 'El supervisor no puede ser tambien empleado de la orden.';
+		SET @mensaje = 'Solo se puede asignar personal operativo a la orden.';
 		RETURN;
 	END
 
@@ -2128,7 +2141,7 @@ BEGIN
 
 	IF (SELECT COUNT(1) FROM @empleados) < @cantidad_personas
 	BEGIN
-		SET @mensaje = 'La cotizacion necesita ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
+		SET @mensaje = 'La cotizacion necesita al menos ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
 		RETURN;
 	END
 
@@ -2139,16 +2152,8 @@ BEGIN
 		RETURN;
 	END
 
-	SELECT TOP 1 @nombre = LTRIM(RTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')))
-	FROM @empleados x
-	INNER JOIN empleados e ON e.empleado_id = x.empleado_id
-	WHERE dbo.fn_EmpleadoEnProceso(x.empleado_id, '') = 1;
-
-	IF @nombre IS NOT NULL
-	BEGIN
-		SET @mensaje = LEFT(@nombre + ' esta en una orden en proceso.', 100);
-		RETURN;
-	END
+	-- La orden nace Pendiente: un empleado ocupado en otra orden "En proceso" se puede dejar aqui.
+	-- La regla de una sola orden en proceso por empleado se revisa al pasar la orden a "En proceso".
 
 	SET @nombre = NULL;
 

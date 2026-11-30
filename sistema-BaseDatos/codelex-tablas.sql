@@ -173,7 +173,6 @@ IF OBJECT_ID('actividades') IS NULL
 CREATE TABLE actividades
 (
 	actividad_id INT PRIMARY KEY IDENTITY,
-	servicio_id INT FOREIGN KEY REFERENCES servicios(servicio_id),
 	descripcion VARCHAR(50),
 	frecuencia VARCHAR(50),
 	precio MONEY
@@ -495,6 +494,23 @@ CREATE TABLE actividad_equipos
 	actividad_id INT NOT NULL FOREIGN KEY REFERENCES actividades(actividad_id),
 	nombre_equipo VARCHAR(50) NOT NULL,
 	CONSTRAINT PK_ACTIVIDAD_EQUIPOS PRIMARY KEY (actividad_id, nombre_equipo)
+)
+GO
+
+IF OBJECT_ID('unidades_medida') IS NULL
+CREATE TABLE unidades_medida
+(
+	unidad_medida_id INT PRIMARY KEY IDENTITY,
+	nombre_unidad VARCHAR(20) NOT NULL CONSTRAINT UQ_UNIDADES_MEDIDA_nombre UNIQUE
+)
+GO
+
+IF OBJECT_ID('servicio_actividades') IS NULL
+CREATE TABLE servicio_actividades
+(
+	servicio_id INT NOT NULL CONSTRAINT FK_SERVICIO_ACTIVIDADES_SERVICIOS REFERENCES servicios(servicio_id),
+	actividad_id INT NOT NULL CONSTRAINT FK_SERVICIO_ACTIVIDADES_ACTIVIDADES REFERENCES actividades(actividad_id),
+	CONSTRAINT PK_SERVICIO_ACTIVIDADES PRIMARY KEY (servicio_id, actividad_id)
 )
 GO
 
@@ -1051,11 +1067,18 @@ INSERT INTO servicios (nombre_servicio)
 SELECT s.nombre FROM @servicios s
 WHERE NOT EXISTS (SELECT 1 FROM servicios x WHERE x.nombre_servicio = s.nombre);
 
-INSERT INTO actividades (servicio_id, descripcion, frecuencia, precio, unidad, rendimiento)
-SELECT sv.servicio_id, a.descripcion, NULL, NULL, a.unidad, a.rendimiento
+INSERT INTO actividades (descripcion, frecuencia, precio, unidad, rendimiento)
+SELECT a.descripcion, NULL, NULL, a.unidad, a.rendimiento
 FROM @act a
-INNER JOIN servicios sv ON sv.nombre_servicio = a.servicio
 WHERE NOT EXISTS (SELECT 1 FROM actividades x WHERE x.descripcion = a.descripcion);
+
+-- Solo la primera vez: después cada servicio se arma desde la pantalla Servicios y actividades.
+IF NOT EXISTS (SELECT 1 FROM servicio_actividades)
+	INSERT INTO servicio_actividades (servicio_id, actividad_id)
+	SELECT sv.servicio_id, x.actividad_id
+	FROM @act a
+	INNER JOIN servicios sv ON sv.nombre_servicio = a.servicio
+	INNER JOIN actividades x ON x.descripcion = a.descripcion;
 
 UPDATE x
 SET x.unidad = a.unidad, x.rendimiento = a.rendimiento
@@ -1121,6 +1144,19 @@ SELECT x.actividad_id, a.equipo
 FROM @ae a
 INNER JOIN actividades x ON x.descripcion = a.actividad
 WHERE NOT EXISTS (SELECT 1 FROM actividad_equipos y WHERE y.actividad_id = x.actividad_id);
+GO
+
+-- Unidades de medida para las actividades (se pueden agregar más desde la pantalla de actividades)
+INSERT INTO unidades_medida (nombre_unidad)
+SELECT v.nombre
+FROM (VALUES ('m²'), ('metro lineal'), ('unidad'), ('hora'), ('baños'), ('escritorios'), ('equipos'), ('muebles'), ('salas'), ('papeleras'), ('tanques')) v(nombre)
+WHERE NOT EXISTS (SELECT 1 FROM unidades_medida u WHERE u.nombre_unidad = v.nombre);
+
+INSERT INTO unidades_medida (nombre_unidad)
+SELECT DISTINCT LTRIM(RTRIM(a.unidad))
+FROM actividades a
+WHERE ISNULL(LTRIM(RTRIM(a.unidad)), '') <> ''
+  AND NOT EXISTS (SELECT 1 FROM unidades_medida u WHERE u.nombre_unidad = LTRIM(RTRIM(a.unidad)));
 GO
 
 SET NOEXEC OFF;

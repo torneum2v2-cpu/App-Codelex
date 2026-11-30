@@ -1550,14 +1550,15 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	SELECT actividad_id,
-		   ISNULL(servicio_id, 0) AS servicio_id,
-		   ISNULL(descripcion, '') +
-		   CASE WHEN ISNULL(frecuencia, '') = '' THEN '' ELSE ' (' + frecuencia + ')' END AS texto,
-		   ISNULL(descripcion, '') AS nombre,
-		   ISNULL(unidad, 'unidad') AS unidad
-	FROM actividades
-	ORDER BY descripcion;
+	SELECT a.actividad_id,
+		   sa.servicio_id,
+		   ISNULL(a.descripcion, '') +
+		   CASE WHEN ISNULL(a.frecuencia, '') = '' THEN '' ELSE ' (' + a.frecuencia + ')' END AS texto,
+		   ISNULL(a.descripcion, '') AS nombre,
+		   ISNULL(a.unidad, 'unidad') AS unidad
+	FROM actividades a
+	INNER JOIN servicio_actividades sa ON sa.actividad_id = a.actividad_id
+	ORDER BY a.descripcion;
 END
 GO
 
@@ -2780,7 +2781,8 @@ END
 GO
 
 -- Servicios y actividades
--- Un servicio agrupa actividades. Cada actividad necesita rangos de personas, al menos un producto y al menos un equipo.
+-- Las actividades son independientes: una actividad puede estar suelta o en varios servicios, y un servicio reúne varias actividades.
+-- Cada actividad necesita rangos de personas, al menos un producto y al menos un equipo.
 
 CREATE OR ALTER PROCEDURE sp_ListarServiciosGestion
 AS
@@ -2789,7 +2791,7 @@ BEGIN
 
 	SELECT s.servicio_id,
 		   ISNULL(s.nombre_servicio, '') AS nombre_servicio,
-		   (SELECT COUNT(*) FROM actividades a WHERE a.servicio_id = s.servicio_id) AS cantidad_actividades
+		   (SELECT COUNT(*) FROM servicio_actividades sa WHERE sa.servicio_id = s.servicio_id) AS cantidad_actividades
 	FROM servicios s
 	ORDER BY s.nombre_servicio;
 END
@@ -2802,7 +2804,7 @@ BEGIN
 
 	SELECT s.servicio_id, s.nombre_servicio
 	FROM servicios s
-	WHERE EXISTS (SELECT 1 FROM actividades a WHERE a.servicio_id = s.servicio_id)
+	WHERE EXISTS (SELECT 1 FROM servicio_actividades sa WHERE sa.servicio_id = s.servicio_id)
 	ORDER BY s.nombre_servicio;
 END
 GO
@@ -2874,12 +2876,6 @@ BEGIN
 		RETURN;
 	END
 
-	IF EXISTS (SELECT 1 FROM actividades WHERE servicio_id = @servicio_id)
-	BEGIN
-		SET @mensaje = 'Primero elimine las actividades del servicio.';
-		RETURN;
-	END
-
 	IF EXISTS (SELECT 1 FROM cotizaciones WHERE servicio_id = @servicio_id)
 	   OR EXISTS (SELECT 1 FROM ordenes WHERE servicio_id = @servicio_id)
 	BEGIN
@@ -2887,6 +2883,8 @@ BEGIN
 		RETURN;
 	END
 
+	-- Las actividades del servicio no se borran: quedan sueltas o en otros servicios
+	DELETE FROM servicio_actividades WHERE servicio_id = @servicio_id;
 	DELETE FROM servicios WHERE servicio_id = @servicio_id;
 
 	SET @resultado = 1;
@@ -2901,18 +2899,108 @@ BEGIN
 	SET NOCOUNT ON;
 
 	SELECT a.actividad_id,
-		   ISNULL(a.servicio_id, 0) AS servicio_id,
-		   ISNULL(s.nombre_servicio, '') AS nombre_servicio,
 		   ISNULL(a.descripcion, '') AS descripcion,
 		   ISNULL(a.unidad, '') AS unidad,
 		   ISNULL(a.rendimiento, 0) AS rendimiento,
+		   ISNULL((SELECT STRING_AGG(s.nombre_servicio, ', ') WITHIN GROUP (ORDER BY s.nombre_servicio)
+				   FROM servicio_actividades sa
+				   INNER JOIN servicios s ON s.servicio_id = sa.servicio_id
+				   WHERE sa.actividad_id = a.actividad_id), '') AS servicios,
 		   (SELECT COUNT(*) FROM actividad_rangos r WHERE r.actividad_id = a.actividad_id) AS cantidad_rangos,
 		   (SELECT COUNT(*) FROM actividad_productos p WHERE p.actividad_id = a.actividad_id) AS cantidad_productos,
 		   (SELECT COUNT(*) FROM actividad_equipos e WHERE e.actividad_id = a.actividad_id) AS cantidad_equipos
 	FROM actividades a
-	LEFT JOIN servicios s ON s.servicio_id = a.servicio_id
-	WHERE ISNULL(@servicio_id, 0) = 0 OR a.servicio_id = @servicio_id
-	ORDER BY s.nombre_servicio, a.descripcion;
+	WHERE ISNULL(@servicio_id, 0) = 0
+	   OR EXISTS (SELECT 1 FROM servicio_actividades sa WHERE sa.servicio_id = @servicio_id AND sa.actividad_id = a.actividad_id)
+	ORDER BY a.descripcion;
+END
+GO
+
+-- Actividades que todavía no están en el servicio (para reutilizarlas)
+CREATE OR ALTER PROCEDURE sp_ListarActividadesDisponibles
+	@servicio_id INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT a.actividad_id,
+		   ISNULL(a.descripcion, '') AS descripcion,
+		   ISNULL(a.unidad, '') AS unidad
+	FROM actividades a
+	WHERE NOT EXISTS (SELECT 1 FROM servicio_actividades sa
+					  WHERE sa.servicio_id = @servicio_id AND sa.actividad_id = a.actividad_id)
+	ORDER BY a.descripcion;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_AgregarActividadServicio
+	@servicio_id INT,
+	@actividad_id INT,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
+	BEGIN
+		SET @mensaje = 'El servicio no existe.';
+		RETURN;
+	END
+
+	IF NOT EXISTS (SELECT 1 FROM actividades WHERE actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad no existe.';
+		RETURN;
+	END
+
+	IF EXISTS (SELECT 1 FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad ya está en el servicio.';
+		RETURN;
+	END
+
+	INSERT INTO servicio_actividades (servicio_id, actividad_id) VALUES (@servicio_id, @actividad_id);
+
+	SET @resultado = 1;
+	SET @mensaje = 'Actividad agregada al servicio.';
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_QuitarActividadServicio
+	@servicio_id INT,
+	@actividad_id INT,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad no está en el servicio.';
+		RETURN;
+	END
+
+	DELETE FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id;
+
+	SET @resultado = 1;
+	SET @mensaje = 'Actividad quitada del servicio. La actividad no se borró.';
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_ListarUnidadesMedida
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT nombre_unidad FROM unidades_medida ORDER BY nombre_unidad;
 END
 GO
 
@@ -3012,9 +3100,9 @@ BEGIN
 	SET @descripcion = LTRIM(RTRIM(ISNULL(@descripcion, '')));
 	SET @unidad = LTRIM(RTRIM(ISNULL(@unidad, '')));
 
-	IF NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
+	IF ISNULL(@servicio_id, 0) <> 0 AND NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
 	BEGIN
-		SET @mensaje = 'Elija el servicio de la actividad.';
+		SET @mensaje = 'El servicio no existe.';
 		RETURN;
 	END
 
@@ -3026,7 +3114,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM actividades WHERE descripcion = @descripcion AND actividad_id <> ISNULL(@actividad_id, 0))
 	BEGIN
-		SET @mensaje = 'Ya existe una actividad con ese nombre.';
+		SET @mensaje = 'Ya existe una actividad con ese nombre. Búsquela y agréguela al servicio.';
 		RETURN;
 	END
 
@@ -3119,16 +3207,20 @@ BEGIN
 
 		IF ISNULL(@actividad_id, 0) = 0
 		BEGIN
-			INSERT INTO actividades (servicio_id, descripcion, frecuencia, precio, unidad, rendimiento)
-			VALUES (@servicio_id, @descripcion, NULL, NULL, @unidad, @rendimiento);
+			INSERT INTO actividades (descripcion, frecuencia, precio, unidad, rendimiento)
+			VALUES (@descripcion, NULL, NULL, @unidad, @rendimiento);
 
 			SET @id_guardado = CAST(SCOPE_IDENTITY() AS INT);
 			SET @mensaje = 'Actividad registrada correctamente.';
+
+			-- Si se creó desde un servicio, queda agregada a ese servicio
+			IF ISNULL(@servicio_id, 0) <> 0
+				INSERT INTO servicio_actividades (servicio_id, actividad_id) VALUES (@servicio_id, @id_guardado);
 		END
 		ELSE
 		BEGIN
 			UPDATE actividades
-			SET servicio_id = @servicio_id, descripcion = @descripcion, unidad = @unidad, rendimiento = @rendimiento
+			SET descripcion = @descripcion, unidad = @unidad, rendimiento = @rendimiento
 			WHERE actividad_id = @actividad_id;
 
 			DELETE FROM actividad_rangos WHERE actividad_id = @actividad_id;
@@ -3155,6 +3247,10 @@ BEGIN
 
 		INSERT INTO actividad_equipos (actividad_id, nombre_equipo)
 		SELECT @id_guardado, nombre_equipo FROM @equipos;
+
+		-- Una unidad nueva queda disponible para las demás actividades
+		IF NOT EXISTS (SELECT 1 FROM unidades_medida WHERE nombre_unidad = @unidad)
+			INSERT INTO unidades_medida (nombre_unidad) VALUES (@unidad);
 
 		COMMIT TRANSACTION;
 		SET @resultado = 1;
@@ -3196,6 +3292,7 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
+		DELETE FROM servicio_actividades WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_rangos WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_productos WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_equipos WHERE actividad_id = @actividad_id;

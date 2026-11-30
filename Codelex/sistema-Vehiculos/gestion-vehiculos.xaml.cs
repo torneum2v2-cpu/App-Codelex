@@ -64,7 +64,7 @@ namespace Codelex
 
                 if (tabla.Rows.Count == 0)
                 {
-                    MensajeCodelex.mostrar(this, "Vehículos", "No se encontró el vehículo.", false);
+                    mostrarAviso("No se encontró el vehículo.");
                     return;
                 }
 
@@ -192,7 +192,7 @@ namespace Codelex
                 bool guardado = vehiculoBD.actualizarVehiculo(
                     vehiculoActual, txtPlaca.Text, txtMarca.Text, txtModelo.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Vehículos", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {
@@ -225,7 +225,7 @@ namespace Codelex
             else
                 pregunta = "¿Desea desactivar el vehículo " + placaActual + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Vehículos", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -233,7 +233,7 @@ namespace Codelex
                 string mensaje;
                 bool guardado = vehiculoBD.cambiarEstadoVehiculo(vehiculoActual, nuevoEstado, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Vehículos", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {

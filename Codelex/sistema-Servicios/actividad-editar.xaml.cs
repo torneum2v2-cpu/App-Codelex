@@ -26,6 +26,7 @@ namespace Codelex
         public ActividadEditar(int servicioInicial, DataRow? actividad)
         {
             InitializeComponent();
+            tituloMensajes = "Servicios";
 
             this.servicioInicial = servicioInicial;
             this.actividad = actividad;
@@ -57,7 +58,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -186,7 +187,7 @@ namespace Codelex
 
             if (!servicioBD.agregarRango(datos.rangos, txtDesde.Text, txtHasta.Text, txtPersonas.Text, out mensaje))
             {
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, false);
+                mostrarAviso(mensaje);
                 return;
             }
 
@@ -220,13 +221,13 @@ namespace Codelex
 
             if (item == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Elija un producto.", false);
+                mostrarAviso("Elija un producto.");
                 return;
             }
 
             if (!servicioBD.agregarProducto(datos.productos, item.id, nombreSinTipo(item), item.tipo, txtCantidadProducto.Text, out mensaje))
             {
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, false);
+                mostrarAviso(mensaje);
                 return;
             }
 
@@ -264,7 +265,7 @@ namespace Codelex
             string mensaje;
 
             if (!servicioBD.agregarProducto(datos.productos, 0, ventana.nombre, ventana.tipo, ventana.cantidad, out mensaje))
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, false);
+                mostrarAviso(mensaje);
         }
 
         /// <summary>
@@ -294,7 +295,7 @@ namespace Codelex
 
             if (!servicioBD.agregarEquipo(datos.equipos, nombre, out mensaje))
             {
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, false);
+                mostrarAviso(mensaje);
                 return;
             }
 
@@ -318,7 +319,7 @@ namespace Codelex
             string mensaje;
 
             if (!servicioBD.agregarEquipo(datos.equipos, ventana.nombre, out mensaje))
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, false);
+                mostrarAviso(mensaje);
         }
 
         /// <summary>
@@ -343,7 +344,7 @@ namespace Codelex
 
             if (fila == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione " + texto + " de la tabla.", false);
+                mostrarAviso("Seleccione " + texto + " de la tabla.");
                 return;
             }
 
@@ -365,7 +366,7 @@ namespace Codelex
 
                 if (txtRendimiento.Text.Trim() != "" && !servicioBD.leerDecimal(txtRendimiento.Text, out rendimiento))
                 {
-                    MensajeCodelex.mostrar(this, "Servicios", "El rendimiento no es un número válido.", false);
+                    mostrarAviso("El rendimiento no es un número válido.");
                     return;
                 }
 
@@ -379,7 +380,7 @@ namespace Codelex
 
                 bool guardado = servicioBD.guardarActividad(datos, out mensaje, out idGuardado);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {
@@ -389,7 +390,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

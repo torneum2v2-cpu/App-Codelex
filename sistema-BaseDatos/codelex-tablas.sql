@@ -830,6 +830,70 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ASISTENCIAS_empleado_f
 	CREATE INDEX IX_ASISTENCIAS_empleado_fecha ON asistencias(empleado_id, fecha_asistencia);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDEN_ACTIVIDADES_actividad' AND object_id = OBJECT_ID('orden_actividades'))
+	CREATE INDEX IX_ORDEN_ACTIVIDADES_actividad ON orden_actividades(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DETALLES_COTIZACION_actividad' AND object_id = OBJECT_ID('detalles_cotizacion'))
+	CREATE INDEX IX_DETALLES_COTIZACION_actividad ON detalles_cotizacion(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_SERVICIO_ACTIVIDADES_actividad' AND object_id = OBJECT_ID('servicio_actividades'))
+	CREATE INDEX IX_SERVICIO_ACTIVIDADES_actividad ON servicio_actividades(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_servicio' AND object_id = OBJECT_ID('ordenes'))
+	CREATE INDEX IX_ORDENES_servicio ON ordenes(servicio_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_locacion' AND object_id = OBJECT_ID('ordenes'))
+	CREATE INDEX IX_ORDENES_locacion ON ordenes(locacion_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_servicio' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_servicio ON cotizaciones(servicio_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_locacion' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_locacion ON cotizaciones(locacion_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_usuario' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_usuario ON cotizaciones(usuario_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_proveedor' AND object_id = OBJECT_ID('compras'))
+	CREATE INDEX IX_COMPRAS_proveedor ON compras(proveedor_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_PRODUCTOS_compra' AND object_id = OBJECT_ID('compras_productos'))
+	CREATE INDEX IX_COMPRAS_PRODUCTOS_compra ON compras_productos(compra_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_EQUIPOS_compra' AND object_id = OBJECT_ID('compras_equipos'))
+	CREATE INDEX IX_COMPRAS_EQUIPOS_compra ON compras_equipos(compra_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ABONO_CUOTAS_cuota' AND object_id = OBJECT_ID('abono_cuotas'))
+	CREATE INDEX IX_ABONO_CUOTAS_cuota ON abono_cuotas(cuota_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ACTIVIDAD_PRODUCTOS_producto' AND object_id = OBJECT_ID('actividad_productos'))
+	CREATE INDEX IX_ACTIVIDAD_PRODUCTOS_producto ON actividad_productos(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDEN_PRODUCTOS_producto' AND object_id = OBJECT_ID('orden_productos'))
+	CREATE INDEX IX_ORDEN_PRODUCTOS_producto ON orden_productos(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AJUSTES_INVENTARIO_producto' AND object_id = OBJECT_ID('ajustes_inventario'))
+	CREATE INDEX IX_AJUSTES_INVENTARIO_producto ON ajustes_inventario(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EQUIPOS_estado' AND object_id = OBJECT_ID('equipos'))
+	CREATE INDEX IX_EQUIPOS_estado ON equipos(estado_equipo_id);
+GO
+
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_BITACORAS_fecha' AND object_id = OBJECT_ID('bitacoras'))
 	CREATE INDEX IX_BITACORAS_fecha ON bitacoras(fecha_bitacora);
 GO

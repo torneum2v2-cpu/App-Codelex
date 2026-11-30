@@ -162,18 +162,18 @@ namespace Codelex
                 string error = inventarioBD.validarAjuste(productoActual, tipo, txtCantidad.Text, txtMotivo.Text, out cantidad);
                 if (error != "")
                 {
-                    MensajeCodelex.mostrar(this, "Ajustar inventario", error, false);
+                    mostrarAviso(error);
                     return;
                 }
 
                 string pregunta = "¿Registrar este ajuste? El stock del producto cambiará y el ajuste no se puede deshacer.";
-                if (!MensajeCodelex.preguntar(this, "Ajustar inventario", pregunta))
+                if (!preguntar(pregunta))
                     return;
 
                 string mensaje;
                 bool guardado = inventarioBD.ajustarInventario(productoActual, tipo, txtCantidad.Text, txtMotivo.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Ajustar inventario", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {

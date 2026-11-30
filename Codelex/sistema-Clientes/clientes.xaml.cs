@@ -84,7 +84,7 @@ namespace Codelex
 
                 if (tabla.Rows.Count == 0)
                 {
-                    MensajeCodelex.mostrar(this, "Clientes", "No se encontró el cliente.", false);
+                    mostrarAviso("No se encontró el cliente.");
                     return;
                 }
 
@@ -254,7 +254,7 @@ namespace Codelex
             else
                 pregunta = "¿Desea desactivar el cliente " + txtNombre.Text + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Clientes", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -286,7 +286,7 @@ namespace Codelex
         {
             if (clienteActual == "")
             {
-                MensajeCodelex.mostrar(this, "Clientes", "Seleccione un cliente de la tabla.", true);
+                mostrarMensaje(true, "Seleccione un cliente de la tabla.");
                 return;
             }
 

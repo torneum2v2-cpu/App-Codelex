@@ -16,6 +16,7 @@ namespace Codelex
         public NuevoProveedor()
         {
             InitializeComponent();
+            tituloMensajes = "Inventario";
         }
 
         /// <summary>
@@ -54,7 +55,7 @@ namespace Codelex
                 bool guardado = inventarioBD.insertarProveedor(txtNombre.Text, txtTelefono.Text, txtCorreo.Text,
                                                                out mensaje, out idNuevo);
 
-                MensajeCodelex.mostrar(this, "Inventario", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {
@@ -64,7 +65,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Inventario", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

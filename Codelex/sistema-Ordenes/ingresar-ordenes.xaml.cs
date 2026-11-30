@@ -436,7 +436,7 @@ namespace Codelex
 
                 bool guardada = ordenBD.guardarOrden(datos, out mensaje, out ordenId);
 
-                MensajeCodelex.mostrar(this, "Órdenes", mensaje, guardada);
+                mostrarMensaje(guardada, mensaje);
 
                 if (guardada)
                     Close();
@@ -456,7 +456,7 @@ namespace Codelex
         {
             if (clienteRtn != "")
             {
-                if (!MensajeCodelex.preguntar(this, "Órdenes", "¿Desea cancelar la orden? Se perderán los datos ingresados."))
+                if (!preguntar("¿Desea cancelar la orden? Se perderán los datos ingresados."))
                     return;
             }
 

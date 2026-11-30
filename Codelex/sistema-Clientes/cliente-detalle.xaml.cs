@@ -39,7 +39,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Detalle del cliente", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -52,7 +52,7 @@ namespace Codelex
 
             if (tabla.Rows.Count == 0)
             {
-                MensajeCodelex.mostrar(this, "Detalle del cliente", "No se encontró el cliente.", false);
+                mostrarAviso("No se encontró el cliente.");
                 return;
             }
 

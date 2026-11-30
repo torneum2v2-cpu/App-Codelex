@@ -111,6 +111,16 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
+        /// Busca solo los clientes activos que coinciden con el texto (para elegir uno desde otra pantalla).
+        /// </summary>
+        /// <param name="texto">Texto a buscar en identificación, empresa y nombre.</param>
+        /// <returns>Tabla con los clientes activos encontrados.</returns>
+        public DataTable buscarClientesActivos(string texto)
+        {
+            return buscarClientes(texto, "", "ACTIVOS");
+        }
+
+        /// <summary>
         /// Obtiene cliente.
         /// </summary>
         /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>

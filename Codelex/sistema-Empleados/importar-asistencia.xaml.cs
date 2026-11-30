@@ -50,7 +50,7 @@ namespace Codelex
                 {
                     btnImportar.IsEnabled = false;
                     txtResumen.Text = problema;
-                    MensajeCodelex.mostrar(this, "Importar asistencia", problema, false);
+                    mostrarAviso(problema);
                     return;
                 }
 
@@ -98,7 +98,7 @@ namespace Codelex
             try
             {
                 File.WriteAllText(dialogo.FileName, asistenciaBD.textoPlantilla(), new UTF8Encoding(true));
-                MensajeCodelex.mostrar(this, "Importar asistencia", "Ejemplo guardado. Cambie las identidades y las fechas por las reales.", true);
+                mostrarMensaje(true, "Ejemplo guardado. Cambie las identidades y las fechas por las reales.");
             }
             catch (Exception ex)
             {
@@ -114,7 +114,7 @@ namespace Codelex
         private void importarClic(object sender, RoutedEventArgs e)
         {
             string pregunta = "¿Importar " + filas.Rows.Count + " registros de asistencia? Se guardan todos juntos y no se pueden deshacer desde el programa.";
-            if (!MensajeCodelex.preguntar(this, "Importar asistencia", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try

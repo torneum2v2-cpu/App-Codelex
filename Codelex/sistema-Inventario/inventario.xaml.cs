@@ -18,6 +18,7 @@ namespace Codelex
         public Inventario()
         {
             InitializeComponent();
+            tituloMensajes = "Inventario";
         }
 
         /// <summary>
@@ -44,7 +45,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Inventario", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

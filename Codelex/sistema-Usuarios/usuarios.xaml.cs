@@ -262,11 +262,24 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void buscarEmpleadoClic(object sender, RoutedEventArgs e)
         {
-            ElegirEmpleado ventana = new ElegirEmpleado();
+            OpcionesElegir opciones = new OpcionesElegir();
+            opciones.titulo = "Buscar empleado";
+            opciones.subtitulo = "Elija el empleado al que le dará acceso al sistema.";
+            opciones.ayudaBusqueda = "Escriba un nombre, apellido o identidad y presione Enter";
+            opciones.textoResultado = "Empleados disponibles";
+            opciones.nota = "Solo aparecen empleados que todavía no tienen usuario. Doble clic para elegir.";
+            opciones.ancho = 820;
+            opciones.buscar = usuarioBD.buscarEmpleadosSinUsuario;
+            opciones.columnas.Add(new ColumnaLista("Nombre", "nombre_empleado", 1, false));
+            opciones.columnas.Add(new ColumnaLista("Apellido", "apellido_empleado", 1, false));
+            opciones.columnas.Add(new ColumnaLista("Identidad", "identidad", 1.2, false));
+            opciones.columnas.Add(new ColumnaLista("Cargo", "nombre_cargo", 1, false));
+
+            ElegirDeLista ventana = new ElegirDeLista(opciones);
             ventana.Owner = this;
 
-            if (ventana.ShowDialog() == true && ventana.empleadoElegido != null)
-                cargarEmpleado(ventana.empleadoElegido);
+            if (ventana.ShowDialog() == true && ventana.elegido != null)
+                cargarEmpleado(ventana.elegido);
         }
 
         /// <summary>
@@ -279,7 +292,7 @@ namespace Codelex
             string error = validarFormulario(true);
             if (error != "")
             {
-                MensajeCodelex.mostrar(this, "Usuarios", error, false);
+                mostrarAviso(error);
                 return;
             }
 
@@ -317,7 +330,7 @@ namespace Codelex
             string error = validarFormulario(false);
             if (error != "")
             {
-                MensajeCodelex.mostrar(this, "Usuarios", error, false);
+                mostrarAviso(error);
                 return;
             }
 
@@ -357,7 +370,7 @@ namespace Codelex
 
             if (!nuevoEstado && usuarioActual == Sesion.UsuarioId)
             {
-                MensajeCodelex.mostrar(this, "Usuarios", "No puedes desactivar tu propio usuario.", false);
+                mostrarAviso("No puedes desactivar tu propio usuario.");
                 return;
             }
 
@@ -367,7 +380,7 @@ namespace Codelex
             else
                 pregunta = "¿Desea desactivar el usuario " + txtUsuario.Text + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Usuarios", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try

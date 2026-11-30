@@ -75,7 +75,7 @@ namespace Codelex
 
                 if (tabla.Rows.Count == 0)
                 {
-                    MensajeCodelex.mostrar(this, "Empleados", "No se encontró el empleado.", false);
+                    mostrarAviso("No se encontró el empleado.");
                     return;
                 }
 
@@ -278,7 +278,7 @@ namespace Codelex
             else
                 pregunta = "¿Desea desactivar al empleado " + nombre + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Empleados", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -310,7 +310,7 @@ namespace Codelex
         {
             if (empleadoActual == 0)
             {
-                MensajeCodelex.mostrar(this, "Empleados", "Seleccione un empleado de la tabla.", false);
+                mostrarAviso("Seleccione un empleado de la tabla.");
                 return;
             }
 

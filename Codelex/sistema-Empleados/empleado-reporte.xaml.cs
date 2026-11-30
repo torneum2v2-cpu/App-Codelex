@@ -197,7 +197,7 @@ namespace Codelex
             string problema = Validacion.validarRangoFechas(dpDesde.SelectedDate, dpHasta.SelectedDate);
             if (problema != "")
             {
-                MensajeCodelex.mostrar(this, "Reporte del empleado", problema, false);
+                mostrarAviso(problema);
                 return;
             }
 
@@ -268,7 +268,7 @@ namespace Codelex
                 sb.AppendLine(txtTotalOrdenes.Text.Replace(":", ";"));
 
                 System.IO.File.WriteAllText(dialogo.FileName, sb.ToString(), new UTF8Encoding(true));
-                MensajeCodelex.mostrar(this, "Reporte del empleado", "Reporte exportado correctamente.", true);
+                mostrarMensaje(true, "Reporte exportado correctamente.");
             }
             catch (Exception ex)
             {
@@ -315,7 +315,7 @@ namespace Codelex
                 }
 
                 dialogo.PrintVisual(areaReporte, "Reporte del empleado");
-                MensajeCodelex.mostrar(this, "Reporte del empleado", "El reporte se envió a la impresora.", true);
+                mostrarMensaje(true, "El reporte se envió a la impresora.");
             }
             catch (Exception ex)
             {

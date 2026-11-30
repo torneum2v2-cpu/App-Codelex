@@ -198,7 +198,7 @@ namespace Codelex.FacturasCotizaciones
 
                 bool guardada = facturaBD.guardarFactura(datos, out mensaje, out facturaId);
 
-                MensajeCodelex.mostrar(this, "Facturas", mensaje, guardada);
+                mostrarMensaje(guardada, mensaje);
 
                 if (guardada)
                     Close();

@@ -87,6 +87,25 @@ namespace Codelex
         }
 
         /// <summary>
+        /// Muestra un aviso de que algo no se pudo hacer (con el título de esta pantalla).
+        /// </summary>
+        /// <param name="mensaje">Texto del aviso.</param>
+        protected void mostrarAviso(string mensaje)
+        {
+            MensajeCodelex.mostrar(this, tituloMensajes, mensaje, false);
+        }
+
+        /// <summary>
+        /// Hace una pregunta de sí o no al usuario (con el título de esta pantalla).
+        /// </summary>
+        /// <param name="pregunta">Texto de la pregunta.</param>
+        /// <returns>true si el usuario contestó que sí; false en caso contrario.</returns>
+        protected bool preguntar(string pregunta)
+        {
+            return MensajeCodelex.preguntar(this, tituloMensajes, pregunta);
+        }
+
+        /// <summary>
         /// Muestra un mensaje con el error ocurrido.
         /// </summary>
         /// <param name="ex">Excepción que se produjo.</param>

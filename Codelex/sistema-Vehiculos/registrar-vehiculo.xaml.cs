@@ -14,6 +14,7 @@ namespace Codelex
         public RegistrarVehiculo()
         {
             InitializeComponent();
+            tituloMensajes = "Vehículos";
         }
 
         /// <summary>
@@ -61,7 +62,7 @@ namespace Codelex
 
                 bool guardado = vehiculoBD.insertarVehiculo(txtPlaca.Text, txtMarca.Text, txtModelo.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Vehículos", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {
@@ -70,7 +71,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Vehículos", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

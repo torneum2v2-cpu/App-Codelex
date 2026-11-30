@@ -18,6 +18,7 @@ namespace Codelex
         public Servicios()
         {
             InitializeComponent();
+            tituloMensajes = "Servicios";
         }
 
         /// <summary>
@@ -62,7 +63,7 @@ namespace Codelex
             catch (Exception ex)
             {
                 cargando = false;
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -85,7 +86,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -143,14 +144,14 @@ namespace Codelex
 
                 bool guardado = servicioBD.guardarServicio(servicioActual, txtServicio.Text, out mensaje, out idGuardado);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                     cargarServicios(idGuardado);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -163,12 +164,12 @@ namespace Codelex
         {
             if (servicioActual == 0)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione un servicio de la tabla.", false);
+                mostrarAviso("Seleccione un servicio de la tabla.");
                 return;
             }
 
             string pregunta = "¿Eliminar el servicio " + txtServicio.Text + "?";
-            if (!MensajeCodelex.preguntar(this, "Servicios", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -176,14 +177,14 @@ namespace Codelex
                 string mensaje;
                 bool eliminado = servicioBD.eliminarServicio(servicioActual, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, eliminado);
+                mostrarMensaje(eliminado, mensaje);
 
                 if (eliminado)
                     cargarServicios(0);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -218,7 +219,7 @@ namespace Codelex
 
             if (fila == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione una actividad de la tabla.", false);
+                mostrarAviso("Seleccione una actividad de la tabla.");
                 return;
             }
 
@@ -291,7 +292,7 @@ namespace Codelex
 
             if (item == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Elija la actividad que quiere agregar.", false);
+                mostrarAviso("Elija la actividad que quiere agregar.");
                 return;
             }
 
@@ -300,14 +301,14 @@ namespace Codelex
                 string mensaje;
                 bool agregada = servicioBD.agregarActividadAServicio(servicioActual, item.id, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, agregada);
+                mostrarMensaje(agregada, mensaje);
 
                 if (agregada)
                     cargarServicios(servicioActual);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -322,13 +323,13 @@ namespace Codelex
 
             if (servicioActual == 0 || fila == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Elija un servicio y una actividad de la tabla.", false);
+                mostrarAviso("Elija un servicio y una actividad de la tabla.");
                 return;
             }
 
             string pregunta = "¿Quitar la actividad " + fila["descripcion"] + " del servicio " + txtServicio.Text
                               + "? La actividad no se borra.";
-            if (!MensajeCodelex.preguntar(this, "Servicios", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -336,14 +337,14 @@ namespace Codelex
                 string mensaje;
                 bool quitada = servicioBD.quitarActividadDeServicio(servicioActual, Convert.ToInt32(fila["actividad_id"]), out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, quitada);
+                mostrarMensaje(quitada, mensaje);
 
                 if (quitada)
                     cargarServicios(servicioActual);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -353,12 +354,12 @@ namespace Codelex
 
             if (fila == null)
             {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione una actividad de la tabla.", false);
+                mostrarAviso("Seleccione una actividad de la tabla.");
                 return;
             }
 
             string pregunta = "¿Eliminar la actividad " + fila["descripcion"] + "?";
-            if (!MensajeCodelex.preguntar(this, "Servicios", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -366,14 +367,14 @@ namespace Codelex
                 string mensaje;
                 bool eliminada = servicioBD.eliminarActividad(Convert.ToInt32(fila["actividad_id"]), out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, eliminada);
+                mostrarMensaje(eliminada, mensaje);
 
                 if (eliminada)
                     cargarServicios(servicioActual);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

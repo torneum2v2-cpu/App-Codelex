@@ -174,7 +174,7 @@ namespace Codelex
             string problema = Validacion.validarRangoFechas(dpDesde.SelectedDate, dpHasta.SelectedDate);
             if (problema != "")
             {
-                MensajeCodelex.mostrar(this, "Reportes", problema, false);
+                mostrarAviso(problema);
                 return;
             }
 
@@ -218,7 +218,7 @@ namespace Codelex
 
             if (tabla == null)
             {
-                MensajeCodelex.mostrar(this, "Reportes", errorBD, false);
+                mostrarAviso(errorBD);
                 return;
             }
 
@@ -711,7 +711,7 @@ namespace Codelex
         {
             if (datos.Rows.Count == 0)
             {
-                MensajeCodelex.mostrar(this, "Reportes", "No hay datos para exportar. Genera un reporte con resultados primero.", false);
+                mostrarAviso("No hay datos para exportar. Genera un reporte con resultados primero.");
                 return;
             }
 
@@ -744,7 +744,7 @@ namespace Codelex
                     sb.AppendLine(string.Join(";", columnasCsv.Select(c => celda(fila[c.Columna]))));
 
                 System.IO.File.WriteAllText(dialogo.FileName, sb.ToString(), new UTF8Encoding(true));
-                MensajeCodelex.mostrar(this, "Reportes", "Reporte exportado correctamente.", true);
+                mostrarMensaje(true, "Reporte exportado correctamente.");
             }
             catch (Exception ex)
             {
@@ -761,7 +761,7 @@ namespace Codelex
         {
             if (datos.Rows.Count == 0)
             {
-                MensajeCodelex.mostrar(this, "Reportes", "No hay datos para imprimir. Genera un reporte con resultados primero.", false);
+                mostrarAviso("No hay datos para imprimir. Genera un reporte con resultados primero.");
                 return;
             }
 

@@ -21,6 +21,7 @@ namespace Codelex
         public SeleccionarCotizacion(string rtn)
         {
             InitializeComponent();
+            tituloMensajes = "Seleccionar cotización";
             rtnCliente = rtn;
         }
 
@@ -65,7 +66,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Seleccionar cotización", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -76,7 +77,7 @@ namespace Codelex
         {
             if (dgCotizaciones.SelectedItem == null)
             {
-                MensajeCodelex.mostrar(this, "Seleccionar cotización", "Seleccione una cotización de la tabla.", false);
+                mostrarAviso("Seleccione una cotización de la tabla.");
                 return;
             }
 
@@ -85,7 +86,7 @@ namespace Codelex
 
             if (motivo != "")
             {
-                MensajeCodelex.mostrar(this, "Seleccionar cotización", motivo, false);
+                mostrarAviso(motivo);
                 return;
             }
 

@@ -136,7 +136,7 @@ namespace Codelex
                 bool guardado = gestionBD.marcarActividad(ordenId, item.ActividadId, hecha, out mensaje);
 
                 if (!guardado)
-                    MensajeCodelex.mostrar(this, "Control de calidad", mensaje, false);
+                    mostrarAviso(mensaje);
 
                 cargarActividades();
             }
@@ -157,13 +157,13 @@ namespace Codelex
             string error = gestionBD.validarControl(actividades, txtNota.Text);
             if (error != "")
             {
-                MensajeCodelex.mostrar(this, "Control de calidad", error, false);
+                mostrarAviso(error);
                 return;
             }
 
             string pregunta = "¿Aprobar el control de calidad y completar la orden " + ordenId + "?\n\n"
                               + "Los equipos asignados quedarán libres y la orden ya no podrá cambiar de estado.";
-            if (!MensajeCodelex.preguntar(this, "Control de calidad", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -171,7 +171,7 @@ namespace Codelex
                 string mensaje;
                 bool aprobado = gestionBD.completarConControl(ordenId, actividades, txtNota.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Control de calidad", mensaje, aprobado);
+                mostrarMensaje(aprobado, mensaje);
 
                 if (aprobado)
                 {

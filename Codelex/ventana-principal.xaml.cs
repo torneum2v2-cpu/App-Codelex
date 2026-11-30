@@ -92,9 +92,13 @@ namespace Codelex
                         Close();
                         return;
                     }
-
+                    /*
                     VerificarTelefono verificacion = new VerificarTelefono(usuarioDAL, recordar, password);
                     verificacion.Show();
+                    Close(); */
+                    Sesion.iniciar(usuarioDAL);
+                    Menu menu = new Menu();
+                    menu.Show();
                     Close();
                 }
                 else

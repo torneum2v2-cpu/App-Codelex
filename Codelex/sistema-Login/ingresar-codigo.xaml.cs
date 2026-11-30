@@ -12,7 +12,7 @@ namespace Codelex
     {
         private const int LONGITUD_CODIGO = 5;
         // Contraseña de aplicación de Gmail con la que se envía el código (pegarla entre las comillas).
-        private const string CLAVE_CORREO = "PEGUE_AQUI_LA_CLAVE_DE_APLICACION";
+        private const string CLAVE_CORREO = "vkds dwtb vmtk dldo";
         private const int SEGUNDOS_REENVIO = 30;
         private readonly TextBox[] casillas;
         private readonly DispatcherTimer temporizador = new() { Interval = TimeSpan.FromSeconds(1) };

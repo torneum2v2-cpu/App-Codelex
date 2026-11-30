@@ -58,6 +58,7 @@ namespace Codelex
             { "Vehiculos", NivelAcceso.Avanzado },
             { "GestionVehiculos", NivelAcceso.Avanzado },
             { "Empleados", NivelAcceso.Avanzado },
+            { "ImportarAsistencia", NivelAcceso.Avanzado },
             { "Inventario", NivelAcceso.Avanzado },
             { "Servicios", NivelAcceso.Avanzado },
             { "Usuarios", NivelAcceso.Avanzado },
@@ -418,6 +419,7 @@ namespace Codelex
             {
                 encabezado("Empleados", "Elige qué deseas gestionar.");
                 opciones.Add(new OpcionMenu("Registro de empleados", "Registra empleados y consulta su asistencia.", ICONO_EMPLEADOS, "Empleados"));
+                opciones.Add(new OpcionMenu("Importar asistencia", "Carga las horas trabajadas de todos los empleados desde un archivo CSV.", ICONO_REPORTES, "ImportarAsistencia"));
             }
             else if (clave == "inventario")
             {
@@ -495,6 +497,8 @@ namespace Codelex
                 abrirModulo(new Servicios());
             else if (destino == "Empleados")
                 abrirModulo(new Empleados());
+            else if (destino == "ImportarAsistencia")
+                abrirModulo(new ImportarAsistencia());
             else if (destino == "Locaciones")
                 abrirModulo(new IngresarLocacion());
             else if (destino == "Reportes")

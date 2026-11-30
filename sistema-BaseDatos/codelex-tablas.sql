@@ -758,6 +758,17 @@ IF TYPE_ID('dbo.tipo_equipo_actividades') IS NULL
 	);
 GO
 
+IF TYPE_ID('dbo.tipo_asistencia_importar') IS NULL
+	CREATE TYPE dbo.tipo_asistencia_importar AS TABLE
+	(
+		fila INT NOT NULL PRIMARY KEY,
+		identidad VARCHAR(30) NOT NULL,
+		fecha DATE NOT NULL,
+		hora_entrada TIME(0) NOT NULL,
+		hora_salida TIME(0) NOT NULL
+	);
+GO
+
 -- Índices para que las búsquedas y los reportes sigan rápidos cuando haya muchos datos
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_cliente' AND object_id = OBJECT_ID('ordenes'))

@@ -1222,6 +1222,85 @@ BEGIN
 END
 GO
 
+-- Importación de asistencia desde un CSV: primero se revisa cada fila (sin guardar nada) y después se guarda todo o nada.
+CREATE OR ALTER PROCEDURE sp_ValidarImportacionAsistencia
+	@filas dbo.tipo_asistencia_importar READONLY
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT f.fila,
+		   ISNULL(e.nombre_empleado + ' ' + e.apellido_empleado, '') AS empleado,
+		   CAST(CASE WHEN e.empleado_id IS NULL THEN 'No existe un empleado con esa identidad.'
+					 WHEN e.estado_empleado = 0 THEN 'El empleado esta inactivo.'
+					 WHEN f.fecha > CAST(GETDATE() AS DATE) THEN 'La fecha no puede ser futura.'
+					 WHEN f.hora_salida <= f.hora_entrada THEN 'La salida debe ser despues de la entrada.'
+					 WHEN EXISTS (SELECT 1 FROM @filas g WHERE g.identidad = f.identidad AND g.fecha = f.fecha AND g.fila < f.fila)
+						  THEN 'Esa persona ya aparece ese dia en el archivo.'
+					 WHEN EXISTS (SELECT 1 FROM asistencias a WHERE a.empleado_id = e.empleado_id AND a.fecha_asistencia = f.fecha)
+						  THEN 'Ya hay una asistencia registrada ese dia.'
+					 ELSE '' END AS VARCHAR(100)) AS problema
+	FROM @filas f
+	LEFT JOIN empleados e ON e.identidad = f.identidad
+	ORDER BY f.fila;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_ImportarAsistencia
+	@filas dbo.tipo_asistencia_importar READONLY,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM @filas)
+	BEGIN
+		SET @mensaje = 'El archivo no tiene filas para importar.';
+		RETURN;
+	END
+
+	CREATE TABLE #revision (fila INT, empleado VARCHAR(100), problema VARCHAR(100));
+	INSERT INTO #revision EXEC sp_ValidarImportacionAsistencia @filas;
+
+	DECLARE @fila INT = NULL;
+	DECLARE @problema VARCHAR(100) = '';
+
+	SELECT TOP 1 @fila = fila, @problema = problema FROM #revision WHERE problema <> '' ORDER BY fila;
+
+	IF @fila IS NOT NULL
+	BEGIN
+		SET @mensaje = LEFT('Fila ' + CAST(@fila AS VARCHAR(10)) + ': ' + @problema, 100);
+		RETURN;
+	END
+
+	BEGIN TRY
+		BEGIN TRANSACTION;
+
+		INSERT INTO asistencias (empleado_id, fecha_asistencia, hora_entrada, hora_salida)
+		SELECT e.empleado_id, f.fecha, f.hora_entrada, f.hora_salida
+		FROM @filas f
+		INNER JOIN empleados e ON e.identidad = f.identidad;
+
+		DECLARE @cantidad INT = @@ROWCOUNT;
+
+		COMMIT TRANSACTION;
+
+		SET @resultado = 1;
+		SET @mensaje = 'Se importaron ' + CAST(@cantidad AS VARCHAR(10)) + ' registros de asistencia.';
+	END TRY
+	BEGIN CATCH
+		IF @@TRANCOUNT > 0
+			ROLLBACK TRANSACTION;
+
+		SET @mensaje = LEFT('No se pudo importar: ' + ERROR_MESSAGE(), 100);
+	END CATCH
+END
+GO
+
 CREATE OR ALTER PROCEDURE sp_OrdenesPorEmpleado
 	@empleado_id INT,
 	@desde DATE,
@@ -4457,6 +4536,38 @@ BEGIN
 END
 GO
 
+-- Días del rango con las horas que se esperan: lunes a viernes 8 horas y sábado 4 (44 horas por semana, jornada diurna de Honduras).
+CREATE OR ALTER FUNCTION dbo.fn_DiasLaborales (@desde DATE, @hasta DATE)
+RETURNS TABLE
+AS
+RETURN
+(
+	SELECT d.fecha,
+		   CASE DATEDIFF(DAY, '19000101', d.fecha) % 7
+				WHEN 5 THEN CAST(4 AS DECIMAL(4, 1))
+				WHEN 6 THEN CAST(0 AS DECIMAL(4, 1))
+				ELSE CAST(8 AS DECIMAL(4, 1)) END AS horas
+	FROM (SELECT TOP (CASE WHEN @hasta >= @desde THEN DATEDIFF(DAY, @desde, @hasta) + 1 ELSE 0 END)
+				 DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, @desde) AS fecha
+		  FROM sys.all_objects a CROSS JOIN sys.all_objects b) d
+);
+GO
+
+-- Indicador de horas: Cumple (95% o más), Aceptable (75% a 94%), Bajo (menos de 75%) o Sin asistencia.
+CREATE OR ALTER FUNCTION dbo.fn_IndicadorHoras (@horas DECIMAL(10, 2), @esperadas DECIMAL(10, 2))
+RETURNS VARCHAR(20)
+AS
+BEGIN
+	RETURN CASE WHEN ISNULL(@horas, 0) <= 0 THEN 'Sin asistencia'
+				WHEN ISNULL(@esperadas, 0) <= 0 THEN 'Cumple'
+				WHEN @horas * 100.0 / @esperadas >= 95 THEN 'Cumple'
+				WHEN @horas * 100.0 / @esperadas >= 75 THEN 'Aceptable'
+				ELSE 'Bajo' END;
+END
+GO
+
+-- Asistencia ordenada por empleado y, dentro de cada uno, por fecha.
+-- nivel 1 = resumen del empleado en el periodo (horas, esperadas, cumplimiento e indicador); nivel 2 = cada día asistido.
 CREATE OR ALTER PROCEDURE sp_ReporteAsistencia
 	@desde DATE,
 	@hasta DATE,
@@ -4465,21 +4576,66 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	SELECT a.empleado_id,
-		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS empleado,
-		   ISNULL(c.nombre_cargo, 'Sin cargo') AS nombre_cargo,
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta));
+
+	WITH base AS
+	(
+		SELECT e.empleado_id,
+			   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS empleado,
+			   ISNULL(c.nombre_cargo, 'Sin cargo') AS nombre_cargo
+		FROM empleados e
+		LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
+		WHERE (@empleado_id IS NULL OR e.empleado_id = @empleado_id)
+		  AND (e.estado_empleado = 1
+			   OR EXISTS (SELECT 1 FROM asistencias a
+						  WHERE a.empleado_id = e.empleado_id AND a.fecha_asistencia BETWEEN @desde AND @hasta))
+	),
+	asis AS
+	(
+		SELECT a.empleado_id, a.fecha_asistencia, a.hora_entrada, a.hora_salida,
+			   CASE WHEN a.hora_entrada IS NOT NULL AND a.hora_salida IS NOT NULL
+					THEN CAST(DATEDIFF(MINUTE, a.hora_entrada, a.hora_salida) / 60.0 AS DECIMAL(6, 2))
+					ELSE 0 END AS horas
+		FROM asistencias a
+		WHERE a.fecha_asistencia BETWEEN @desde AND @hasta
+	),
+	total AS
+	(
+		SELECT empleado_id, CAST(SUM(horas) AS DECIMAL(10, 2)) AS horas, COUNT(DISTINCT fecha_asistencia) AS dias
+		FROM asis
+		GROUP BY empleado_id
+	)
+	SELECT b.empleado_id, b.empleado, b.nombre_cargo,
+		   1 AS nivel,
+		   CAST('Total del periodo' AS VARCHAR(20)) AS fecha_texto,
+		   CAST(NULL AS DATE) AS fecha_asistencia,
+		   CAST('' AS VARCHAR(5)) AS hora_entrada,
+		   CAST('' AS VARCHAR(5)) AS hora_salida,
+		   CAST(ISNULL(t.horas, 0) AS DECIMAL(10, 2)) AS horas,
+		   @esperadas AS horas_esperadas,
+		   CAST(CASE WHEN @esperadas > 0 THEN ISNULL(t.horas, 0) * 100.0 / @esperadas ELSE 0 END AS DECIMAL(6, 1)) AS cumplimiento,
+		   dbo.fn_IndicadorHoras(t.horas, @esperadas) AS indicador,
+		   ISNULL(t.dias, 0) AS dias_asistidos
+	FROM base b
+	LEFT JOIN total t ON t.empleado_id = b.empleado_id
+
+	UNION ALL
+
+	SELECT b.empleado_id, b.empleado, b.nombre_cargo,
+		   2,
+		   CONVERT(VARCHAR(10), a.fecha_asistencia, 103),
 		   a.fecha_asistencia,
-		   CONVERT(VARCHAR(5), a.hora_entrada, 108) AS hora_entrada,
-		   CONVERT(VARCHAR(5), a.hora_salida, 108) AS hora_salida,
-		   CASE WHEN a.hora_entrada IS NOT NULL AND a.hora_salida IS NOT NULL
-				THEN CAST(DATEDIFF(MINUTE, a.hora_entrada, a.hora_salida) / 60.0 AS DECIMAL(6, 2))
-				ELSE 0 END AS horas
-	FROM asistencias a
-	INNER JOIN empleados e ON e.empleado_id = a.empleado_id
-	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
-	WHERE a.fecha_asistencia BETWEEN @desde AND @hasta
-	  AND (@empleado_id IS NULL OR a.empleado_id = @empleado_id)
-	ORDER BY a.fecha_asistencia, e.nombre_empleado, e.apellido_empleado;
+		   CONVERT(VARCHAR(5), a.hora_entrada, 108),
+		   CONVERT(VARCHAR(5), a.hora_salida, 108),
+		   CAST(a.horas AS DECIMAL(10, 2)),
+		   CAST(NULL AS DECIMAL(10, 2)),
+		   CAST(NULL AS DECIMAL(6, 1)),
+		   CAST('' AS VARCHAR(20)),
+		   CAST(NULL AS INT)
+	FROM base b
+	INNER JOIN asis a ON a.empleado_id = b.empleado_id
+
+	ORDER BY empleado, empleado_id, nivel, fecha_asistencia;
 END
 GO
 
@@ -4491,6 +4647,8 @@ CREATE OR ALTER PROCEDURE sp_ReporteEmpleados
 AS
 BEGIN
 	SET NOCOUNT ON;
+
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta));
 
 	SELECT e.empleado_id,
 		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo,
@@ -4510,12 +4668,19 @@ BEGIN
 										 ELSE 0 END), 0) / 60.0 AS DECIMAL(10, 2))
 			FROM asistencias a
 			WHERE a.empleado_id = e.empleado_id
-			  AND a.fecha_asistencia BETWEEN @desde AND @hasta) AS horas
+			  AND a.fecha_asistencia BETWEEN @desde AND @hasta) AS horas,
+		   @esperadas AS horas_esperadas
+	INTO #resumen
 	FROM empleados e
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
 	WHERE (@cargo_id IS NULL OR e.cargo_id = @cargo_id)
-	  AND (@estado IS NULL OR e.estado_empleado = @estado)
-	ORDER BY e.nombre_empleado, e.apellido_empleado;
+	  AND (@estado IS NULL OR e.estado_empleado = @estado);
+
+	SELECT empleado_id, nombre_completo, nombre_cargo, estado, ordenes, dias, horas, horas_esperadas,
+		   CAST(CASE WHEN horas_esperadas > 0 THEN horas * 100.0 / horas_esperadas ELSE 0 END AS DECIMAL(6, 1)) AS cumplimiento,
+		   dbo.fn_IndicadorHoras(horas, horas_esperadas) AS indicador
+	FROM #resumen
+	ORDER BY nombre_completo;
 END
 GO
 

@@ -264,7 +264,11 @@ namespace Codelex
             lstIndicadores.ItemsSource = indicadores;
             txtTituloGrafico1.Text = tituloGrafico1;
             txtTituloGrafico2.Text = tituloGrafico2;
-            txtResumen.Text = filas.Count + (filas.Count == 1 ? " registro" : " registros");
+            int cantidad = filas.Count;
+            if (t == TipoReporte.Asistencia)
+                cantidad = filas.Count(f => Convert.ToInt32(f["nivel"]) == 2);
+
+            txtResumen.Text = cantidad + (cantidad == 1 ? " registro" : " registros");
 
             mostrarBarras();
             dibujarGrafico();
@@ -309,25 +313,43 @@ namespace Codelex
         /// <param name="filas">Filas a procesar.</param>
         private void armarAsistencia(List<DataRow> filas)
         {
-            double horas = filas.Sum(f => Convert.ToDouble(f["horas"]));
-            int jornadas = filas.Count(f => Convert.ToDouble(f["horas"]) > 0);
-            int personas = filas.Select(f => Convert.ToInt32(f["empleado_id"])).Distinct().Count();
+            // nivel 1 = resumen de cada empleado en el periodo; nivel 2 = cada día asistido
+            List<DataRow> resumenes = filas.Where(f => Convert.ToInt32(f["nivel"]) == 1).ToList();
+            List<DataRow> dias = filas.Where(f => Convert.ToInt32(f["nivel"]) == 2).ToList();
+
+            double horas = resumenes.Sum(f => Convert.ToDouble(f["horas"]));
+            double esperadas = resumenes.Sum(f => Convert.ToDouble(f["horas_esperadas"]));
+            int jornadas = dias.Count(f => Convert.ToDouble(f["horas"]) > 0);
+            int cumplen = resumenes.Count(f => texto(f, "indicador") == "Cumple");
+            int aceptables = resumenes.Count(f => texto(f, "indicador") == "Aceptable");
+            int bajos = resumenes.Count(f => texto(f, "indicador") == "Bajo");
+            int sinAsistencia = resumenes.Count(f => texto(f, "indicador") == "Sin asistencia");
+
+            string cumplimiento = "0.0";
+            if (esperadas > 0)
+                cumplimiento = (horas * 100 / esperadas).ToString("0.0");
+
+            string promedio = "—";
+            if (jornadas > 0)
+                promedio = (horas / jornadas).ToString("0.00") + " h";
 
             indicadores = new List<Indicador>
             {
-                new Indicador("Horas trabajadas", horas.ToString("0.00"), "Suma de todas las jornadas"),
-                new Indicador("Registros de asistencia", filas.Count.ToString(), jornadas + " con entrada y salida"),
-                new Indicador("Promedio por jornada",
-                              jornadas == 0 ? "—" : (horas / jornadas).ToString("0.00") + " h",
-                              "Solo jornadas completas"),
-                new Indicador("Empleados con asistencia", personas.ToString(), "En el período seleccionado")
+                new Indicador("Horas trabajadas", horas.ToString("0.00"), "de " + esperadas.ToString("0") + " horas esperadas"),
+                new Indicador("Cumplimiento de horas", cumplimiento + "%", "Meta: 95% o más (44 horas por semana)"),
+                new Indicador("Empleados que cumplen", cumplen + " de " + resumenes.Count,
+                              aceptables + " aceptables, " + bajos + " bajos, " + sinAsistencia + " sin asistencia"),
+                new Indicador("Promedio por jornada", promedio, jornadas + " jornadas con entrada y salida")
             };
 
             tituloGrafico1 = "Horas trabajadas por empleado";
             tituloGrafico2 = "Horas trabajadas por fecha";
-            barras = agrupar(filas, f => texto(f, "empleado"), f => Convert.ToDouble(f["horas"]));
+            barras = resumenes
+                .Select(f => new PuntoGrafico(texto(f, "empleado"), Convert.ToDouble(f["horas"])))
+                .OrderByDescending(p => p.Valor)
+                .ToList();
 
-            List<(DateTime Fecha, double Valor)> serie = filas
+            List<(DateTime Fecha, double Valor)> serie = dias
                 .Where(f => !f.IsNull("fecha_asistencia"))
                 .Select(f => (Convert.ToDateTime(f["fecha_asistencia"]), Convert.ToDouble(f["horas"])))
                 .ToList();
@@ -341,14 +363,20 @@ namespace Codelex
         private void armarEmpleados(List<DataRow> filas)
         {
             int activos = filas.Count(f => texto(f, "estado") == "Activo");
-            int inactivos = filas.Count - activos;
             double ordenes = filas.Sum(f => Convert.ToDouble(f["ordenes"]));
+            double horas = filas.Sum(f => Convert.ToDouble(f["horas"]));
+            double esperadas = filas.Sum(f => Convert.ToDouble(f["horas_esperadas"]));
+            int atencion = filas.Count(f => texto(f, "indicador") == "Bajo" || texto(f, "indicador") == "Sin asistencia");
+
+            string cumplimiento = "0.0";
+            if (esperadas > 0)
+                cumplimiento = (horas * 100 / esperadas).ToString("0.0");
 
             indicadores = new List<Indicador>
             {
-                new Indicador("Total de empleados", filas.Count.ToString(), "Según los filtros aplicados"),
-                new Indicador("Activos", activos.ToString(), "Con acceso al sistema"),
-                new Indicador("Inactivos", inactivos.ToString(), "Dados de baja"),
+                new Indicador("Total de empleados", filas.Count.ToString(), activos + " activos y " + (filas.Count - activos) + " inactivos"),
+                new Indicador("Cumplimiento de horas", cumplimiento + "%", horas.ToString("0.00") + " de " + esperadas.ToString("0") + " horas esperadas"),
+                new Indicador("Para revisar", atencion.ToString(), "Con asistencia baja o sin asistencia"),
                 new Indicador("Órdenes atendidas", ordenes.ToString("0"), "En el período seleccionado")
             };
 
@@ -810,15 +838,17 @@ namespace Codelex
             if (t == TipoReporte.Asistencia)
                 return new List<(string, string)>
                 {
-                    ("Empleado", "empleado"), ("Cargo", "nombre_cargo"), ("Fecha", "fecha_asistencia"),
-                    ("Entrada", "hora_entrada"), ("Salida", "hora_salida"), ("Horas", "horas")
+                    ("Empleado", "empleado"), ("Cargo", "nombre_cargo"), ("Fecha", "fecha_texto"),
+                    ("Entrada", "hora_entrada"), ("Salida", "hora_salida"), ("Horas", "horas"),
+                    ("Horas esperadas", "horas_esperadas"), ("Cumplimiento %", "cumplimiento"), ("Indicador", "indicador")
                 };
 
             if (t == TipoReporte.Empleados)
                 return new List<(string, string)>
                 {
                     ("Empleado", "nombre_completo"), ("Cargo", "nombre_cargo"), ("Estado", "estado"),
-                    ("Órdenes", "ordenes"), ("Días asistidos", "dias"), ("Horas", "horas")
+                    ("Órdenes", "ordenes"), ("Días asistidos", "dias"), ("Horas", "horas"),
+                    ("Horas esperadas", "horas_esperadas"), ("Cumplimiento %", "cumplimiento"), ("Indicador", "indicador")
                 };
 
             return new List<(string, string)>

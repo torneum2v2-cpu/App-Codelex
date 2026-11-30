@@ -4,6 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 
 namespace Codelex
 {
@@ -24,6 +25,44 @@ namespace Codelex
         public VentanaCodelex()
         {
             Icon = BitmapFrame.Create(new Uri("pack://application:,,,/sistema-Comunes/codelex.ico"));
+
+            temporizadorBusqueda.Interval = TimeSpan.FromMilliseconds(300);
+            temporizadorBusqueda.Tick += temporizadorBusquedaTic;
+        }
+
+        private readonly DispatcherTimer temporizadorBusqueda = new DispatcherTimer();
+        private Action? accionPendiente = null;
+
+        /// <summary>
+        /// Ejecuta una acción (por ejemplo buscar) cuando el usuario deja de escribir por un momento,
+        /// para no consultar la base de datos con cada letra.
+        /// </summary>
+        /// <param name="accion">Método que se ejecuta cuando pasa la pausa.</param>
+        protected void buscarConRetraso(Action accion)
+        {
+            accionPendiente = accion;
+            temporizadorBusqueda.Stop();
+            temporizadorBusqueda.Start();
+        }
+
+        /// <summary>
+        /// Pasó la pausa de escritura: ejecuta la acción pendiente y muestra el error si falla.
+        /// </summary>
+        /// <param name="sender">Control que originó el evento.</param>
+        /// <param name="e">Datos del evento.</param>
+        private void temporizadorBusquedaTic(object? sender, EventArgs e)
+        {
+            temporizadorBusqueda.Stop();
+
+            try
+            {
+                if (accionPendiente != null)
+                    accionPendiente();
+            }
+            catch (Exception ex)
+            {
+                mostrarError(ex);
+            }
         }
 
         /// <summary>

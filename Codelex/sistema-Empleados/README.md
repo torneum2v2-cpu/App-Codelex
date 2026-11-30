@@ -10,12 +10,13 @@ Registrar y administrar empleados (cargo, que define el rol de su usuario; ident
 |---|---|
 | `empleados.xaml(.cs)` | Formulario y tabla de empleados. |
 | `empleado-reporte.xaml(.cs)` | Reporte de un empleado: asistencia y órdenes por rango de fechas, con exportación a CSV. |
+| `importar-asistencia.xaml(.cs)` | Carga la asistencia de todos los empleados desde un CSV (`identidad;fecha;entrada;salida`), revisando cada fila antes de guardar todo o nada. |
 | `mis-ordenes.xaml(.cs)` | Órdenes asignadas al empleado que inició sesión. |
 
 ## Dependencias
 
-- Clases `Empleado` y `MiTrabajoBD` de `sistema-AccesoDatos`.
-- Procedimientos: `sp_BuscarEmpleados`, `sp_ObtenerEmpleado`, `sp_InsertarEmpleado`, `sp_ActualizarEmpleado`, `sp_CambiarEstadoEmpleado`, `sp_ListarCargos`, `sp_AsistenciasPorEmpleado`, `sp_OrdenesPorEmpleado`, `sp_MisOrdenes`, `sp_DetalleMiOrden`, `sp_ListasMiOrden`.
+- Clases `Empleado`, `MiTrabajoBD` y `AsistenciaBD` de `sistema-AccesoDatos`.
+- Procedimientos: `sp_BuscarEmpleados`, `sp_ObtenerEmpleado`, `sp_InsertarEmpleado`, `sp_ActualizarEmpleado`, `sp_CambiarEstadoEmpleado`, `sp_ListarCargos`, `sp_AsistenciasPorEmpleado`, `sp_ValidarImportacionAsistencia`, `sp_ImportarAsistencia`, `sp_OrdenesPorEmpleado`, `sp_MisOrdenes`, `sp_DetalleMiOrden`, `sp_ListasMiOrden`.
 - Tablas: `empleados`, `cargos`, `asistencias`, `ordenes`, `orden_empleados`.
 
 ## Cómo ejecutarlo

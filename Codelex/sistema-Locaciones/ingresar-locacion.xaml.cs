@@ -214,14 +214,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void buscarTextoCambiado(object sender, TextChangedEventArgs e)
         {
-            try
-            {
-                cargarClientes();
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
+            buscarConRetraso(cargarClientes);
         }
 
         /// <summary>

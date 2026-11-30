@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Reportes de órdenes, asistencia y empleados con filtros, gráficos, exportación a CSV e impresión (o PDF) del resumen y el detalle.
+Reportes de órdenes, asistencia y empleados con filtros, gráficos, exportación a CSV e impresión (o PDF) del resumen y el detalle. La asistencia sale ordenada por empleado y, dentro de cada uno, por fecha, con un resumen por empleado: horas trabajadas, horas esperadas (44 horas por semana: lunes a viernes 8 h y sábado 4 h), cumplimiento y un indicador (Cumple 95% o más, Aceptable 75% a 94%, Bajo, Sin asistencia). El reporte de empleados trae el mismo indicador junto con las órdenes atendidas.
 
 ## Archivos
 

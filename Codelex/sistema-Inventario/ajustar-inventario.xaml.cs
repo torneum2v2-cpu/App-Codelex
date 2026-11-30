@@ -82,14 +82,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void buscarTextoCambiado(object sender, TextChangedEventArgs e)
         {
-            try
-            {
-                cargarProductos();
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
+            buscarConRetraso(cargarProductos);
         }
 
         /// <summary>

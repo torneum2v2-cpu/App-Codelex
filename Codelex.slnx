@@ -1,3 +1,6 @@
 <Solution>
+  <Project Path="Codelex App/Codelex App.vdproj" Type="Installer">
+    <Build />
+  </Project>
   <Project Path="Codelex/Codelex.csproj" />
 </Solution>

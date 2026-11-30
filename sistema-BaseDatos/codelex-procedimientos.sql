@@ -1551,13 +1551,13 @@ BEGIN
 	SET NOCOUNT ON;
 
 	SELECT a.actividad_id,
-		   sa.servicio_id,
+		   ISNULL(sa.servicio_id, 0) AS servicio_id,
 		   ISNULL(a.descripcion, '') +
 		   CASE WHEN ISNULL(a.frecuencia, '') = '' THEN '' ELSE ' (' + a.frecuencia + ')' END AS texto,
 		   ISNULL(a.descripcion, '') AS nombre,
 		   ISNULL(a.unidad, 'unidad') AS unidad
 	FROM actividades a
-	INNER JOIN servicio_actividades sa ON sa.actividad_id = a.actividad_id
+	LEFT JOIN servicio_actividades sa ON sa.actividad_id = a.actividad_id
 	ORDER BY a.descripcion;
 END
 GO

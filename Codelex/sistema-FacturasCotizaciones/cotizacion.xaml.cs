@@ -278,13 +278,18 @@ namespace Codelex.FacturasCotizaciones
         private void actualizarOtrasActividades()
         {
             cmbOtraActividad.Items.Clear();
+            List<int> agregadas = new List<int>();
 
             foreach (DataRow fila in actividades.Rows)
             {
                 int id = Convert.ToInt32(fila["actividad_id"]);
 
-                if (!yaEstaEnLaLista(id))
+                // Una actividad que está en varios servicios aparece en varias filas: se muestra una sola vez
+                if (!yaEstaEnLaLista(id) && !agregadas.Contains(id))
+                {
                     cmbOtraActividad.Items.Add(new ItemLista(id, "" + fila["nombre"] + " (" + fila["unidad"] + ")", ""));
+                    agregadas.Add(id);
+                }
             }
         }
 
@@ -306,7 +311,10 @@ namespace Codelex.FacturasCotizaciones
             foreach (DataRow fila in actividades.Rows)
             {
                 if (Convert.ToInt32(fila["actividad_id"]) == actividadId)
+                {
                     lineas.Add(nuevaLinea(fila));
+                    break;
+                }
             }
 
             actualizarOtrasActividades();

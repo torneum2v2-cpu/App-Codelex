@@ -404,7 +404,7 @@
                                     <Button Content="Guardar" Style="{StaticResource PrimaryButton}" Margin="4,0,4,0"
                                             Click="guardarServicioClic" ToolTip="Crea el servicio o guarda el nuevo nombre"/>
                                     <Button Content="Eliminar" Style="{StaticResource SecondaryButton}" Margin="4,0,0,0"
-                                            Click="eliminarServicioClic" ToolTip="Solo si no tiene actividades ni se ha usado"/>
+                                            Click="eliminarServicioClic" ToolTip="Solo si no se ha usado en cotizaciones u órdenes. Sus actividades no se borran"/>
                                 </UniformGrid>
                             </StackPanel>
 
@@ -430,16 +430,30 @@
                                         ToolTip="Quita el filtro y muestra las actividades de todos los servicios"/>
                             </Grid>
 
+                            <Grid x:Name="panelAgregar" DockPanel.Dock="Top" Margin="0,0,0,12" Visibility="Collapsed">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="10"/>
+                                    <ColumnDefinition Width="210"/>
+                                </Grid.ColumnDefinitions>
+                                <ComboBox x:Name="cmbDisponibles" Grid.Column="0"
+                                          ToolTip="Actividades que ya existen y todavía no están en este servicio"/>
+                                <Button Content="Agregar al servicio" Grid.Column="2" Style="{StaticResource PrimaryButton}"
+                                        Click="agregarExistenteClic" ToolTip="Reutiliza la actividad elegida en este servicio"/>
+                            </Grid>
+
                             <StackPanel DockPanel.Dock="Bottom" Margin="0,14,0,0">
-                                <TextBlock Text="Cada actividad lleva rangos de personas, al menos un producto y al menos un equipo. Un servicio sin actividades no aparece al cotizar."
+                                <TextBlock Text="Una actividad puede estar suelta o en varios servicios. Cada actividad lleva rangos de personas, al menos un producto y al menos un equipo. Un servicio sin actividades no aparece al cotizar."
                                            Style="{StaticResource Nota}" Margin="0,0,0,10"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                    <Button Content="Nueva actividad" Width="170" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
-                                            Click="nuevaActividadClic" ToolTip="Crea una actividad en el servicio elegido"/>
-                                    <Button Content="Editar" Width="110" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                                    <Button Content="Nueva actividad" Width="160" Style="{StaticResource PrimaryButton}" Margin="0,0,8,0"
+                                            Click="nuevaActividadClic" ToolTip="Crea una actividad nueva (si hay un servicio elegido, queda agregada a él)"/>
+                                    <Button Content="Editar" Width="100" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
                                             Click="editarActividadClic" ToolTip="Cambia la actividad elegida"/>
-                                    <Button Content="Eliminar" Width="110" Style="{StaticResource SecondaryButton}"
-                                            Click="eliminarActividadClic" ToolTip="Solo si no se ha usado en cotizaciones u órdenes"/>
+                                    <Button x:Name="btnQuitar" Content="Quitar del servicio" Width="160" Style="{StaticResource SecondaryButton}" Margin="0,0,8,0"
+                                            Click="quitarDelServicioClic" ToolTip="Saca la actividad del servicio elegido sin borrarla"/>
+                                    <Button Content="Eliminar" Width="100" Style="{StaticResource SecondaryButton}"
+                                            Click="eliminarActividadClic" ToolTip="Borra la actividad por completo; solo si no se ha usado en cotizaciones u órdenes"/>
                                 </StackPanel>
                             </StackPanel>
 
@@ -448,8 +462,8 @@
                                       CanUserAddRows="False" SelectionMode="Single"
                                       MouseDoubleClick="actividadDobleClic">
                                 <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Servicio" Binding="{Binding nombre_servicio}" Width="1.2*"/>
                                     <DataGridTextColumn Header="Actividad" Binding="{Binding descripcion}" Width="2*"/>
+                                    <DataGridTextColumn Header="Se usa en" Binding="{Binding servicios}" Width="1.4*"/>
                                     <DataGridTextColumn Header="Unidad" Binding="{Binding unidad}" Width="80"/>
                                     <DataGridTextColumn Header="Rendimiento" Binding="{Binding rendimiento, StringFormat=N2}" Width="110"/>
                                     <DataGridTextColumn Header="Rangos" Binding="{Binding cantidad_rangos}" Width="70"/>

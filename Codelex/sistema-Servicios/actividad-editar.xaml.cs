@@ -45,7 +45,8 @@ namespace Codelex
         {
             try
             {
-                cargarServicios();
+                mostrarServicio();
+                cargarUnidades();
                 cargarProductos(0);
                 cargarEquipos("");
 
@@ -61,20 +62,49 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Llena la lista de servicios y deja elegido el servicio inicial.
+        /// Muestra a qué servicio se agregará la actividad nueva, o en qué servicios se usa la que se está editando.
         /// </summary>
-        private void cargarServicios()
+        private void mostrarServicio()
         {
-            cmbServicio.Items.Clear();
+            if (actividad != null)
+            {
+                string servicios = "" + actividad["servicios"];
+
+                if (servicios == "")
+                    txtServicioDestino.Text = "Actividad suelta (sin servicio)";
+                else
+                    txtServicioDestino.Text = "Se usa en: " + servicios;
+
+                return;
+            }
 
             foreach (DataRow fila in servicioBD.listarServiciosGestion().Rows)
             {
-                ItemLista item = new ItemLista(Convert.ToInt32(fila["servicio_id"]), "" + fila["nombre_servicio"], "");
-                cmbServicio.Items.Add(item);
-
-                if (item.id == servicioInicial)
-                    cmbServicio.SelectedItem = item;
+                if (Convert.ToInt32(fila["servicio_id"]) == servicioInicial)
+                    txtServicioDestino.Text = "Se agregará a: " + fila["nombre_servicio"];
             }
+        }
+
+        /// <summary>
+        /// Llena la lista de unidades de medida que ya existen.
+        /// </summary>
+        private void cargarUnidades()
+        {
+            cmbUnidad.Items.Clear();
+
+            foreach (DataRow fila in servicioBD.listarUnidades().Rows)
+                cmbUnidad.Items.Add("" + fila["nombre_unidad"]);
+        }
+
+        /// <summary>
+        /// Pasa la unidad elegida en la lista al cuadro de texto.
+        /// </summary>
+        /// <param name="sender">Control que originó el evento.</param>
+        /// <param name="e">Datos del evento.</param>
+        private void unidadElegida(object sender, SelectionChangedEventArgs e)
+        {
+            if (cmbUnidad.SelectedItem != null)
+                txtUnidad.Text = "" + cmbUnidad.SelectedItem;
         }
 
         /// <summary>
@@ -339,7 +369,7 @@ namespace Codelex
                     return;
                 }
 
-                datos.servicioId = idSeleccionado(cmbServicio);
+                datos.servicioId = servicioInicial;
                 datos.descripcion = txtActividad.Text;
                 datos.unidad = txtUnidad.Text;
                 datos.rendimiento = rendimiento;

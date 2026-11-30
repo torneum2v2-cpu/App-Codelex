@@ -47,6 +47,57 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
+        /// Lista las actividades que todavía no están en un servicio (para reutilizarlas).
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <returns>Tabla con las actividades disponibles.</returns>
+        public DataTable listarActividadesDisponibles(int servicioId)
+        {
+            SqlCommand comando = procedimiento("sp_ListarActividadesDisponibles");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            return consultar(comando);
+        }
+
+        /// <summary>
+        /// Lista las unidades de medida que ya se usan en las actividades.
+        /// </summary>
+        /// <returns>Tabla con el nombre de cada unidad.</returns>
+        public DataTable listarUnidades()
+        {
+            return consultar(procedimiento("sp_ListarUnidadesMedida"));
+        }
+
+        /// <summary>
+        /// Agrega una actividad existente a un servicio.
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <param name="actividadId">Identificador de la actividad.</param>
+        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
+        /// <returns>true si se agregó; false en caso contrario.</returns>
+        public bool agregarActividadAServicio(int servicioId, int actividadId, out string mensaje)
+        {
+            SqlCommand comando = procedimiento("sp_AgregarActividadServicio");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            comando.Parameters.AddWithValue("@actividad_id", actividadId);
+            return ejecutar(comando, out mensaje);
+        }
+
+        /// <summary>
+        /// Quita una actividad de un servicio sin borrar la actividad.
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <param name="actividadId">Identificador de la actividad.</param>
+        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
+        /// <returns>true si se quitó; false en caso contrario.</returns>
+        public bool quitarActividadDeServicio(int servicioId, int actividadId, out string mensaje)
+        {
+            SqlCommand comando = procedimiento("sp_QuitarActividadServicio");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            comando.Parameters.AddWithValue("@actividad_id", actividadId);
+            return ejecutar(comando, out mensaje);
+        }
+
+        /// <summary>
         /// Lista los rangos de personas de una actividad.
         /// </summary>
         /// <param name="actividadId">Identificador de la actividad.</param>
@@ -336,9 +387,6 @@ namespace Codelex.AccesoDatos
         {
             string descripcion = datos.descripcion.Trim();
             string unidad = datos.unidad.Trim();
-
-            if (datos.servicioId == 0)
-                return "Elija el servicio de la actividad.";
 
             string problema = primerError(
                 validarTexto(descripcion, "El nombre de la actividad", 5, 50),

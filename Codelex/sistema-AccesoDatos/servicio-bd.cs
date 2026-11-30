@@ -111,7 +111,7 @@ namespace Codelex.AccesoDatos
         {
             nombre = nombre.Trim();
 
-            return Validacion.validarTexto(nombre, "El nombre del servicio", 3, 30);
+            return validarTexto(nombre, "El nombre del servicio", 3, 30);
         }
 
         /// <summary>
@@ -190,8 +190,7 @@ namespace Codelex.AccesoDatos
         /// <returns>true si el texto es un número; false en caso contrario.</returns>
         public bool leerDecimal(string texto, out decimal valor)
         {
-            texto = texto.Trim().Replace(',', '.');
-            return decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out valor);
+            return convertirDecimal(texto, out valor);
         }
 
         /// <summary>
@@ -222,7 +221,7 @@ namespace Codelex.AccesoDatos
                 return false;
             }
 
-            if (!int.TryParse(personasTexto.Trim(), out personas) || personas < 1)
+            if (!convertirEntero(personasTexto, out personas) || personas < 1)
             {
                 mensaje = "Escriba cuántas personas trabajan en ese rango (1 o más).";
                 return false;
@@ -341,11 +340,9 @@ namespace Codelex.AccesoDatos
             if (datos.servicioId == 0)
                 return "Elija el servicio de la actividad.";
 
-            string problema = Validacion.validarTexto(descripcion, "El nombre de la actividad", 5, 50);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTexto(unidad, "La unidad de medida", 1, 20);
+            string problema = primerError(
+                validarTexto(descripcion, "El nombre de la actividad", 5, 50),
+                validarTexto(unidad, "La unidad de medida", 1, 20));
             if (problema != "")
                 return problema;
             if (datos.rendimiento <= 0)

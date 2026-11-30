@@ -109,19 +109,11 @@ namespace Codelex.AccesoDatos
             marca = marca.Trim();
             modelo = modelo.Trim();
 
-            string problema = Validacion.validarPlaca(placa);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTexto(marca, "La marca", 2, 20);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarModelo(modelo, "El modelo", 25);
-            if (problema != "")
-                return problema;
-
-            return "";
+            return primerError(
+                validarPlaca(placa),
+                validarTexto(marca, "La marca", 2, 20),
+                validarModelo(modelo, "El modelo", 25),
+                "");
         }
 
         /// <summary>
@@ -146,7 +138,7 @@ namespace Codelex.AccesoDatos
             if (vehiculoId > 0)
                 comando.Parameters.AddWithValue("@vehiculo_id", vehiculoId);
 
-            comando.Parameters.AddWithValue("@placa", Validacion.normalizarPlaca(placa));
+            comando.Parameters.AddWithValue("@placa", normalizarPlaca(placa));
             comando.Parameters.AddWithValue("@marca_vehiculo", marca.Trim());
             comando.Parameters.AddWithValue("@modelo_vehiculo", modelo.Trim());
 

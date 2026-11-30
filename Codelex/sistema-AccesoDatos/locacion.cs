@@ -105,14 +105,14 @@ namespace Codelex.AccesoDatos
             if (rtn.Trim() == "")
                 return "Seleccione un cliente.";
 
-            string problema = Validacion.validarTexto(nombre, "El nombre de la locación", 3, 60);
+            string problema = validarTexto(nombre, "El nombre de la locación", 3, 60);
             if (problema != "")
                 return problema;
 
             if (tipo.Trim() == "")
                 return "Seleccione el tipo de locación.";
 
-            problema = Validacion.validarDireccion(direccion, 80);
+            problema = validarDireccion(direccion, 80);
             if (problema != "")
                 return problema;
 

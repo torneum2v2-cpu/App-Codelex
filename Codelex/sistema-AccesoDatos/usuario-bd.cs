@@ -161,7 +161,7 @@ namespace Codelex.AccesoDatos
             if (empleadoId == 0)
                 return "Elija un empleado con el botón Buscar empleado.";
 
-            if (esNuevo && Validacion.validarCorreo(correo, true, 50) != "")
+            if (esNuevo && validarCorreo(correo, true, 50) != "")
                 return "El correo del empleado está vacío o no tiene un formato válido. " +
                        "Corríjalo en el módulo de Empleados antes de continuar.";
 
@@ -191,7 +191,7 @@ namespace Codelex.AccesoDatos
         /// <returns>Texto del error, o texto vacío si es válido.</returns>
         public string validarAcceso(string usuario, string contrasena, bool esNuevo)
         {
-            string problema = Validacion.validarNombreUsuario(usuario);
+            string problema = validarNombreUsuario(usuario);
             if (problema != "")
                 return problema;
 
@@ -199,7 +199,7 @@ namespace Codelex.AccesoDatos
                 return "La contraseña es obligatoria.";
 
             if (contrasena != "")
-                return Validacion.validarContrasena(contrasena, usuario.Trim());
+                return validarContrasena(contrasena, usuario.Trim());
 
             return "";
         }

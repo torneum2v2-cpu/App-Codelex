@@ -388,7 +388,7 @@ namespace Codelex.AccesoDatos
             if (contra != contra2)
                 return "Las contraseñas ingresadas deben de coincidir entre sí";
 
-            return Validacion.validarContrasena(contra, "");
+            return validarContrasena(contra, "");
         }
 
         /// <summary>

@@ -305,11 +305,8 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void verReporteClic(object sender, RoutedEventArgs e)
         {
-            if (empleadoActual == 0)
-            {
-                mostrarAviso("Seleccione un empleado de la tabla.");
+            if (faltaSeleccion(empleadoActual == 0, "un empleado"))
                 return;
-            }
 
             abrirReporte(empleadoActual);
         }

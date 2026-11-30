@@ -277,8 +277,7 @@ namespace Codelex.AccesoDatos
                     return "Solo puede crear órdenes a su nombre.";
                 if (datos.locacionId <= 0)
                     return "Seleccione la locación.";
-                if (datos.observaciones.Trim().Length > 200)
-                    return "La descripción no puede tener más de 200 caracteres.";
+                return revisarLargo(datos.observaciones, "La descripción", 0, 200);
             }
             else if (paso == 3)
             {
@@ -288,10 +287,9 @@ namespace Codelex.AccesoDatos
                     return "La cotización necesita " + datos.personasNecesarias + " empleados. Asigne más.";
                 if (datos.turno.Trim() == "")
                     return "Seleccione el turno.";
-                if (datos.pisoArea.Trim() == "")
-                    return "Escriba el piso o área.";
-                if (datos.pisoArea.Trim().Length > 20)
-                    return "El piso o área no puede tener más de 20 caracteres.";
+                string pisoArea = primerError(requerido(datos.pisoArea, "Escriba el piso o área."), revisarLargo(datos.pisoArea, "El piso o área", 0, 20));
+                if (pisoArea != "")
+                    return pisoArea;
                 if (datos.vehiculoId <= 0)
                     return "Seleccione el vehículo.";
             }

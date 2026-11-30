@@ -163,10 +163,7 @@ namespace Codelex.AccesoDatos
             if (pendientes > 0)
                 return "Faltan " + pendientes + " actividades por revisar. La orden sigue en proceso.";
 
-            if (nota.Trim().Length > 200)
-                return "La nota del control no puede tener más de 200 caracteres.";
-
-            return "";
+            return revisarLargo(nota, "La nota del control", 0, 200);
         }
 
         /// <summary>

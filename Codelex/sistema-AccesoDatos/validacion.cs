@@ -35,6 +35,59 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
+        /// Revisa si un campo obligatorio quedó vacío. Es la única copia de la regla "obligatorio" (las demás validaciones la usan).
+        /// </summary>
+        /// <param name="valor">Texto escrito por el usuario.</param>
+        /// <param name="mensaje">Mensaje que se muestra si está vacío.</param>
+        /// <returns>El mensaje si el texto está vacío; texto vacío si tiene contenido.</returns>
+        public static string requerido(string valor, string mensaje)
+        {
+            return valor.Trim() == "" ? mensaje : "";
+        }
+
+        /// <summary>
+        /// Indica si un campo opcional (o el obligatorio que falta) está vacío, para cortar la validación en ese punto.
+        /// </summary>
+        /// <param name="valor">Texto escrito por el usuario.</param>
+        /// <param name="obligatorio">true si el campo no se puede dejar vacío.</param>
+        /// <param name="mensaje">Mensaje si es obligatorio y está vacío.</param>
+        /// <param name="resultado">(salida) Resultado de la validación cuando el campo está vacío.</param>
+        /// <returns>true si el campo está vacío (y ya no hay que seguir validando); false si tiene contenido.</returns>
+        public static bool estaVacio(string valor, bool obligatorio, string mensaje, out string resultado)
+        {
+            resultado = "";
+
+            if (valor.Trim() != "")
+                return false;
+
+            if (obligatorio)
+                resultado = mensaje;
+
+            return true;
+        }
+
+        /// <summary>
+        /// Revisa el largo mínimo y máximo de un texto. Es la única copia de estos mensajes.
+        /// </summary>
+        /// <param name="valor">Texto escrito por el usuario.</param>
+        /// <param name="etiqueta">Cómo se llama el dato en el mensaje, por ejemplo "El nombre".</param>
+        /// <param name="minimo">Largo mínimo (0 si no hay mínimo).</param>
+        /// <param name="maximo">Largo máximo.</param>
+        /// <param name="unidad">Cómo se llaman las piezas del texto en el mensaje (caracteres, letras...).</param>
+        /// <returns>Texto del error, o texto vacío si el largo es correcto.</returns>
+        public static string revisarLargo(string valor, string etiqueta, int minimo, int maximo, string unidad = "caracteres")
+        {
+            valor = valor.Trim();
+
+            if (valor.Length < minimo)
+                return etiqueta + " debe tener al menos " + minimo + " " + unidad + ".";
+            if (valor.Length > maximo)
+                return etiqueta + " no puede tener más de " + maximo + " caracteres.";
+
+            return "";
+        }
+
+        /// <summary>
         /// Convierte un texto a decimal aceptando coma o punto como separador y sin comas de miles (usa siempre el punto).
         /// </summary>
         /// <param name="texto">Texto escrito por el usuario.</param>
@@ -233,13 +286,8 @@ namespace Codelex.AccesoDatos
         {
             texto = texto.Trim();
 
-            if (texto == "")
-            {
-                if (obligatorio)
-                    return "El teléfono es obligatorio.";
-
-                return "";
-            }
+            if (estaVacio(texto, obligatorio, "El teléfono es obligatorio.", out string vacio))
+                return vacio;
 
             foreach (char c in texto)
             {
@@ -282,18 +330,15 @@ namespace Codelex.AccesoDatos
             correo = correo.Trim();
             string ejemplo = "Ejemplo: nombre@empresa.com";
 
-            if (correo == "")
-            {
-                if (obligatorio)
-                    return "El correo es obligatorio.";
-
-                return "";
-            }
+            if (estaVacio(correo, obligatorio, "El correo es obligatorio.", out string vacio))
+                return vacio;
 
             if (correo.Length < 6)
                 return "El correo es demasiado corto. " + ejemplo;
-            if (correo.Length > maximo)
-                return "El correo no puede tener más de " + maximo + " caracteres.";
+
+            string largo = revisarLargo(correo, "El correo", 0, maximo);
+            if (largo != "")
+                return largo;
             if (correo.Contains(" "))
                 return "El correo no puede llevar espacios.";
 
@@ -533,18 +578,12 @@ namespace Codelex.AccesoDatos
         {
             valor = valor.Trim();
 
-            if (valor == "")
-            {
-                if (obligatorio)
-                    return etiqueta + " es obligatorio.";
+            if (estaVacio(valor, obligatorio, etiqueta + " es obligatorio.", out string vacio))
+                return vacio;
 
-                return "";
-            }
-
-            if (valor.Length < 2)
-                return etiqueta + " debe tener al menos 2 letras.";
-            if (valor.Length > maximo)
-                return etiqueta + " no puede tener más de " + maximo + " caracteres.";
+            string largo = revisarLargo(valor, etiqueta, 2, maximo, "letras");
+            if (largo != "")
+                return largo;
 
             foreach (char c in valor)
             {
@@ -637,18 +676,12 @@ namespace Codelex.AccesoDatos
         {
             valor = valor.Trim();
 
-            if (valor == "")
-            {
-                if (obligatorio)
-                    return etiqueta + " es obligatoria.";
+            if (estaVacio(valor, obligatorio, etiqueta + " es obligatoria.", out string vacio))
+                return vacio;
 
-                return "";
-            }
-
-            if (valor.Length < 3)
-                return etiqueta + " debe tener al menos 3 caracteres.";
-            if (valor.Length > 50)
-                return etiqueta + " no puede tener más de 50 caracteres.";
+            string largo = revisarLargo(valor, etiqueta, 3, 50);
+            if (largo != "")
+                return largo;
             if (contarLetras(valor) < 2)
                 return etiqueta + " debe tener un nombre con letras, no solo números o símbolos.";
 
@@ -680,12 +713,9 @@ namespace Codelex.AccesoDatos
         {
             valor = valor.Trim();
 
-            if (valor == "")
-                return etiqueta + " es obligatorio.";
-            if (valor.Length < minimo)
-                return etiqueta + " debe tener al menos " + minimo + " caracteres.";
-            if (valor.Length > maximo)
-                return etiqueta + " no puede tener más de " + maximo + " caracteres.";
+            string largo = primerError(requerido(valor, etiqueta + " es obligatorio."), revisarLargo(valor, etiqueta, minimo, maximo));
+            if (largo != "")
+                return largo;
             if (contarLetras(valor) == 0)
                 return etiqueta + " debe tener letras, no solo números o símbolos.";
             if (!pareceTextoReal(valor))
@@ -705,10 +735,9 @@ namespace Codelex.AccesoDatos
         {
             valor = valor.Trim();
 
-            if (valor == "")
-                return etiqueta + " es obligatorio.";
-            if (valor.Length > maximo)
-                return etiqueta + " no puede tener más de " + maximo + " caracteres.";
+            string largo = primerError(requerido(valor, etiqueta + " es obligatorio."), revisarLargo(valor, etiqueta, 0, maximo));
+            if (largo != "")
+                return largo;
 
             bool tieneLetraONumero = false;
             foreach (char c in valor)
@@ -733,12 +762,14 @@ namespace Codelex.AccesoDatos
         {
             valor = valor.Trim();
 
-            if (valor == "")
-                return "La dirección es obligatoria.";
+            string largo = requerido(valor, "La dirección es obligatoria.");
+            if (largo != "")
+                return largo;
             if (valor.Length < 5)
                 return "La dirección debe tener al menos 5 caracteres. Ejemplo: Col. Kennedy, bloque 5.";
-            if (valor.Length > maximo)
-                return "La dirección no puede tener más de " + maximo + " caracteres.";
+            largo = revisarLargo(valor, "La dirección", 0, maximo);
+            if (largo != "")
+                return largo;
             if (contarLetras(valor) < 3)
                 return "La dirección debe incluir el nombre de la colonia, barrio o calle.";
             if (!pareceTextoReal(valor))
@@ -773,12 +804,9 @@ namespace Codelex.AccesoDatos
         {
             motivo = motivo.Trim();
 
-            if (motivo == "")
-                return "El motivo es obligatorio.";
-            if (motivo.Length < 5)
-                return "El motivo debe tener al menos 5 caracteres.";
-            if (motivo.Length > 100)
-                return "El motivo no puede tener más de 100 caracteres.";
+            string largo = primerError(requerido(motivo, "El motivo es obligatorio."), revisarLargo(motivo, "El motivo", 5, 100));
+            if (largo != "")
+                return largo;
             if (contarLetras(motivo) < 3 || !pareceTextoReal(motivo))
                 return "Escriba un motivo claro, con palabras.";
 
@@ -885,8 +913,9 @@ namespace Codelex.AccesoDatos
             placa = placa.Trim().ToUpper();
             string ejemplo = "Ejemplo: HAB-1234.";
 
-            if (placa == "")
-                return "La placa es obligatoria.";
+            string vacio = requerido(placa, "La placa es obligatoria.");
+            if (vacio != "")
+                return vacio;
 
             string sinGuion = placa.Replace("-", "").Replace(" ", "");
             if (placa.Length - placa.Replace("-", "").Length > 1)
@@ -930,14 +959,14 @@ namespace Codelex.AccesoDatos
         {
             usuario = usuario.Trim();
 
-            if (usuario == "")
-                return "El usuario es obligatorio.";
+            string vacio = requerido(usuario, "El usuario es obligatorio.");
+            if (vacio != "")
+                return vacio;
             if (usuario.Contains(" "))
                 return "El usuario no puede llevar espacios.";
-            if (usuario.Length < 4)
-                return "El usuario debe tener al menos 4 caracteres.";
-            if (usuario.Length > 30)
-                return "El usuario no puede tener más de 30 caracteres.";
+            string largo = revisarLargo(usuario, "El usuario", 4, 30);
+            if (largo != "")
+                return largo;
             if (!char.IsLetter(usuario[0]))
                 return "El usuario debe empezar con una letra.";
 

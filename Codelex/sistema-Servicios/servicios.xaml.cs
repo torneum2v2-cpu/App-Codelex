@@ -162,11 +162,8 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void eliminarServicioClic(object sender, RoutedEventArgs e)
         {
-            if (servicioActual == 0)
-            {
-                mostrarAviso("Seleccione un servicio de la tabla.");
+            if (faltaSeleccion(servicioActual == 0, "un servicio"))
                 return;
-            }
 
             string pregunta = "¿Eliminar el servicio " + txtServicio.Text + "?";
             if (!preguntar(pregunta))
@@ -217,13 +214,10 @@ namespace Codelex
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;
 
-            if (fila == null)
-            {
-                mostrarAviso("Seleccione una actividad de la tabla.");
+            if (faltaSeleccion(fila == null, "una actividad"))
                 return;
-            }
 
-            abrirEditor(servicioActual, fila.Row);
+            abrirEditor(servicioActual, fila!.Row);
         }
 
         /// <summary>
@@ -352,13 +346,10 @@ namespace Codelex
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;
 
-            if (fila == null)
-            {
-                mostrarAviso("Seleccione una actividad de la tabla.");
+            if (faltaSeleccion(fila == null, "una actividad"))
                 return;
-            }
 
-            string pregunta = "¿Eliminar la actividad " + fila["descripcion"] + "?";
+            string pregunta = "¿Eliminar la actividad " + fila!["descripcion"] + "?";
             if (!preguntar(pregunta))
                 return;
 

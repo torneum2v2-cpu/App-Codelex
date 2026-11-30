@@ -75,13 +75,10 @@ namespace Codelex
         /// </summary>
         private void elegir()
         {
-            if (dgCotizaciones.SelectedItem == null)
-            {
-                mostrarAviso("Seleccione una cotización de la tabla.");
+            if (faltaSeleccion(dgCotizaciones.SelectedItem == null, "una cotización"))
                 return;
-            }
 
-            DataRowView fila = (DataRowView)dgCotizaciones.SelectedItem;
+            DataRowView fila = (DataRowView)dgCotizaciones.SelectedItem!;
             string motivo = "" + fila["motivo"];
 
             if (motivo != "")

@@ -118,12 +118,7 @@ namespace Codelex.AccesoDatos
                 return "";
             }
 
-            if (nombre.Trim() == "")
-                return "El nombre del equipo es obligatorio.";
-            if (nombre.Trim().Length > 50)
-                return "El nombre no puede tener más de 50 caracteres.";
-
-            return "";
+            return primerError(requerido(nombre, "El nombre del equipo es obligatorio."), revisarLargo(nombre, "El nombre", 0, 50));
         }
 
         /// <summary>
@@ -463,10 +458,9 @@ namespace Codelex.AccesoDatos
         {
             if (proveedorId <= 0)
                 return "Seleccione el proveedor.";
-            if (factura.Trim() == "")
-                return "Escriba el número de factura.";
-            if (factura.Trim().Length > 50)
-                return "El número de factura no puede tener más de 50 caracteres.";
+            string problemaFactura = primerError(requerido(factura, "Escriba el número de factura."), revisarLargo(factura, "El número de factura", 0, 50));
+            if (problemaFactura != "")
+                return problemaFactura;
             if (!fecha.HasValue)
                 return "Seleccione la fecha de la compra.";
             if (fecha.Value.Date > DateTime.Today)

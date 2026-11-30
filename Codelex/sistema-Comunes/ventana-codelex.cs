@@ -126,6 +126,20 @@ namespace Codelex
         }
 
         /// <summary>
+        /// Avisa "Seleccione ... de la tabla" cuando falta elegir una fila. Es la única copia de ese aviso.
+        /// </summary>
+        /// <param name="falta">true si no hay nada seleccionado.</param>
+        /// <param name="que">Qué hay que elegir, por ejemplo "un cliente".</param>
+        /// <returns>true si falta la selección (y ya se mostró el aviso); false si hay algo seleccionado.</returns>
+        protected bool faltaSeleccion(bool falta, string que)
+        {
+            if (falta)
+                mostrarAviso("Seleccione " + que + " de la tabla.");
+
+            return falta;
+        }
+
+        /// <summary>
         /// Muestra un aviso de que algo no se pudo hacer (con el título de esta pantalla).
         /// </summary>
         /// <param name="mensaje">Texto del aviso.</param>

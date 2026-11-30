@@ -281,11 +281,8 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void verDetalleClic(object sender, RoutedEventArgs e)
         {
-            if (clienteActual == "")
-            {
-                mostrarAviso("Seleccione un cliente de la tabla.");
+            if (faltaSeleccion(clienteActual == "", "un cliente"))
                 return;
-            }
 
             abrirDetalle(clienteActual);
         }

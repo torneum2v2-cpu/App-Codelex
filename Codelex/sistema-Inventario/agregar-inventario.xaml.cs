@@ -204,28 +204,22 @@ namespace Codelex
             {
                 DataRowView? producto = dgProductos.SelectedItem as DataRowView;
 
-                if (producto == null)
-                {
-                    mostrarAviso("Seleccione un producto de la tabla.");
+                if (faltaSeleccion(producto == null, "un producto"))
                     return;
-                }
 
-                agregado = inventarioBD.agregarProductoALista(lista, Convert.ToInt32(producto["producto_id"]),
-                    "" + producto["nombre_producto"], "" + producto["tipo_producto"],
+                agregado = inventarioBD.agregarProductoALista(lista, Convert.ToInt32(producto!["producto_id"]),
+                    "" + producto!["nombre_producto"], "" + producto!["tipo_producto"],
                     txtCantidad.Text, txtPrecio.Text, out mensaje);
             }
             else
             {
                 DataRowView? equipo = dgEquipos.SelectedItem as DataRowView;
 
-                if (equipo == null)
-                {
-                    mostrarAviso("Seleccione un equipo de la tabla.");
+                if (faltaSeleccion(equipo == null, "un equipo"))
                     return;
-                }
 
-                agregado = inventarioBD.agregarEquipoALista(lista, "" + equipo["nombre_equipo"], "" + equipo["tipo_equipo"],
-                    "" + equipo["marca_equipo"], "" + equipo["modelo_equipo"],
+                agregado = inventarioBD.agregarEquipoALista(lista, "" + equipo!["nombre_equipo"], "" + equipo!["tipo_equipo"],
+                    "" + equipo!["marca_equipo"], "" + equipo!["modelo_equipo"],
                     txtCantidad.Text, txtPrecio.Text, out mensaje);
             }
 

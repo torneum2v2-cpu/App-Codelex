@@ -3,11 +3,12 @@ using System.Data;
 using System.Globalization;
 using System.Text;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Codelex
 {
-    public partial class Usuarios : VentanaCodelex
+    public partial class Usuarios : VentanaBusqueda
     {
         UsuarioBD usuarioBD = new UsuarioBD();
 
@@ -16,9 +17,6 @@ namespace Codelex
         bool usuarioActivo = true;
         string rolActual = "";
 
-        string textoBusqueda = "";
-        string buscarPor = "";
-        string filtroEstado = "TODOS";
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -410,9 +408,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porNombreClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "NOMBRE";
-            cargarUsuarios();
+            buscar("NOMBRE");
         }
 
         /// <summary>
@@ -422,9 +418,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porUsuarioClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "USUARIO";
-            cargarUsuarios();
+            buscar("USUARIO");
         }
 
         /// <summary>
@@ -434,9 +428,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porCorreoClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "CORREO";
-            cargarUsuarios();
+            buscar("CORREO");
         }
 
         /// <summary>
@@ -446,60 +438,24 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porRolClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "ROL";
-            cargarUsuarios();
+            buscar("ROL");
         }
 
         /// <summary>
-        /// Muestra solo los registros activos.
+        /// Cuadro donde se escribe lo que se busca.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void activosClic(object sender, RoutedEventArgs e)
+        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
+        protected override TextBox cuadroBusqueda()
         {
-            filtroEstado = "ACTIVOS";
-            cargarUsuarios();
+            return txtBuscar;
         }
 
         /// <summary>
-        /// Muestra solo los registros inactivos.
+        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void inactivosClic(object sender, RoutedEventArgs e)
+        protected override void cargarRegistros()
         {
-            filtroEstado = "INACTIVOS";
             cargarUsuarios();
-        }
-
-        /// <summary>
-        /// Quita los filtros y muestra todos los registros.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void mostrarTodosClic(object sender, RoutedEventArgs e)
-        {
-            txtBuscar.Text = "";
-            textoBusqueda = "";
-            buscarPor = "";
-            filtroEstado = "TODOS";
-            cargarUsuarios();
-        }
-
-        /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void buscarTeclaPresionada(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                textoBusqueda = txtBuscar.Text.Trim();
-                buscarPor = "";
-                cargarUsuarios();
-            }
         }
 
     }

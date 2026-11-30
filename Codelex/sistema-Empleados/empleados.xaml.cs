@@ -6,16 +6,13 @@ using System.Windows.Input;
 
 namespace Codelex
 {
-    public partial class Empleados : VentanaCodelex
+    public partial class Empleados : VentanaBusqueda
     {
         Empleado empleadoBD = new Empleado();
 
         int empleadoActual = 0;
         bool empleadoActualActivo = true;
 
-        string textoBusqueda = "";
-        string buscarPor = "";
-        string filtroEstado = "TODOS";
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -387,61 +384,20 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Busca empleados según el criterio indicado.
+        /// Cuadro donde se escribe lo que se busca.
         /// </summary>
-        /// <param name="criterio">Criterio de búsqueda.</param>
-        private void buscar(string criterio)
+        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
+        protected override TextBox cuadroBusqueda()
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = criterio;
-            cargarEmpleados();
+            return txtBuscar;
         }
 
         /// <summary>
-        /// Quita los filtros y muestra todos los registros.
+        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void mostrarTodosClic(object sender, RoutedEventArgs e)
+        protected override void cargarRegistros()
         {
-            txtBuscar.Text = "";
-            textoBusqueda = "";
-            buscarPor = "";
-            filtroEstado = "TODOS";
             cargarEmpleados();
-        }
-
-        /// <summary>
-        /// Muestra solo los registros activos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void activosClic(object sender, RoutedEventArgs e)
-        {
-            filtroEstado = "ACTIVOS";
-            cargarEmpleados();
-        }
-
-        /// <summary>
-        /// Muestra solo los registros inactivos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void inactivosClic(object sender, RoutedEventArgs e)
-        {
-            filtroEstado = "INACTIVOS";
-            cargarEmpleados();
-        }
-
-        /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void buscarTeclaPresionada(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-                buscar("");
         }
 
     }

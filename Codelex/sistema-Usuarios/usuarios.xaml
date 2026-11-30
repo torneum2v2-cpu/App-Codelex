@@ -1,4 +1,4 @@
-﻿<comunes:VentanaCodelex x:Class="Codelex.Usuarios"
+﻿<comunes:VentanaBusqueda x:Class="Codelex.Usuarios"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:comunes="clr-namespace:Codelex"
@@ -601,4 +601,4 @@
             </Grid>
         </Border>
     </Grid>
-</comunes:VentanaCodelex>
+</comunes:VentanaBusqueda>

@@ -1,11 +1,12 @@
 ﻿using Codelex.AccesoDatos;
 using System.Data;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Input;
 
 namespace Codelex
 {
-    public partial class GestionVehiculos : VentanaCodelex
+    public partial class GestionVehiculos : VentanaBusqueda
     {
         Vehiculo vehiculoBD = new Vehiculo();
 
@@ -13,8 +14,6 @@ namespace Codelex
         string placaActual = "";
         bool vehiculoActualActivo = true;
 
-        string textoBusqueda = "";
-        string filtroEstado = "TODOS";
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -284,48 +283,19 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
+        /// Cuadro donde se escribe lo que se busca.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void buscarTeclaPresionada(object sender, KeyEventArgs e)
+        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
+        protected override TextBox cuadroBusqueda()
         {
-            if (e.Key == Key.Enter)
-                buscarTexto();
+            return txtBuscar;
         }
 
         /// <summary>
-        /// Quita los filtros y muestra todos los registros.
+        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void mostrarTodosClic(object sender, RoutedEventArgs e)
+        protected override void cargarRegistros()
         {
-            txtBuscar.Text = "";
-            textoBusqueda = "";
-            filtroEstado = "TODOS";
-            cargarVehiculos();
-        }
-
-        /// <summary>
-        /// Muestra solo los registros activos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void activosClic(object sender, RoutedEventArgs e)
-        {
-            filtroEstado = "ACTIVOS";
-            cargarVehiculos();
-        }
-
-        /// <summary>
-        /// Muestra solo los registros inactivos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void inactivosClic(object sender, RoutedEventArgs e)
-        {
-            filtroEstado = "INACTIVOS";
             cargarVehiculos();
         }
 

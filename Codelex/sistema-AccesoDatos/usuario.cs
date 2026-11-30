@@ -23,13 +23,32 @@ namespace Codelex.AccesoDatos
         public byte[] LlavePublica { get; set; } = new byte[0];
 
         /// <summary>
-        /// Valida login.
+        /// Mensaje que explica por qué no se pudo iniciar sesión (usuario o contraseña mala, cuenta bloqueada o desactivada).
+        /// </summary>
+        public string MensajeLogin { get; private set; } = "";
+
+        /// <summary>
+        /// Indica que la contraseña es temporal y hay que cambiarla antes de entrar al sistema.
+        /// </summary>
+        public bool DebeCambiarContrasena { get; private set; }
+
+        /// <summary>
+        /// Correo del empleado (sirve para cambiar la contraseña temporal).
+        /// </summary>
+        public string CorreoEmpleado { get; private set; } = "";
+
+        /// <summary>
+        /// Valida login: usuario y contraseña correctos, cuenta activa y sin bloqueo. Cada contraseña mala suma un intento;
+        /// al tercero la cuenta se bloquea 15 minutos.
         /// </summary>
         /// <param name="usuario">Nombre de usuario.</param>
         /// <param name="password">Password.</param>
-        /// <returns>true si todo es válido; false si hay algun problema.</returns>
+        /// <returns>true si todo es válido; false si hay algun problema (el motivo queda en MensajeLogin).</returns>
         public bool validarLogin(string usuario, string password)
         {
+            MensajeLogin = "Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.";
+            DebeCambiarContrasena = false;
+
             SqlCommand comando = procedimiento("sp_ObtenerUsuarioLogin");
             comando.Parameters.AddWithValue("@usuario", usuario);
             DataTable tabla = consultar(comando);
@@ -38,19 +57,40 @@ namespace Codelex.AccesoDatos
                 return false;
 
             DataRow fila = tabla.Rows[0];
+
+            if (Convert.ToInt32(fila["bloqueado"]) == 1)
+            {
+                MensajeLogin = "La cuenta está bloqueada por intentos fallidos. Intenta de nuevo en "
+                               + fila["minutos_bloqueo"] + " minutos.";
+                return false;
+            }
+
             string claveGuardada = "" + fila["contrasena_hash"];
             if (!Contrasenas.verificar(password, claveGuardada))
+            {
+                registrarIntentoFallido(usuario);
                 return false;
+            }
+
+            if (!Convert.ToBoolean(fila["estado_usuario"]) || !Convert.ToBoolean(fila["estado_empleado"]))
+            {
+                MensajeLogin = "Tu usuario está desactivado. Comunícate con el administrador.";
+                return false;
+            }
 
             int idEncontrado = Convert.ToInt32(fila["usuario_id"]);
             if (!Contrasenas.esHash(claveGuardada))
                 guardarHash(idEncontrado, password);
+
+            limpiarIntentos(usuario);
 
             UsuarioId = idEncontrado;
             EmpleadoId = Convert.ToInt32(fila["empleado_id"]);
             Rol = "" + fila["rol"];
             NombreUsuario = "" + fila["usuario"];
             NombreCompleto = fila["nombre_empleado"] + " " + fila["apellido_empleado"];
+            CorreoEmpleado = "" + fila["correo_empleado"];
+            DebeCambiarContrasena = Convert.ToBoolean(fila["cambiar_contrasena"]);
             TieneLlave = fila["passkey_id"] != DBNull.Value;
 
             if (TieneLlave)
@@ -59,7 +99,35 @@ namespace Codelex.AccesoDatos
                 LlavePublica = (byte[])fila["passkey_clave"];
             }
 
+            MensajeLogin = "";
             return true;
+        }
+
+        /// <summary>
+        /// Suma un intento fallido al usuario; si llega a 3, la cuenta queda bloqueada 15 minutos.
+        /// </summary>
+        /// <param name="usuario">Nombre de usuario.</param>
+        private void registrarIntentoFallido(string usuario)
+        {
+            SqlCommand comando = procedimiento("sp_RegistrarIntentoFallido");
+            comando.Parameters.AddWithValue("@usuario", usuario);
+
+            string mensaje;
+            if (ejecutar(comando, out mensaje))
+                MensajeLogin = "Demasiados intentos fallidos. La cuenta quedó bloqueada por 15 minutos.";
+        }
+
+        /// <summary>
+        /// Borra los intentos fallidos del usuario después de entrar bien.
+        /// </summary>
+        /// <param name="usuario">Nombre de usuario.</param>
+        private void limpiarIntentos(string usuario)
+        {
+            SqlCommand comando = procedimiento("sp_LimpiarIntentosLogin");
+            comando.Parameters.AddWithValue("@usuario", usuario);
+
+            string mensajeIgnorado;
+            ejecutar(comando, out mensajeIgnorado);
         }
 
         /// <summary>

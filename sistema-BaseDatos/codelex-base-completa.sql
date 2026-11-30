@@ -480,7 +480,10 @@ CREATE TABLE usuarios
 	passkey_clave VARBINARY(1024) NULL,
 	foto_perfil VARBINARY(MAX) NULL,
 	rol_id INT NULL CONSTRAINT FK_USUARIOS_ROLES REFERENCES roles(rol_id),
-	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1
+	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1,
+	intentos_fallidos INT NOT NULL CONSTRAINT DF_USUARIOS_intentosFallidos DEFAULT 0,
+	bloqueado_hasta DATETIME NULL,
+	cambiar_contrasena BIT NOT NULL CONSTRAINT DF_USUARIOS_cambiarContrasena DEFAULT 0
 )
 GO
 
@@ -1270,6 +1273,27 @@ BEGIN
 END
 GO
 
+-- Usuario inicial: si la base no tiene ningún usuario se crea el administrador "admin".
+-- Su contraseña temporal es Codelex2026 y el programa le pide cambiarla la primera vez que entra.
+IF NOT EXISTS (SELECT 1 FROM usuarios)
+BEGIN
+	DECLARE @cargo_admin INT = (SELECT TOP 1 cargo_id FROM cargos WHERE nombre_cargo = 'Administrador');
+	DECLARE @rol_admin INT = (SELECT TOP 1 rol_id FROM roles WHERE nombre_rol = 'Usuario Avanzado');
+
+	IF NOT EXISTS (SELECT 1 FROM empleados WHERE identidad = '0801199000001')
+		INSERT INTO empleados (cargo_id, nombre_empleado, apellido_empleado, identidad, telefono_empleado, correo_empleado)
+		VALUES (@cargo_admin, 'Administrador', 'Codelex', '0801199000001', '98000001', 'admin@codelex.hn');
+
+	INSERT INTO usuarios (empleado_id, usuario, contrasena_hash, rol_id, cambiar_contrasena)
+	SELECT e.empleado_id, 'admin',
+		   'PBKDF2$100000$bvZigvsRE026zIKXxedjxw==$DfkBmB6nXW45qEvIiXvf9IaW/fJPSvyuezV+9HTZ5/I=',
+		   @rol_admin, 1
+	FROM empleados e
+	WHERE e.identidad = '0801199000001'
+	  AND NOT EXISTS (SELECT 1 FROM usuarios u WHERE u.empleado_id = e.empleado_id);
+END
+GO
+
 -- Las placas se guardan en mayúsculas y sin guion ni espacios (HAB1234)
 UPDATE v
 SET v.placa = UPPER(REPLACE(REPLACE(v.placa, '-', ''), ' ', ''))
@@ -1713,6 +1737,23 @@ IF COL_LENGTH('usuarios', 'foto_perfil') IS NULL
 	ALTER TABLE usuarios ADD foto_perfil VARBINARY(MAX) NULL;
 GO
 
+-- Seguridad del inicio de sesión: intentos fallidos, bloqueo temporal y cambio obligatorio de contraseña
+IF COL_LENGTH('usuarios', 'intentos_fallidos') IS NULL
+	ALTER TABLE usuarios
+	ADD intentos_fallidos INT NOT NULL
+		CONSTRAINT DF_USUARIOS_intentosFallidos DEFAULT 0;
+GO
+
+IF COL_LENGTH('usuarios', 'bloqueado_hasta') IS NULL
+	ALTER TABLE usuarios ADD bloqueado_hasta DATETIME NULL;
+GO
+
+IF COL_LENGTH('usuarios', 'cambiar_contrasena') IS NULL
+	ALTER TABLE usuarios
+	ADD cambiar_contrasena BIT NOT NULL
+		CONSTRAINT DF_USUARIOS_cambiarContrasena DEFAULT 0;
+GO
+
 DROP PROCEDURE IF EXISTS sp_ListarProductosEquipos;
 GO
 
@@ -1882,12 +1923,71 @@ BEGIN
 		   e.nombre_empleado,
 		   e.apellido_empleado,
 		   c.nombre_cargo,
-		   ISNULL(r.nombre_rol, '') AS rol
+		   ISNULL(r.nombre_rol, '') AS rol,
+		   u.estado_usuario,
+		   e.estado_empleado,
+		   u.cambiar_contrasena,
+		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE() THEN 1 ELSE 0 END AS bloqueado,
+		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE()
+				THEN DATEDIFF(MINUTE, GETDATE(), u.bloqueado_hasta) + 1 ELSE 0 END AS minutos_bloqueo,
+		   ISNULL(e.correo_empleado, '') AS correo_empleado
 	FROM usuarios u
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
 	LEFT JOIN roles r ON r.rol_id = u.rol_id
 	WHERE u.usuario = @usuario;
+END
+GO
+
+-- Cada contraseña mala suma un intento; al tercero la cuenta se bloquea 15 minutos.
+CREATE OR ALTER PROCEDURE sp_RegistrarIntentoFallido
+	@usuario VARCHAR(50),
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	DECLARE @intentos INT;
+
+	SELECT @intentos = intentos_fallidos + 1 FROM usuarios WHERE usuario = @usuario;
+
+	IF @intentos IS NULL
+		RETURN;
+
+	IF @intentos >= 3
+	BEGIN
+		UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = DATEADD(MINUTE, 15, GETDATE())
+		WHERE usuario = @usuario;
+
+		SET @resultado = 1;
+		SET @mensaje = 'Cuenta bloqueada por 15 minutos.';
+		RETURN;
+	END
+
+	UPDATE usuarios SET intentos_fallidos = @intentos WHERE usuario = @usuario;
+
+	SET @mensaje = 'Intento fallido ' + CAST(@intentos AS VARCHAR(2)) + ' de 3.';
+END
+GO
+
+-- Al entrar bien se borran los intentos fallidos.
+CREATE OR ALTER PROCEDURE sp_LimpiarIntentosLogin
+	@usuario VARCHAR(50),
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL
+	WHERE usuario = @usuario AND (intentos_fallidos <> 0 OR bloqueado_hasta IS NOT NULL);
+
+	SET @resultado = 1;
+	SET @mensaje = '';
 END
 GO
 
@@ -1916,7 +2016,8 @@ BEGIN
 	END
 
 	UPDATE usuarios
-	SET contrasena_hash = @nuevo_hash
+	SET contrasena_hash = @nuevo_hash,
+		cambiar_contrasena = 0
 	WHERE usuario_id = @usuario_id;
 
 	SET @resultado = 1;
@@ -1956,8 +2057,19 @@ BEGIN
 		RETURN;
 	END
 
+	IF EXISTS (SELECT 1 FROM usuarios u
+			   INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+			   WHERE e.correo_empleado = @correo AND (u.estado_usuario = 0 OR e.estado_empleado = 0))
+	BEGIN
+		SET @mensaje = 'El usuario esta desactivado. Contacta al administrador.';
+		RETURN;
+	END
+
 	UPDATE u
-	SET u.contrasena_hash = @contrasena_hash
+	SET u.contrasena_hash = @contrasena_hash,
+		u.cambiar_contrasena = 0,
+		u.intentos_fallidos = 0,
+		u.bloqueado_hasta = NULL
 	FROM usuarios u
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 	WHERE e.correo_empleado = @correo;
@@ -2237,8 +2349,24 @@ BEGIN
 		RETURN;
 	END
 
+	-- No se puede desactivar al unico administrador activo (nadie podria gestionar usuarios)
+	IF @estado_usuario = 0
+	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
+				WHERE u.usuario_id = @usuario_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
+	AND NOT EXISTS (SELECT 1 FROM usuarios u
+					INNER JOIN roles r ON r.rol_id = u.rol_id
+					INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
+					  AND e.estado_empleado = 1 AND u.usuario_id <> @usuario_id)
+	BEGIN
+		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
+		RETURN;
+	END
+
 	UPDATE usuarios
-	SET estado_usuario = @estado_usuario
+	SET estado_usuario = @estado_usuario,
+		intentos_fallidos = 0,
+		bloqueado_hasta = NULL
 	WHERE usuario_id = @usuario_id;
 
 	SET @resultado = 1;
@@ -2919,6 +3047,20 @@ BEGIN
 	IF NOT EXISTS (SELECT 1 FROM empleados WHERE empleado_id = @empleado_id)
 	BEGIN
 		SET @mensaje = 'El empleado no existe.';
+		RETURN;
+	END
+
+	-- No se puede desactivar al empleado que es el unico administrador activo
+	IF @estado_empleado = 0
+	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
+				WHERE u.empleado_id = @empleado_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
+	AND NOT EXISTS (SELECT 1 FROM usuarios u
+					INNER JOIN roles r ON r.rol_id = u.rol_id
+					INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
+					  AND e.estado_empleado = 1 AND u.empleado_id <> @empleado_id)
+	BEGIN
+		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
 		RETURN;
 	END
 

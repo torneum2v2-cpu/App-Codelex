@@ -66,7 +66,10 @@ CREATE TABLE usuarios
 	passkey_clave VARBINARY(1024) NULL,
 	foto_perfil VARBINARY(MAX) NULL,
 	rol_id INT NULL CONSTRAINT FK_USUARIOS_ROLES REFERENCES roles(rol_id),
-	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1
+	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1,
+	intentos_fallidos INT NOT NULL CONSTRAINT DF_USUARIOS_intentosFallidos DEFAULT 0,
+	bloqueado_hasta DATETIME NULL,
+	cambiar_contrasena BIT NOT NULL CONSTRAINT DF_USUARIOS_cambiarContrasena DEFAULT 0
 )
 GO
 
@@ -853,6 +856,27 @@ BEGIN
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 	INNER JOIN cargos c ON c.cargo_id = e.cargo_id
 	WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
+END
+GO
+
+-- Usuario inicial: si la base no tiene ningún usuario se crea el administrador "admin".
+-- Su contraseña temporal es Codelex2026 y el programa le pide cambiarla la primera vez que entra.
+IF NOT EXISTS (SELECT 1 FROM usuarios)
+BEGIN
+	DECLARE @cargo_admin INT = (SELECT TOP 1 cargo_id FROM cargos WHERE nombre_cargo = 'Administrador');
+	DECLARE @rol_admin INT = (SELECT TOP 1 rol_id FROM roles WHERE nombre_rol = 'Usuario Avanzado');
+
+	IF NOT EXISTS (SELECT 1 FROM empleados WHERE identidad = '0801199000001')
+		INSERT INTO empleados (cargo_id, nombre_empleado, apellido_empleado, identidad, telefono_empleado, correo_empleado)
+		VALUES (@cargo_admin, 'Administrador', 'Codelex', '0801199000001', '98000001', 'admin@codelex.hn');
+
+	INSERT INTO usuarios (empleado_id, usuario, contrasena_hash, rol_id, cambiar_contrasena)
+	SELECT e.empleado_id, 'admin',
+		   'PBKDF2$100000$bvZigvsRE026zIKXxedjxw==$DfkBmB6nXW45qEvIiXvf9IaW/fJPSvyuezV+9HTZ5/I=',
+		   @rol_admin, 1
+	FROM empleados e
+	WHERE e.identidad = '0801199000001'
+	  AND NOT EXISTS (SELECT 1 FROM usuarios u WHERE u.empleado_id = e.empleado_id);
 END
 GO
 

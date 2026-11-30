@@ -355,6 +355,12 @@ namespace Codelex
 
             bool nuevoEstado = !usuarioActivo;
 
+            if (!nuevoEstado && usuarioActual == Sesion.UsuarioId)
+            {
+                MensajeCodelex.mostrar(this, "Usuarios", "No puedes desactivar tu propio usuario.", false);
+                return;
+            }
+
             string pregunta;
             if (nuevoEstado)
                 pregunta = "¿Desea activar el usuario " + txtUsuario.Text + "?";

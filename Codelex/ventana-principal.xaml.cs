@@ -7,6 +7,10 @@ namespace Codelex
     public partial class VentanaPrincipal : VentanaCodelex
     {
         private const string TELEFONO_SOPORTE = "32449022";
+        private const int MAXIMO_INTENTOS = 3;
+
+        // Intentos fallidos seguidos en esta ventana; al llegar al máximo el programa se cierra.
+        private int intentosFallidos = 0;
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -79,6 +83,18 @@ namespace Codelex
 
                 if (esValido)
                 {
+                    intentosFallidos = 0;
+
+                    // Contraseña temporal (por ejemplo la del usuario inicial): hay que cambiarla antes de entrar.
+                    if (usuarioDAL.DebeCambiarContrasena)
+                    {
+                        MensajeCodelex.mostrar(this, "Cambiar contraseña",
+                            "Tu contraseña es temporal. Crea una nueva para continuar.", true);
+                        new NuevaContra(usuarioDAL.CorreoEmpleado).Show();
+                        Close();
+                        return;
+                    }
+
                     bool recordar = chkRemember.IsChecked == true;
 
                     // Cuenta ya recordada en este equipo: entra directo, sin verificar con el teléfono.
@@ -100,7 +116,18 @@ namespace Codelex
                 }
                 else
                 {
-                    mostrarError("Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.");
+                    intentosFallidos++;
+
+                    if (intentosFallidos >= MAXIMO_INTENTOS)
+                    {
+                        MensajeCodelex.mostrar(this, "Acceso bloqueado",
+                            "Fallaste " + MAXIMO_INTENTOS + " intentos. Por seguridad el programa se cerrará.", false);
+                        Application.Current.Shutdown();
+                        return;
+                    }
+
+                    int restantes = MAXIMO_INTENTOS - intentosFallidos;
+                    mostrarError(usuarioDAL.MensajeLogin + " Te quedan " + restantes + " intentos.");
                 }
             }
             catch (Exception ex)

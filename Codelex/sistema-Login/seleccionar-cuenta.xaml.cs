@@ -107,11 +107,24 @@ namespace Codelex
                 return;
             }
 
+            if (!valido && (usuario.MensajeLogin.Contains("desactivado") || usuario.MensajeLogin.Contains("bloqueada")))
+            {
+                mostrarError(usuario.MensajeLogin);
+                return;
+            }
+
             if (!valido)
             {
                 CuentasRecordadas.quitar(cuenta.Usuario);
                 cargarCuentas();
                 mostrarError("La contraseña de esta cuenta cambió o ya no es válida. Agrégala de nuevo para continuar.");
+                return;
+            }
+
+            if (usuario.DebeCambiarContrasena)
+            {
+                new NuevaContra(usuario.CorreoEmpleado).Show();
+                Close();
                 return;
             }
 

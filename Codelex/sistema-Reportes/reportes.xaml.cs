@@ -397,10 +397,14 @@ namespace Codelex
         /// </summary>
         /// <param name="a">Primer punto.</param>
         /// <param name="b">Segundo punto.</param>
-        /// <returns>Número negativo si a va antes que b, positivo si va después, 0 si son iguales.</returns>
+        /// <returns>Número negativo si a va antes que b, positivo si va después; si empatan, por orden alfabético.</returns>
         private static int compararPuntosDescendente(PuntoGrafico a, PuntoGrafico b)
         {
-            return b.Valor.CompareTo(a.Valor);
+            int orden = b.Valor.CompareTo(a.Valor);
+            if (orden != 0)
+                return orden;
+
+            return string.Compare(a.Etiqueta, b.Etiqueta, StringComparison.CurrentCultureIgnoreCase);
         }
 
         /// <summary>

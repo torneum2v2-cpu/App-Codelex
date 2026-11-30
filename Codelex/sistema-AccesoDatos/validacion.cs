@@ -271,7 +271,7 @@ namespace Codelex.AccesoDatos
         /// <summary>
         /// Valida un correo electrónico con el formato que aceptan Google y los servidores de correo (RFC 5322):
         /// una sola @, parte local con letras, números y . _ - + ', dominio con puntos y extensión de 2 o más letras.
-        /// Para @gmail.com la parte local debe tener de 6 a 30 letras, números o puntos (regla de Google).
+        /// La parte local sigue la regla de Google para cualquier dominio: de 6 a 30 letras, números o puntos.
         /// </summary>
         /// <param name="correo">Correo escrito por el usuario.</param>
         /// <param name="obligatorio">true si el correo no se puede dejar vacío.</param>
@@ -317,10 +317,8 @@ namespace Codelex.AccesoDatos
             if (problemaDominio != "")
                 return problemaDominio;
 
-            if (dominio == "gmail.com" || dominio == "googlemail.com")
-                return validarCuentaGmail(local);
-
-            return "";
+            // Las reglas de Google se aplican a todos los dominios (Gmail, Hotmail, Yahoo, Outlook o dominio propio).
+            return validarCuentaGoogle(local);
         }
 
         /// <summary>
@@ -355,20 +353,20 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
-        /// Regla de Google para las cuentas @gmail.com: de 6 a 30 letras, números o puntos (lo que va después de + es una etiqueta).
+        /// Regla de Google que se aplica a todos los correos, sin importar el dominio: de 6 a 30 letras, números o puntos (lo que va después de + es una etiqueta).
         /// </summary>
         /// <param name="local">Parte del correo antes de la @.</param>
         /// <returns>Texto del error, o texto vacío si es válida.</returns>
-        private static string validarCuentaGmail(string local)
+        private static string validarCuentaGoogle(string local)
         {
             int mas = local.IndexOf('+');
             if (mas >= 0)
                 local = local.Substring(0, mas);
 
             if (!caracteresDeCorreo(local, "."))
-                return "Las cuentas de Gmail solo pueden tener letras, números y puntos antes de la @.";
+                return "El correo solo puede tener letras, números y puntos antes de la @ (más una etiqueta con +).";
             if (local.Length < 6 || local.Length > 30)
-                return "Las cuentas de Gmail tienen de 6 a 30 caracteres antes de la @.";
+                return "Antes de la @ el correo debe tener de 6 a 30 caracteres.";
 
             return "";
         }

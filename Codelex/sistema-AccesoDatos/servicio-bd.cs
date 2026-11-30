@@ -508,7 +508,13 @@ namespace Codelex.AccesoDatos
             tabla.Columns.Add("cantidad", typeof(string));
 
             foreach (DataRow fila in listarActividades(0).Rows)
-                tabla.Rows.Add(false, fila["actividad_id"], fila["nombre_servicio"], fila["descripcion"], "1");
+            {
+                string servicios = "" + fila["servicios"];
+                if (servicios == "")
+                    servicios = "Suelta";
+
+                tabla.Rows.Add(false, fila["actividad_id"], servicios, fila["descripcion"], "1");
+            }
 
             return tabla;
         }

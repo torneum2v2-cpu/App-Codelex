@@ -187,6 +187,11 @@ namespace Codelex.AccesoDatos
             }
 
             string identidad = limpiarCelda(celdas[0]).Replace("-", "").Replace(" ", "");
+
+            // Excel quita el cero de la izquierda de las identidades que empiezan con 0 (departamentos 01 a 09)
+            if (identidad.Length == 12 && sonDigitos(identidad))
+                identidad = identidad.PadLeft(13, '0');
+
             fila["identidad"] = identidad;
             fila["entrada"] = limpiarCelda(celdas[2]);
             fila["salida"] = limpiarCelda(celdas[3]);

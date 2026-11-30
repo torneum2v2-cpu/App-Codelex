@@ -395,7 +395,7 @@
                                         Click="guardarEjemploClic" ToolTip="Guarda un CSV de ejemplo con el formato correcto"/>
                             </Grid>
                             <TextBlock Style="{StaticResource Nota}" Margin="0,12,0,0"
-                                       Text="Formato: la primera línea es el encabezado identidad;fecha;entrada;salida. Cada línea siguiente es un día de un empleado: identidad de 13 dígitos (con o sin guiones), fecha dd/MM/yyyy, hora de entrada y de salida HH:mm. Se aceptan separadores ; , o tabulador. Máximo 5000 filas y 2 MB. Una persona solo puede tener una asistencia por día y no se aceptan fechas futuras ni de más de 24 meses atrás."/>
+                                       Text="Formato: la primera línea es el encabezado identidad;fecha;entrada;salida. Cada línea siguiente es un día de un empleado: identidad de 13 dígitos (con o sin guiones), fecha dd/MM/yyyy, hora de entrada y de salida HH:mm. Si Excel quitó el cero inicial de una identidad (12 dígitos), el programa lo completa. Se aceptan separadores ; , o tabulador. Máximo 5000 filas y 2 MB. Una persona solo puede tener una asistencia por día y no se aceptan fechas futuras ni de más de 24 meses atrás."/>
                         </StackPanel>
                     </Border>
 

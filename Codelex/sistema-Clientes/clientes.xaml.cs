@@ -283,7 +283,7 @@ namespace Codelex
         {
             if (clienteActual == "")
             {
-                mostrarMensaje(true, "Seleccione un cliente de la tabla.");
+                mostrarAviso("Seleccione un cliente de la tabla.");
                 return;
             }
 

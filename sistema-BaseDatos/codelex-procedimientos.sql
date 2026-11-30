@@ -58,7 +58,7 @@ BEGIN
 		   u.cambiar_contrasena,
 		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE() THEN 1 ELSE 0 END AS bloqueado,
 		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE()
-				THEN DATEDIFF(MINUTE, GETDATE(), u.bloqueado_hasta) + 1 ELSE 0 END AS minutos_bloqueo,
+				THEN CEILING(DATEDIFF(SECOND, GETDATE(), u.bloqueado_hasta) / 60.0) ELSE 0 END AS minutos_bloqueo,
 		   ISNULL(e.correo_empleado, '') AS correo_empleado
 	FROM usuarios u
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
@@ -1279,6 +1279,16 @@ BEGIN
 
 	BEGIN TRY
 		BEGIN TRANSACTION;
+
+		-- Se vuelve a revisar con bloqueo para que dos importaciones a la vez no dupliquen días
+		IF EXISTS (SELECT 1 FROM asistencias a WITH (UPDLOCK, HOLDLOCK)
+				   INNER JOIN empleados e ON e.empleado_id = a.empleado_id
+				   INNER JOIN @filas f ON f.identidad = e.identidad AND f.fecha = a.fecha_asistencia)
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'Ya hay asistencia registrada para algunos de esos dias. Revise el archivo.';
+			RETURN;
+		END
 
 		INSERT INTO asistencias (empleado_id, fecha_asistencia, hora_entrada, hora_salida)
 		SELECT e.empleado_id, f.fecha, f.hora_entrada, f.hora_salida
@@ -4576,7 +4586,9 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta));
+	-- Los días que todavía no pasan no cuentan como horas esperadas
+	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
 
 	WITH base AS
 	(
@@ -4648,7 +4660,9 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta));
+	-- Los días que todavía no pasan no cuentan como horas esperadas
+	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
 
 	SELECT e.empleado_id,
 		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo,

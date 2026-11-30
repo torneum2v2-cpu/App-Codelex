@@ -266,9 +266,19 @@ namespace Codelex
             txtTituloGrafico2.Text = tituloGrafico2;
             int cantidad = filas.Count;
             if (t == TipoReporte.Asistencia)
-                cantidad = filas.Count(f => Convert.ToInt32(f["nivel"]) == 2);
+            {
+                cantidad = 0;
+                foreach (DataRow fila in filas)
+                {
+                    if (Convert.ToInt32(fila["nivel"]) == 2)
+                        cantidad++;
+                }
+            }
 
-            txtResumen.Text = cantidad + (cantidad == 1 ? " registro" : " registros");
+            if (cantidad == 1)
+                txtResumen.Text = "1 registro";
+            else
+                txtResumen.Text = cantidad + " registros";
 
             mostrarBarras();
             dibujarGrafico();
@@ -314,16 +324,48 @@ namespace Codelex
         private void armarAsistencia(List<DataRow> filas)
         {
             // nivel 1 = resumen de cada empleado en el periodo; nivel 2 = cada día asistido
-            List<DataRow> resumenes = filas.Where(f => Convert.ToInt32(f["nivel"]) == 1).ToList();
-            List<DataRow> dias = filas.Where(f => Convert.ToInt32(f["nivel"]) == 2).ToList();
+            double horas = 0;
+            double esperadas = 0;
+            int empleados = 0;
+            int jornadas = 0;
+            int cumplen = 0;
+            int aceptables = 0;
+            int bajos = 0;
+            int sinAsistencia = 0;
 
-            double horas = resumenes.Sum(f => Convert.ToDouble(f["horas"]));
-            double esperadas = resumenes.Sum(f => Convert.ToDouble(f["horas_esperadas"]));
-            int jornadas = dias.Count(f => Convert.ToDouble(f["horas"]) > 0);
-            int cumplen = resumenes.Count(f => texto(f, "indicador") == "Cumple");
-            int aceptables = resumenes.Count(f => texto(f, "indicador") == "Aceptable");
-            int bajos = resumenes.Count(f => texto(f, "indicador") == "Bajo");
-            int sinAsistencia = resumenes.Count(f => texto(f, "indicador") == "Sin asistencia");
+            List<PuntoGrafico> porEmpleado = new List<PuntoGrafico>();
+            List<(DateTime Fecha, double Valor)> serie = new List<(DateTime Fecha, double Valor)>();
+
+            foreach (DataRow fila in filas)
+            {
+                double horasFila = Convert.ToDouble(fila["horas"]);
+
+                if (Convert.ToInt32(fila["nivel"]) == 1)
+                {
+                    empleados++;
+                    horas += horasFila;
+                    esperadas += Convert.ToDouble(fila["horas_esperadas"]);
+                    porEmpleado.Add(new PuntoGrafico(texto(fila, "empleado"), horasFila));
+
+                    string indicador = texto(fila, "indicador");
+                    if (indicador == "Cumple")
+                        cumplen++;
+                    else if (indicador == "Aceptable")
+                        aceptables++;
+                    else if (indicador == "Bajo")
+                        bajos++;
+                    else
+                        sinAsistencia++;
+                }
+                else
+                {
+                    if (horasFila > 0)
+                        jornadas++;
+
+                    if (!fila.IsNull("fecha_asistencia"))
+                        serie.Add((Convert.ToDateTime(fila["fecha_asistencia"]), horasFila));
+                }
+            }
 
             string cumplimiento = "0.0";
             if (esperadas > 0)
@@ -337,23 +379,28 @@ namespace Codelex
             {
                 new Indicador("Horas trabajadas", horas.ToString("0.00"), "de " + esperadas.ToString("0") + " horas esperadas"),
                 new Indicador("Cumplimiento de horas", cumplimiento + "%", "Meta: 95% o más (44 horas por semana)"),
-                new Indicador("Empleados que cumplen", cumplen + " de " + resumenes.Count,
+                new Indicador("Empleados que cumplen", cumplen + " de " + empleados,
                               aceptables + " aceptables, " + bajos + " bajos, " + sinAsistencia + " sin asistencia"),
                 new Indicador("Promedio por jornada", promedio, jornadas + " jornadas con entrada y salida")
             };
 
             tituloGrafico1 = "Horas trabajadas por empleado";
             tituloGrafico2 = "Horas trabajadas por fecha";
-            barras = resumenes
-                .Select(f => new PuntoGrafico(texto(f, "empleado"), Convert.ToDouble(f["horas"])))
-                .OrderByDescending(p => p.Valor)
-                .ToList();
 
-            List<(DateTime Fecha, double Valor)> serie = dias
-                .Where(f => !f.IsNull("fecha_asistencia"))
-                .Select(f => (Convert.ToDateTime(f["fecha_asistencia"]), Convert.ToDouble(f["horas"])))
-                .ToList();
+            porEmpleado.Sort(compararPuntosDescendente);
+            barras = porEmpleado;
             puntos = serieTiempo(serie, desdeUsado, hastaUsado);
+        }
+
+        /// <summary>
+        /// Ordena los puntos del gráfico de mayor a menor valor.
+        /// </summary>
+        /// <param name="a">Primer punto.</param>
+        /// <param name="b">Segundo punto.</param>
+        /// <returns>Número negativo si a va antes que b, positivo si va después, 0 si son iguales.</returns>
+        private static int compararPuntosDescendente(PuntoGrafico a, PuntoGrafico b)
+        {
+            return b.Valor.CompareTo(a.Valor);
         }
 
         /// <summary>
@@ -362,11 +409,32 @@ namespace Codelex
         /// <param name="filas">Filas a procesar.</param>
         private void armarEmpleados(List<DataRow> filas)
         {
-            int activos = filas.Count(f => texto(f, "estado") == "Activo");
-            double ordenes = filas.Sum(f => Convert.ToDouble(f["ordenes"]));
-            double horas = filas.Sum(f => Convert.ToDouble(f["horas"]));
-            double esperadas = filas.Sum(f => Convert.ToDouble(f["horas_esperadas"]));
-            int atencion = filas.Count(f => texto(f, "indicador") == "Bajo" || texto(f, "indicador") == "Sin asistencia");
+            int activos = 0;
+            int atencion = 0;
+            double ordenes = 0;
+            double horas = 0;
+            double esperadas = 0;
+
+            List<PuntoGrafico> porEmpleado = new List<PuntoGrafico>();
+            List<PuntoGrafico> porCargo = new List<PuntoGrafico>();
+
+            foreach (DataRow fila in filas)
+            {
+                if (texto(fila, "estado") == "Activo")
+                    activos++;
+
+                string indicador = texto(fila, "indicador");
+                if (indicador == "Bajo" || indicador == "Sin asistencia")
+                    atencion++;
+
+                double ordenesFila = Convert.ToDouble(fila["ordenes"]);
+                ordenes += ordenesFila;
+                horas += Convert.ToDouble(fila["horas"]);
+                esperadas += Convert.ToDouble(fila["horas_esperadas"]);
+
+                porEmpleado.Add(new PuntoGrafico(texto(fila, "nombre_completo"), ordenesFila));
+                sumarPunto(porCargo, texto(fila, "nombre_cargo"), 1);
+            }
 
             string cumplimiento = "0.0";
             if (esperadas > 0)
@@ -382,13 +450,32 @@ namespace Codelex
 
             tituloGrafico1 = "Órdenes atendidas por empleado";
             tituloGrafico2 = "Empleados por cargo";
-            barras = filas
-                .Select(f => new PuntoGrafico(texto(f, "nombre_completo"), Convert.ToDouble(f["ordenes"])))
-                .OrderByDescending(p => p.Valor)
-                .ToList();
 
-            puntos = agrupar(filas, f => texto(f, "nombre_cargo"), f => 1);
+            porEmpleado.Sort(compararPuntosDescendente);
+            porCargo.Sort(compararPuntosDescendente);
+            barras = porEmpleado;
+            puntos = porCargo;
             graficoColumnas = true;
+        }
+
+        /// <summary>
+        /// Suma un valor al punto con la misma etiqueta; si no existe, lo agrega.
+        /// </summary>
+        /// <param name="lista">Lista de puntos.</param>
+        /// <param name="etiqueta">Etiqueta del punto.</param>
+        /// <param name="valor">Valor que se suma.</param>
+        private static void sumarPunto(List<PuntoGrafico> lista, string etiqueta, double valor)
+        {
+            for (int i = 0; i < lista.Count; i++)
+            {
+                if (lista[i].Etiqueta == etiqueta)
+                {
+                    lista[i] = new PuntoGrafico(etiqueta, lista[i].Valor + valor);
+                    return;
+                }
+            }
+
+            lista.Add(new PuntoGrafico(etiqueta, valor));
         }
 
         /// <summary>

@@ -310,7 +310,7 @@ namespace Codelex.AccesoDatos
                 return "El correo tiene caracteres que no se permiten. " + ejemplo;
             if (local.StartsWith(".") || local.EndsWith(".") || local.Contains(".."))
                 return "El correo no es válido: la parte antes de la @ no puede empezar ni terminar con punto. " + ejemplo;
-            if (todosIguales(local.Replace(".", "")))
+            if (local.Length >= 3 && todosIguales(local.Replace(".", "")))
                 return "El correo no parece real. Revise la parte antes de la @.";
 
             string problemaDominio = validarDominioCorreo(dominio);
@@ -410,7 +410,7 @@ namespace Codelex.AccesoDatos
             if ((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z'))
                 return true;
 
-            return "áéíóúüñÁÉÍÓÚÜÑ".Contains(c);
+            return "áéíóúüñÁÉÍÓÚÜÑãõçëïöäâêîôûàèìòùÃÕÇËÏÖÄÂÊÎÔÛÀÈÌÒÙ".Contains(c);
         }
 
         /// <summary>
@@ -420,7 +420,7 @@ namespace Codelex.AccesoDatos
         /// <returns>true si es vocal; false en caso contrario.</returns>
         private static bool esVocal(char c)
         {
-            return "aeiouáéíóúü".Contains(char.ToLower(c));
+            return "aeiouáéíóúüãõëïöäâêîôûàèìòù".Contains(char.ToLower(c));
         }
 
         /// <summary>
@@ -609,13 +609,15 @@ namespace Codelex.AccesoDatos
                     if (i - palabra.Length - 1 >= 0)
                         anterior = valor[i - palabra.Length - 1];
 
-                    bool inicial = palabra.Length == 1 && (siguiente == '.' || siguiente == '\'' || anterior == '\'');
+                    // Una letra suelta vale como inicial (J.), como parte de O'Brien o como "de la O"
+                    bool inicial = palabra.Length == 1 && (siguiente == '.' || siguiente == '\'' || anterior == '\''
+                                                           || palabra.ToLower() == "o" || palabra.ToLower() == "y");
 
                     if (palabra.Length == 1 && !inicial)
                         return etiqueta + " no parece un nombre real. Revíselo.";
                     if (palabra.Length > 20)
                         return etiqueta + " no parece un nombre real. Revíselo.";
-                    if (palabra.Length > 1 && !tieneVocal(palabra))
+                    if (palabra.Length > 1 && !tieneVocal(palabra) && palabra.ToLower() != "mc" && palabra.ToLower() != "mk")
                         return etiqueta + " no parece un nombre real. Revíselo.";
 
                     palabra = "";
@@ -652,7 +654,7 @@ namespace Codelex.AccesoDatos
             if (contarLetras(valor) < 2)
                 return etiqueta + " debe tener un nombre con letras, no solo números o símbolos.";
 
-            string permitidos = " &.,-'()/#+";
+            string permitidos = " &.,-'()/#+\"%!:";
             foreach (char c in valor)
             {
                 bool permitido = esLetraEspanola(c) || (c >= '0' && c <= '9') || permitidos.Contains(c);

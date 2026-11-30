@@ -6,7 +6,12 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
+    <ApplicationIcon>sistema-Comunes\codelex.ico</ApplicationIcon>
   </PropertyGroup>
+
+  <ItemGroup>
+    <Resource Include="sistema-Comunes\codelex.ico" />
+  </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="DSInternals.Win32.WebAuthn" Version="3.4.0" />

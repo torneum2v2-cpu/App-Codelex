@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 
 namespace Codelex
 {
@@ -16,6 +17,14 @@ namespace Codelex
         /// Título que muestran los mensajes de esta pantalla; cada ventana lo pone al abrirse.
         /// </summary>
         protected string tituloMensajes = "Codelex";
+
+        /// <summary>
+        /// Pone el ícono de Codelex en la ventana y en la barra de tareas.
+        /// </summary>
+        public VentanaCodelex()
+        {
+            Icon = BitmapFrame.Create(new Uri("pack://application:,,,/sistema-Comunes/codelex.ico"));
+        }
 
         /// <summary>
         /// Permite mover la ventana arrastrando la barra superior con el mouse.

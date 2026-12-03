@@ -28,6 +28,8 @@ Los tres se pueden ejecutar varias veces sin errores y sin duplicar datos. Cada 
 
 ## Cómo ejecutarlo
 
+> En esta rama (pruebas de caja negra) la base se llama **CodelexCajaNegra** y el programa se conecta a ella. No se mezcla con la base `Codelex` del sistema actualizado.
+
 1. Abrir `codelex-base-completa.sql` en SQL Server Management Studio.
 2. Ejecutarlo completo (F5).
 3. Cada cambio posterior se aplica volviendo a ejecutar el mismo archivo.

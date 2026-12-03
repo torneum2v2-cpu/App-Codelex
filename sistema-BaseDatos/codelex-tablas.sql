@@ -1,13 +1,13 @@
-﻿IF DB_ID('Codelex') IS NULL
-	CREATE DATABASE Codelex;
+﻿IF DB_ID('CodelexCajaNegra') IS NULL
+	CREATE DATABASE CodelexCajaNegra;
 GO
 
-USE Codelex
+USE CodelexCajaNegra
 GO
 
-IF DB_NAME() <> 'Codelex'
+IF DB_NAME() <> 'CodelexCajaNegra'
 BEGIN
-	RAISERROR('No se pudo usar la base Codelex.', 16, 1);
+	RAISERROR('No se pudo usar la base CodelexCajaNegra.', 16, 1);
 	SET NOEXEC ON;
 END
 GO

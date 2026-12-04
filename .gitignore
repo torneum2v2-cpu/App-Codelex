@@ -429,3 +429,7 @@ FodyWeavers.xsd
 
 # Conexion real a la base (lleva contrasena)
 Codelex/config.json
+
+# Instalador generado
+instalador/*.exe
+publicar/

@@ -14,13 +14,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <!-- config.json (con la conexion a Azure) no esta en el repositorio: si existe, se copia junto al .exe -->
-    <None Update="config.json" Condition="Exists('config.json')">
-      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
-    </None>
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="DSInternals.Win32.WebAuthn" Version="3.4.0" />
     <PackageReference Include="Microsoft.Data.SqlClient" Version="7.1.1" />
     <!-- Version corregida: la 10.0.8 que trae DSInternals tiene una vulnerabilidad (GHSA-vmv3-wvjp-wqpj) -->

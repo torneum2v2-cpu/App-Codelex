@@ -1,48 +1,12 @@
 ﻿using Microsoft.Data.SqlClient;
 using System.Data;
-using System.IO;
-using System.Text.Json;
 
 namespace Codelex.AccesoDatos
 {
     public class Conexion
     {
         private const string CONEXION_PREDETERMINADA = "Data Source=localhost\\SQLEXPRESS;Initial Catalog=Codelex;Integrated Security=True;Encrypt=False;Connect Timeout=5";
-        private const string ARCHIVO_CONFIGURACION = "config.json";
-        // Orden de prioridad: 1) variable de entorno CODELEX_CONEXION, 2) config.json junto al programa, 3) la predeterminada.
-        private static string cadenaConexion = leerCadenaConexion();
-
-        /// <summary>
-        /// Busca la cadena de conexión: variable de entorno, luego config.json (campo "conexion") y por último la predeterminada.
-        /// </summary>
-        /// <returns>Cadena de conexión a usar.</returns>
-        private static string leerCadenaConexion()
-        {
-            string? deEntorno = Environment.GetEnvironmentVariable("CODELEX_CONEXION");
-            if (!string.IsNullOrWhiteSpace(deEntorno))
-                return deEntorno;
-            try
-            {
-                string ruta = Path.Combine(AppContext.BaseDirectory, ARCHIVO_CONFIGURACION);
-                if (File.Exists(ruta))
-                {
-                    using (JsonDocument documento = JsonDocument.Parse(File.ReadAllText(ruta)))
-                    {
-                        if (documento.RootElement.TryGetProperty("conexion", out JsonElement valor))
-                        {
-                            string? texto = valor.GetString();
-                            if (!string.IsNullOrWhiteSpace(texto))
-                                return texto;
-                        }
-                    }
-                }
-            }
-            catch
-            {
-                // Si el archivo está mal escrito se usa la conexión predeterminada.
-            }
-            return CONEXION_PREDETERMINADA;
-        }
+        private static string cadenaConexion = Environment.GetEnvironmentVariable("CODELEX_CONEXION") ?? CONEXION_PREDETERMINADA;
 
         /// <summary>
         /// Obtiene conexión.

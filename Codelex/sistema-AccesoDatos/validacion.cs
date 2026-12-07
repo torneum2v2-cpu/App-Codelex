@@ -319,7 +319,7 @@ namespace Codelex.AccesoDatos
         /// <summary>
         /// Valida un correo electrónico con el formato que aceptan Google y los servidores de correo (RFC 5322):
         /// una sola @, parte local con letras, números y . _ - + ', dominio con puntos y extensión de 2 o más letras.
-        /// La parte local sigue la regla de Google para cualquier dominio: de 6 a 30 letras, números o puntos.
+        /// En las cuentas de Gmail la parte local sigue la regla de Google: de 6 a 30 letras, números o puntos.
         /// </summary>
         /// <param name="correo">Correo escrito por el usuario.</param>
         /// <param name="obligatorio">true si el correo no se puede dejar vacío.</param>
@@ -362,8 +362,12 @@ namespace Codelex.AccesoDatos
             if (problemaDominio != "")
                 return problemaDominio;
 
-            // Las reglas de Google se aplican a todos los dominios (Gmail, Hotmail, Yahoo, Outlook o dominio propio).
-            return validarCuentaGoogle(local);
+            // La regla de 6 a 30 caracteres es de Google: solo se exige en las cuentas de Gmail.
+            // Los demás dominios (Hotmail, Yahoo, Outlook o dominio propio) aceptan cualquier correo con formato válido.
+            if (dominio == "gmail.com" || dominio == "googlemail.com")
+                return validarCuentaGoogle(local);
+
+            return "";
         }
 
         /// <summary>
@@ -398,7 +402,7 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
-        /// Regla de Google que se aplica a todos los correos, sin importar el dominio: de 6 a 30 letras, números o puntos (lo que va después de + es una etiqueta).
+        /// Regla de Google para las cuentas de Gmail: de 6 a 30 letras, números o puntos (lo que va después de + es una etiqueta).
         /// </summary>
         /// <param name="local">Parte del correo antes de la @.</param>
         /// <returns>Texto del error, o texto vacío si es válida.</returns>

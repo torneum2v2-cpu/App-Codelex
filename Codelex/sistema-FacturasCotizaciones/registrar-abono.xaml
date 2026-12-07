@@ -128,10 +128,10 @@
                         </Border>
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryButton}" Width="140" Margin="0,0,10,0"
+                            <Button Content="Cancelar" IsCancel="True" Style="{StaticResource SecondaryButton}" MinWidth="140" Margin="0,0,10,0"
                                     Click="salirClic"/>
                             <Button x:Name="btnRegistrar" IsDefault="True" Content="Registrar abono" Style="{StaticResource PrimaryButton}"
-                                    Width="170" Click="registrarClic"/>
+                                    MinWidth="170" Click="registrarClic"/>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

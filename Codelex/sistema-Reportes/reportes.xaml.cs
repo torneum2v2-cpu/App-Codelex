@@ -791,57 +791,7 @@ namespace Codelex
             canvasGrafico.Children.Add(bloque);
         }
 
-        // ---------- Exportar ----------
-
-        /// <summary>
-        /// Atiende el clic de exportar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void exportarClic(object sender, RoutedEventArgs e)
-        {
-            if (datos.Rows.Count == 0)
-            {
-                mostrarAviso("No hay datos para exportar. Genera un reporte con resultados primero.");
-                return;
-            }
-
-            string nombre = nombreReporte(tipoMostrado);
-
-            SaveFileDialog dialogo = new SaveFileDialog();
-            dialogo.Filter = "Archivo CSV (*.csv)|*.csv";
-            dialogo.FileName = "Reporte_" + nombre.Replace("Ó", "O") + "_" + DateTime.Today.ToString("yyyyMMdd") + ".csv";
-
-            if (dialogo.ShowDialog() != true)
-                return;
-
-            try
-            {
-                List<(string Encabezado, string Columna)> columnasCsv = obtenerColumnasCsv(tipoMostrado);
-                StringBuilder sb = new StringBuilder();
-
-                sb.AppendLine("REPORTE DE " + nombre.ToUpper());
-                sb.AppendLine("Periodo;" + desdeUsado.ToString("dd/MM/yyyy") + " al " + hastaUsado.ToString("dd/MM/yyyy"));
-                sb.AppendLine();
-
-                sb.AppendLine("RESUMEN");
-                foreach (Indicador indicador in indicadores)
-                    sb.AppendLine(csv(indicador.Titulo) + ";" + csv(indicador.Valor) + ";" + csv(indicador.Detalle));
-                sb.AppendLine();
-
-                sb.AppendLine("DETALLE");
-                sb.AppendLine(string.Join(";", columnasCsv.Select(c => c.Encabezado)));
-                foreach (DataRow fila in datos.Rows)
-                    sb.AppendLine(string.Join(";", columnasCsv.Select(c => celda(fila[c.Columna]))));
-
-                System.IO.File.WriteAllText(dialogo.FileName, sb.ToString(), new UTF8Encoding(true));
-                mostrarMensaje(true, "Reporte exportado correctamente.");
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
-        }
+        // ---------- Imprimir ----------
 
         /// <summary>
         /// Imprime el reporte mostrado (resumen y detalle) o lo guarda como PDF.
@@ -866,7 +816,7 @@ namespace Codelex
                 }
 
                 List<string> columnas = new List<string>();
-                foreach ((string Encabezado, string Columna) columna in obtenerColumnasCsv(tipoMostrado))
+                foreach ((string Encabezado, string Columna) columna in obtenerColumnasReporte(tipoMostrado))
                 {
                     columnas.Add(columna.Encabezado);
                 }
@@ -875,7 +825,7 @@ namespace Codelex
                 foreach (DataRow fila in datos.Rows)
                 {
                     List<string> valores = new List<string>();
-                    foreach ((string Encabezado, string Columna) columna in obtenerColumnasCsv(tipoMostrado))
+                    foreach ((string Encabezado, string Columna) columna in obtenerColumnasReporte(tipoMostrado))
                     {
                         valores.Add(textoImpresion(fila[columna.Columna]));
                     }
@@ -920,11 +870,11 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Obtiene columnas csv.
+        /// Obtiene las columnas (encabezado y campo) que lleva cada tipo de reporte.
         /// </summary>
         /// <param name="t">Tipo de reporte.</param>
         /// <returns>Lista con los elementos obtenidos.</returns>
-        private static List<(string Encabezado, string Columna)> obtenerColumnasCsv(TipoReporte t)
+        private static List<(string Encabezado, string Columna)> obtenerColumnasReporte(TipoReporte t)
         {
             if (t == TipoReporte.Asistencia)
                 return new List<(string, string)>
@@ -948,34 +898,6 @@ namespace Codelex
                 ("Supervisor", "supervisor"), ("Fecha", "fecha"), ("Estado", "nombre_estado_orden"),
                 ("Conformidad", "conformidad")
             };
-        }
-
-        /// <summary>
-        /// Convierte un valor en texto para mostrarlo en la tabla.
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Texto resultante.</returns>
-        private static string celda(object valor)
-        {
-            if (valor is DateTime fecha)
-                return fecha.ToString("dd/MM/yyyy");
-            if (valor is decimal numero)
-                return numero.ToString("0.00", CultureInfo.InvariantCulture);
-
-            return csv(valor);
-        }
-
-        /// <summary>
-        /// Prepara un valor para escribirlo en un archivo CSV (comillas y separadores).
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Texto resultante.</returns>
-        private static string csv(object valor)
-        {
-            string texto = "" + valor;
-            if (texto.Contains(";") || texto.Contains("\""))
-                texto = "\"" + texto.Replace("\"", "\"\"") + "\"";
-            return texto;
         }
 
         // ---------- Ventana ----------

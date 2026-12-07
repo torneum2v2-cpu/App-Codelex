@@ -1313,11 +1313,11 @@ BEGIN
 		   s.nombre_servicio,
 		   CONVERT(VARCHAR(10), o.fecha_servicio, 103) AS fecha_servicio,
 		   oe.turno, oe.piso_area
-	FROM orden_empleados oe
-	INNER JOIN ordenes o ON o.orden_id = oe.orden_id
+	FROM ordenes o
+	LEFT JOIN orden_empleados oe ON oe.orden_id = o.orden_id AND oe.empleado_id = @empleado_id
 	LEFT JOIN clientes c ON c.identificacion_cliente = o.identificacion_cliente
 	LEFT JOIN servicios s ON s.servicio_id = o.servicio_id
-	WHERE oe.empleado_id = @empleado_id
+	WHERE (oe.empleado_id IS NOT NULL OR o.supervisor_id = @empleado_id)
 	  AND o.fecha_servicio BETWEEN @desde AND @hasta
 	ORDER BY o.fecha_servicio, o.orden_id;
 END

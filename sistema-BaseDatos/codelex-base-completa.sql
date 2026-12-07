@@ -3029,7 +3029,7 @@ BEGIN
 	SELECT e.empleado_id, e.cargo_id, c.nombre_cargo,
 		   e.nombre_empleado, e.apellido_empleado, e.identidad,
 		   e.telefono_empleado, e.correo_empleado,
-		   u.usuario, e.estado_empleado,
+		   u.usuario_id, u.usuario, e.estado_empleado,
 		   CASE WHEN e.estado_empleado = 1 THEN 'Activo' ELSE 'Inactivo' END AS estado
 	FROM empleados e
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id

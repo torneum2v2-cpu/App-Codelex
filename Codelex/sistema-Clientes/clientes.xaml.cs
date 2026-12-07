@@ -38,6 +38,11 @@ namespace Codelex
         private void tipoIdSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             txtRTN.MaxLength = clienteBD.largoIdentificacion("" + cmbTipoId.SelectedItem);
+
+            if ("" + cmbTipoId.SelectedItem == "Identidad")
+                lblEmpresa.Text = "Empresa (opcional)";
+            else
+                lblEmpresa.Text = "Empresa *";
         }
 
         private void cargarClientes()

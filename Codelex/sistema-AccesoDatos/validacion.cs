@@ -251,7 +251,10 @@ namespace Codelex.AccesoDatos
             if (problemaDominio != "")
                 return problemaDominio;
 
-            return validarCuentaGoogle(local);
+            if (dominio == "gmail.com" || dominio == "googlemail.com")
+                return validarCuentaGoogle(local);
+
+            return "";
         }
 
         private static string validarDominioCorreo(string dominio)

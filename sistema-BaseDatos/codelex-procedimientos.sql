@@ -135,7 +135,7 @@ BEGIN
 
 	IF @nuevo_hash IS NULL OR LTRIM(RTRIM(@nuevo_hash)) = ''
 	BEGIN
-		SET @mensaje = 'La contrasena no puede estar vacia.';
+		SET @mensaje = 'La contraseña no puede estar vacía.';
 		RETURN;
 	END
 
@@ -145,7 +145,7 @@ BEGIN
 	WHERE usuario_id = @usuario_id;
 
 	SET @resultado = 1;
-	SET @mensaje = 'La contrasena se cambio correctamente.';
+	SET @mensaje = 'La contraseña se cambió correctamente.';
 END
 GO
 
@@ -177,7 +177,7 @@ BEGIN
 
 	IF @cantidad > 1
 	BEGIN
-		SET @mensaje = 'Hay mas de un usuario con ese correo. Contacta a soporte.';
+		SET @mensaje = 'Hay más de un usuario con ese correo. Contacta a soporte.';
 		RETURN;
 	END
 
@@ -185,7 +185,7 @@ BEGIN
 			   INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 			   WHERE e.correo_empleado = @correo AND (u.estado_usuario = 0 OR e.estado_empleado = 0))
 	BEGIN
-		SET @mensaje = 'El usuario esta desactivado. Contacta al administrador.';
+		SET @mensaje = 'El usuario está desactivado. Contacta al administrador.';
 		RETURN;
 	END
 
@@ -199,7 +199,7 @@ BEGIN
 	WHERE e.correo_empleado = @correo;
 
 	SET @resultado = 1;
-	SET @mensaje = 'Contrasena cambiada correctamente.';
+	SET @mensaje = 'Contraseña cambiada correctamente.';
 END
 GO
 
@@ -469,6 +469,12 @@ BEGIN
 		RETURN;
 	END
 
+	IF @estado_usuario = 1 AND EXISTS (SELECT 1 FROM usuarios WHERE usuario_id = @usuario_id AND rol_id IS NULL)
+	BEGIN
+		SET @mensaje = 'El cargo de este usuario no tiene acceso al sistema; no se puede activar.';
+		RETURN;
+	END
+
 	IF @estado_usuario = 0
 	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
 				WHERE u.usuario_id = @usuario_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
@@ -478,7 +484,7 @@ BEGIN
 					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
 					  AND e.estado_empleado = 1 AND u.usuario_id <> @usuario_id)
 	BEGIN
-		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
+		SET @mensaje = 'No se puede desactivar al único administrador del sistema.';
 		RETURN;
 	END
 
@@ -532,13 +538,13 @@ BEGIN
 	IF ISNULL(@tipo, '') NOT IN ('RTN', 'Identidad')
 		RETURN 'Seleccione si es RTN o identidad.';
 	IF @n LIKE '%[^0-9]%'
-		RETURN 'Solo puede tener numeros, sin guiones ni espacios.';
+		RETURN 'Solo puede tener números, sin guiones ni espacios.';
 	IF @n NOT LIKE '%[^0]%'
-		RETURN 'El numero no puede ser todo ceros.';
+		RETURN 'El número no puede ser todo ceros.';
 	IF @tipo = 'Identidad' AND LEN(@n) <> 13
-		RETURN 'La identidad debe tener 13 digitos.';
+		RETURN 'La identidad debe tener 13 dígitos.';
 	IF @tipo = 'RTN' AND LEN(@n) <> 14
-		RETURN 'El RTN debe tener 14 digitos.';
+		RETURN 'El RTN debe tener 14 dígitos.';
 
 	RETURN '';
 END
@@ -569,7 +575,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM clientes WHERE identificacion_cliente = @identificacion_cliente)
 	BEGIN
-		SET @mensaje = 'Ya existe un cliente con esa identificacion.';
+		SET @mensaje = 'Ya existe un cliente con esa identificación.';
 		RETURN;
 	END
 
@@ -620,7 +626,7 @@ BEGIN
 	IF EXISTS (SELECT 1 FROM clientes
 			   WHERE identificacion_cliente = @identificacion_cliente AND cliente_id <> @cliente_id)
 	BEGIN
-		SET @mensaje = 'Ya existe otro cliente con esa identificacion.';
+		SET @mensaje = 'Ya existe otro cliente con esa identificación.';
 		RETURN;
 	END
 
@@ -832,13 +838,13 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM clientes WHERE identificacion_cliente = @identificacion_cliente)
 	BEGIN
-		SET @mensaje = 'El cliente de la locacion no existe.';
+		SET @mensaje = 'El cliente de la locación no existe.';
 		RETURN;
 	END
 
 	IF @nombre_locacion IS NULL OR LTRIM(RTRIM(@nombre_locacion)) = ''
 	BEGIN
-		SET @mensaje = 'El nombre de la locacion es obligatorio.';
+		SET @mensaje = 'El nombre de la locación es obligatorio.';
 		RETURN;
 	END
 
@@ -846,7 +852,7 @@ BEGIN
 			   WHERE identificacion_cliente = @identificacion_cliente
 				 AND LTRIM(RTRIM(nombre_locacion)) = LTRIM(RTRIM(@nombre_locacion)))
 	BEGIN
-		SET @mensaje = 'El cliente ya tiene una locacion con ese nombre.';
+		SET @mensaje = 'El cliente ya tiene una locación con ese nombre.';
 		RETURN;
 	END
 
@@ -855,7 +861,7 @@ BEGIN
 
 	SET @locacion_id = CAST(SCOPE_IDENTITY() AS INT);
 	SET @resultado = 1;
-	SET @mensaje = 'Locacion registrada correctamente.';
+	SET @mensaje = 'Locación registrada correctamente.';
 END
 GO
 
@@ -876,13 +882,13 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM locaciones WHERE locacion_id = @locacion_id)
 	BEGIN
-		SET @mensaje = 'La locacion no existe.';
+		SET @mensaje = 'La locación no existe.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM clientes WHERE identificacion_cliente = @identificacion_cliente)
 	BEGIN
-		SET @mensaje = 'El cliente de la locacion no existe.';
+		SET @mensaje = 'El cliente de la locación no existe.';
 		RETURN;
 	END
 
@@ -891,7 +897,7 @@ BEGIN
 				 AND LTRIM(RTRIM(nombre_locacion)) = LTRIM(RTRIM(@nombre_locacion))
 				 AND locacion_id <> @locacion_id)
 	BEGIN
-		SET @mensaje = 'El cliente ya tiene otra locacion con ese nombre.';
+		SET @mensaje = 'El cliente ya tiene otra locación con ese nombre.';
 		RETURN;
 	END
 
@@ -903,7 +909,7 @@ BEGIN
 	WHERE locacion_id = @locacion_id;
 
 	SET @resultado = 1;
-	SET @mensaje = 'Locacion actualizada correctamente.';
+	SET @mensaje = 'Locación actualizada correctamente.';
 END
 GO
 
@@ -921,7 +927,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM locaciones WHERE locacion_id = @locacion_id)
 	BEGIN
-		SET @mensaje = 'La locacion no existe.';
+		SET @mensaje = 'La locación no existe.';
 		RETURN;
 	END
 
@@ -931,7 +937,7 @@ BEGIN
 				WHERE o.locacion_id = @locacion_id
 				  AND eo.nombre_estado_orden IN ('Pendiente', 'En proceso'))
 	BEGIN
-		SET @mensaje = 'No se puede desactivar: tiene ordenes pendientes o en proceso.';
+		SET @mensaje = 'No se puede desactivar: tiene órdenes pendientes o en proceso.';
 		RETURN;
 	END
 
@@ -941,8 +947,8 @@ BEGIN
 
 	SET @resultado = 1;
 	SET @mensaje = CASE WHEN @estado_locacion = 1
-						THEN 'Locacion activada correctamente.'
-						ELSE 'Locacion desactivada correctamente.' END;
+						THEN 'Locación activada correctamente.'
+						ELSE 'Locación desactivada correctamente.' END;
 END
 GO
 
@@ -1002,7 +1008,7 @@ BEGIN
 	SELECT e.empleado_id, e.cargo_id, c.nombre_cargo,
 		   e.nombre_empleado, e.apellido_empleado, e.identidad,
 		   e.telefono_empleado, e.correo_empleado,
-		   u.usuario, e.estado_empleado,
+		   u.usuario_id, u.usuario, e.estado_empleado,
 		   CASE WHEN e.estado_empleado = 1 THEN 'Activo' ELSE 'Inactivo' END AS estado
 	FROM empleados e
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
@@ -1039,7 +1045,7 @@ BEGIN
 
 	IF @identidad LIKE '%[^0-9]%' OR LEN(@identidad) <> 13
 	BEGIN
-		SET @mensaje = 'La identidad debe tener 13 digitos, sin guiones.';
+		SET @mensaje = 'La identidad debe tener 13 dígitos, sin guiones.';
 		RETURN;
 	END
 
@@ -1093,7 +1099,7 @@ BEGIN
 
 	IF @identidad LIKE '%[^0-9]%' OR LEN(@identidad) <> 13
 	BEGIN
-		SET @mensaje = 'La identidad debe tener 13 digitos, sin guiones.';
+		SET @mensaje = 'La identidad debe tener 13 dígitos, sin guiones.';
 		RETURN;
 	END
 
@@ -1120,7 +1126,7 @@ BEGIN
 					WHERE r2.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
 					  AND u.empleado_id <> @empleado_id)
 	BEGIN
-		SET @mensaje = 'No se puede cambiar el cargo del unico administrador del sistema.';
+		SET @mensaje = 'No se puede cambiar el cargo del único administrador del sistema.';
 		RETURN;
 	END
 
@@ -1172,7 +1178,7 @@ BEGIN
 					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
 					  AND e.estado_empleado = 1 AND u.empleado_id <> @empleado_id)
 	BEGIN
-		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
+		SET @mensaje = 'No se puede desactivar al único administrador del sistema.';
 		RETURN;
 	END
 
@@ -1267,7 +1273,7 @@ BEGIN
 				   INNER JOIN @filas f ON f.identidad = e.identidad AND f.fecha = a.fecha_asistencia)
 		BEGIN
 			ROLLBACK TRANSACTION;
-			SET @mensaje = 'Ya hay asistencia registrada para algunos de esos dias. Revise el archivo.';
+			SET @mensaje = 'Ya hay asistencia registrada para algunos de esos días. Revise el archivo.';
 			RETURN;
 		END
 
@@ -1331,12 +1337,12 @@ BEGIN
 		   ISNULL(s.nombre_servicio, 'Sin servicio') AS nombre_servicio,
 		   COALESCE(o.fecha_servicio, o.fecha_solicitud) AS fecha,
 		   ISNULL(eo.nombre_estado_orden, 'Sin estado') AS estado
-	FROM orden_empleados oe
-	INNER JOIN ordenes o ON o.orden_id = oe.orden_id
+	FROM ordenes o
 	LEFT JOIN clientes c ON c.identificacion_cliente = o.identificacion_cliente
 	LEFT JOIN servicios s ON s.servicio_id = o.servicio_id
 	LEFT JOIN estados_orden eo ON eo.estado_orden_id = o.estado_orden_id
-	WHERE oe.empleado_id = @empleado_id
+	WHERE o.supervisor_id = @empleado_id
+	   OR EXISTS (SELECT 1 FROM orden_empleados oe WHERE oe.orden_id = o.orden_id AND oe.empleado_id = @empleado_id)
 	ORDER BY COALESCE(o.fecha_servicio, o.fecha_solicitud) DESC, o.orden_id;
 END
 GO
@@ -1365,16 +1371,16 @@ BEGIN
 		   ISNULL(oe.turno, '') AS turno,
 		   ISNULL(oe.piso_area, '') AS piso_area,
 		   ISNULL(o.observacion, '') AS observacion
-	FROM orden_empleados oe
-	INNER JOIN ordenes o ON o.orden_id = oe.orden_id
+	FROM ordenes o
+	LEFT JOIN orden_empleados oe ON oe.orden_id = o.orden_id AND oe.empleado_id = @empleado_id
 	LEFT JOIN clientes c ON c.identificacion_cliente = o.identificacion_cliente
 	LEFT JOIN servicios s ON s.servicio_id = o.servicio_id
 	LEFT JOIN estados_orden eo ON eo.estado_orden_id = o.estado_orden_id
 	LEFT JOIN locaciones l ON l.locacion_id = o.locacion_id
 	LEFT JOIN vehiculos v ON v.vehiculo_id = o.vehiculo_id
 	LEFT JOIN empleados sup ON sup.empleado_id = o.supervisor_id
-	WHERE oe.orden_id = @orden_id
-	  AND oe.empleado_id = @empleado_id;
+	WHERE o.orden_id = @orden_id
+	  AND (oe.empleado_id IS NOT NULL OR o.supervisor_id = @empleado_id);
 END
 GO
 
@@ -1386,6 +1392,7 @@ BEGIN
 	SET NOCOUNT ON;
 
 	IF NOT EXISTS (SELECT 1 FROM orden_empleados WHERE orden_id = @orden_id AND empleado_id = @empleado_id)
+	AND NOT EXISTS (SELECT 1 FROM ordenes WHERE orden_id = @orden_id AND supervisor_id = @empleado_id)
 		RETURN;
 
 	SELECT 1 AS orden,
@@ -1460,7 +1467,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM vehiculos WHERE placa = @placa)
 	BEGIN
-		SET @mensaje = 'Ya existe un vehiculo con esa placa.';
+		SET @mensaje = 'Ya existe un vehículo con esa placa.';
 		RETURN;
 	END
 
@@ -1468,7 +1475,7 @@ BEGIN
 	VALUES (@placa, @marca_vehiculo, @modelo_vehiculo);
 
 	SET @resultado = 1;
-	SET @mensaje = 'Vehiculo registrado correctamente.';
+	SET @mensaje = 'Vehículo registrado correctamente.';
 END
 GO
 
@@ -1490,7 +1497,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM vehiculos WHERE vehiculo_id = @vehiculo_id)
 	BEGIN
-		SET @mensaje = 'El vehiculo no existe.';
+		SET @mensaje = 'El vehículo no existe.';
 		RETURN;
 	END
 
@@ -1502,7 +1509,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM vehiculos WHERE placa = @placa AND vehiculo_id <> @vehiculo_id)
 	BEGIN
-		SET @mensaje = 'Ya existe otro vehiculo con esa placa.';
+		SET @mensaje = 'Ya existe otro vehículo con esa placa.';
 		RETURN;
 	END
 
@@ -1513,7 +1520,7 @@ BEGIN
 	WHERE vehiculo_id = @vehiculo_id;
 
 	SET @resultado = 1;
-	SET @mensaje = 'Vehiculo actualizado correctamente.';
+	SET @mensaje = 'Vehículo actualizado correctamente.';
 END
 GO
 
@@ -1531,7 +1538,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM vehiculos WHERE vehiculo_id = @vehiculo_id)
 	BEGIN
-		SET @mensaje = 'El vehiculo no existe.';
+		SET @mensaje = 'El vehículo no existe.';
 		RETURN;
 	END
 
@@ -1540,7 +1547,7 @@ BEGIN
 				INNER JOIN estados_orden eo ON eo.estado_orden_id = o.estado_orden_id
 				WHERE o.vehiculo_id = @vehiculo_id AND eo.nombre_estado_orden = 'En proceso')
 	BEGIN
-		SET @mensaje = 'No se puede desactivar: el vehiculo esta en una orden en proceso.';
+		SET @mensaje = 'No se puede desactivar: el vehículo está en una orden en proceso.';
 		RETURN;
 	END
 
@@ -1550,8 +1557,8 @@ BEGIN
 
 	SET @resultado = 1;
 	SET @mensaje = CASE WHEN @estado_vehiculo = 1
-						THEN 'Vehiculo activado correctamente.'
-						ELSE 'Vehiculo desactivado correctamente.' END;
+						THEN 'Vehículo activado correctamente.'
+						ELSE 'Vehículo desactivado correctamente.' END;
 END
 GO
 
@@ -1674,9 +1681,9 @@ BEGIN
 		   CAST(dbo.fn_EmpleadoEnProceso(e.empleado_id, '') AS INT) AS ocupado
 	FROM empleados e
 	INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
-	INNER JOIN roles r ON r.rol_id = ca.rol_id
+	LEFT JOIN roles r ON r.rol_id = ca.rol_id
 	WHERE e.estado_empleado = 1
-	  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
+	  AND ISNULL(r.nombre_rol, '') NOT IN ('Usuario Medio', 'Usuario Avanzado')
 	ORDER BY e.nombre_empleado, e.apellido_empleado;
 END
 GO
@@ -1840,9 +1847,9 @@ BEGIN
 		   ISNULL(MAX(d.cantidad_personas), 0) AS cantidad,
 		   (SELECT COUNT(1) FROM empleados e
 			INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
-			INNER JOIN roles r ON r.rol_id = ca.rol_id
+			LEFT JOIN roles r ON r.rol_id = ca.rol_id
 			WHERE e.estado_empleado = 1
-			  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
+			  AND ISNULL(r.nombre_rol, '') NOT IN ('Usuario Medio', 'Usuario Avanzado')
 			  AND dbo.fn_EmpleadoEnProceso(e.empleado_id, '') = 0) AS disponible
 	FROM detalles_cotizacion d
 	WHERE d.cotizacion_id = @cotizacion_id
@@ -2009,33 +2016,33 @@ BEGIN
 
 	IF @cotizacion_id = ''
 	BEGIN
-		SET @mensaje = 'Seleccione una cotizacion.';
+		SET @mensaje = 'Seleccione una cotización.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM cotizaciones WHERE cotizacion_id = @cotizacion_id)
 	BEGIN
-		SET @mensaje = 'La cotizacion no existe.';
+		SET @mensaje = 'La cotización no existe.';
 		RETURN;
 	END
 
 	IF EXISTS (SELECT 1 FROM ordenes WHERE cotizacion_id = @cotizacion_id)
 	BEGIN
-		SET @mensaje = 'Esa cotizacion ya tiene una orden.';
+		SET @mensaje = 'Esa cotización ya tiene una orden.';
 		RETURN;
 	END
 
 	IF EXISTS (SELECT 1 FROM cotizaciones
 			   WHERE cotizacion_id = @cotizacion_id AND valida_hasta < CAST(GETDATE() AS DATE))
 	BEGIN
-		SET @mensaje = 'La cotizacion ya vencio.';
+		SET @mensaje = 'La cotización ya venció.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM cotizaciones
 				   WHERE cotizacion_id = @cotizacion_id AND identificacion_cliente = @identificacion_cliente)
 	BEGIN
-		SET @mensaje = 'El cliente no coincide con el de la cotizacion.';
+		SET @mensaje = 'El cliente no coincide con el de la cotización.';
 		RETURN;
 	END
 
@@ -2044,27 +2051,27 @@ BEGIN
 	IF @servicio_id IS NULL
 	   OR NOT EXISTS (SELECT 1 FROM detalles_cotizacion WHERE cotizacion_id = @cotizacion_id AND actividad_id IS NOT NULL)
 	BEGIN
-		SET @mensaje = 'La cotizacion no tiene actividades. Haga una nueva.';
+		SET @mensaje = 'La cotización no tiene actividades. Haga una nueva.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM clientes
 				   WHERE identificacion_cliente = @identificacion_cliente AND estado_cliente = 1)
 	BEGIN
-		SET @mensaje = 'El cliente no existe o esta inactivo.';
+		SET @mensaje = 'El cliente no existe o está inactivo.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM locaciones
 				   WHERE locacion_id = @locacion_id AND identificacion_cliente = @identificacion_cliente)
 	BEGIN
-		SET @mensaje = 'La locacion no pertenece al cliente.';
+		SET @mensaje = 'La locación no pertenece al cliente.';
 		RETURN;
 	END
 
 	IF NOT EXISTS (SELECT 1 FROM empleados WHERE empleado_id = @supervisor_id AND estado_empleado = 1)
 	BEGIN
-		SET @mensaje = 'El supervisor no existe o esta inactivo.';
+		SET @mensaje = 'El supervisor no existe o está inactivo.';
 		RETURN;
 	END
 
@@ -2080,7 +2087,7 @@ BEGIN
 
 	IF dbo.fn_EmpleadoEnProceso(@supervisor_id, '') = 1
 	BEGIN
-		SET @mensaje = 'El supervisor esta en una orden en proceso.';
+		SET @mensaje = 'El supervisor está en una orden en proceso.';
 		RETURN;
 	END
 
@@ -2096,7 +2103,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM vehiculos WHERE vehiculo_id = @vehiculo_id AND estado_vehiculo = 1)
 	BEGIN
-		SET @mensaje = 'El vehiculo no existe o esta inactivo.';
+		SET @mensaje = 'El vehículo no existe o está inactivo.';
 		RETURN;
 	END
 
@@ -2104,14 +2111,14 @@ BEGIN
 
 	IF (SELECT COUNT(1) FROM @empleados) < @cantidad_personas
 	BEGIN
-		SET @mensaje = 'La cotizacion necesita al menos ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
+		SET @mensaje = 'La cotización necesita al menos ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
 		RETURN;
 	END
 
 	IF EXISTS (SELECT 1 FROM @empleados x
 			   WHERE NOT EXISTS (SELECT 1 FROM empleados e WHERE e.empleado_id = x.empleado_id AND e.estado_empleado = 1))
 	BEGIN
-		SET @mensaje = 'Uno de los empleados no existe o esta inactivo.';
+		SET @mensaje = 'Uno de los empleados no existe o está inactivo.';
 		RETURN;
 	END
 
@@ -2393,7 +2400,7 @@ BEGIN
 
 	IF ISNULL(@actual, '') IN ('Completada', 'Cancelada')
 	BEGIN
-		SET @mensaje = 'La orden ya esta ' + LOWER(@actual) + ' y no se puede cambiar.';
+		SET @mensaje = 'La orden ya está ' + LOWER(@actual) + ' y no se puede cambiar.';
 		RETURN;
 	END
 
@@ -2439,7 +2446,7 @@ BEGIN
 
 		IF @ocupado IS NOT NULL
 		BEGIN
-			SET @mensaje = LEFT(@ocupado + ' ya esta en otra orden en proceso.', 100);
+			SET @mensaje = LEFT(@ocupado + ' ya está en otra orden en proceso.', 100);
 			RETURN;
 		END
 	END
@@ -2453,7 +2460,7 @@ BEGIN
 		IF @@ROWCOUNT = 0
 		BEGIN
 			ROLLBACK TRANSACTION;
-			SET @mensaje = 'La orden cambio de estado mientras tanto. Actualice la lista.';
+			SET @mensaje = 'La orden cambió de estado mientras tanto. Actualice la lista.';
 			RETURN;
 		END
 
@@ -2474,7 +2481,7 @@ BEGIN
 		COMMIT TRANSACTION;
 
 		SET @resultado = 1;
-		SET @mensaje = 'La orden ahora esta ' + LOWER(@nuevo) + '.';
+		SET @mensaje = 'La orden ahora está ' + LOWER(@nuevo) + '.';
 
 		IF @nuevo = 'Cancelada' AND ISNULL(@actual, '') = 'En proceso'
 			SET @mensaje = 'Orden cancelada. Los productos ya se usaron y no vuelven al inventario.';
@@ -2521,7 +2528,7 @@ BEGIN
 
 	IF LEN(ISNULL(@nota, '')) > 200
 	BEGIN
-		SET @mensaje = 'La nota del control no puede tener mas de 200 caracteres.';
+		SET @mensaje = 'La nota del control no puede tener más de 200 caracteres.';
 		RETURN;
 	END
 
@@ -2564,7 +2571,7 @@ BEGIN
 	END
 
 	SET @resultado = 1;
-	SET @mensaje = 'Control de calidad aprobado. La orden quedo completada.';
+	SET @mensaje = 'Control de calidad aprobado. La orden quedó completada.';
 END
 GO
 
@@ -2598,7 +2605,7 @@ BEGIN
 
 	IF @duracion_min IS NOT NULL AND @duracion_min < 0
 	BEGIN
-		SET @mensaje = 'La duracion no puede ser negativa.';
+		SET @mensaje = 'La duración no puede ser negativa.';
 		RETURN;
 	END
 
@@ -2610,7 +2617,7 @@ BEGIN
 	WHERE orden_id = @orden_id AND actividad_id = @actividad_id;
 
 	SET @resultado = 1;
-	SET @mensaje = 'La actividad se actualizo correctamente.';
+	SET @mensaje = 'La actividad se actualizó correctamente.';
 END
 GO
 
@@ -2641,14 +2648,14 @@ BEGIN
 
 	IF ISNULL(@estado, '') <> 'Completada'
 	BEGIN
-		SET @mensaje = 'La conformidad solo se registra en ordenes completadas.';
+		SET @mensaje = 'La conformidad solo se registra en órdenes completadas.';
 		RETURN;
 	END
 
 	UPDATE ordenes SET conformidad_cliente = @conformidad WHERE orden_id = @orden_id;
 
 	SET @resultado = 1;
-	SET @mensaje = 'La conformidad del cliente se registro correctamente.';
+	SET @mensaje = 'La conformidad del cliente se registró correctamente.';
 END
 GO
 
@@ -3700,13 +3707,13 @@ BEGIN
 
 	IF @locacion_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM locaciones WHERE locacion_id = @locacion_id)
 	BEGIN
-		SET @mensaje = 'La locacion no existe.';
+		SET @mensaje = 'La locación no existe.';
 		RETURN;
 	END
 
 	IF @valida_hasta < @fecha_cotizacion
 	BEGIN
-		SET @mensaje = 'La fecha de validez no puede ser anterior a la cotizacion.';
+		SET @mensaje = 'La fecha de validez no puede ser anterior a la cotización.';
 		RETURN;
 	END
 
@@ -3726,7 +3733,7 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM @lineas)
 	BEGIN
-		SET @mensaje = 'La cotizacion necesita al menos una actividad.';
+		SET @mensaje = 'La cotización necesita al menos una actividad.';
 		RETURN;
 	END
 
@@ -3784,7 +3791,7 @@ BEGIN
 		COMMIT TRANSACTION;
 
 		SET @resultado = 1;
-		SET @mensaje = 'Cotizacion registrada correctamente.';
+		SET @mensaje = 'Cotización registrada correctamente.';
 	END TRY
 	BEGIN CATCH
 		IF @@TRANCOUNT > 0
@@ -3817,7 +3824,7 @@ BEGIN
 				   INNER JOIN estados_orden e ON e.estado_orden_id = o.estado_orden_id
 				   WHERE o.orden_id = @orden_id AND e.nombre_estado_orden = 'Completada')
 	BEGIN
-		SET @mensaje = 'La orden no existe o no esta completada.';
+		SET @mensaje = 'La orden no existe o no está completada.';
 		RETURN;
 	END
 
@@ -3829,13 +3836,13 @@ BEGIN
 
 	IF NOT EXISTS (SELECT 1 FROM formas_pago WHERE forma_pago_id = @forma_pago_id)
 	BEGIN
-		SET @mensaje = 'El metodo de pago no existe.';
+		SET @mensaje = 'El método de pago no existe.';
 		RETURN;
 	END
 
 	IF @numero_cuotas < 1 OR @numero_cuotas > 24
 	BEGIN
-		SET @mensaje = 'El numero de cuotas debe estar entre 1 y 24.';
+		SET @mensaje = 'El número de cuotas debe estar entre 1 y 24.';
 		RETURN;
 	END
 
@@ -4111,60 +4118,81 @@ BEGIN
 	SET @mensaje = '';
 	SET @fecha_abono = ISNULL(@fecha_abono, CAST(GETDATE() AS DATE));
 
-	DECLARE @tipo VARCHAR(10), @estado VARCHAR(50), @forma_pago_id INT, @saldo MONEY;
-
-	SELECT @tipo = tipo_pago, @estado = estado_pago, @forma_pago_id = forma_pago_id
-	FROM facturas WHERE factura_id = @factura_id;
-
-	IF @tipo IS NULL
-	BEGIN
-		SET @mensaje = 'La factura no existe.';
-		RETURN;
-	END
-
-	IF @tipo <> 'Credito'
-	BEGIN
-		SET @mensaje = 'Solo las facturas a credito reciben abonos.';
-		RETURN;
-	END
-
-	IF @estado = 'Anulada'
-	BEGIN
-		SET @mensaje = 'La factura esta anulada.';
-		RETURN;
-	END
-
-	IF @estado = 'Pagada'
-	BEGIN
-		SET @mensaje = 'La factura ya esta pagada.';
-		RETURN;
-	END
-
-	SELECT @saldo = SUM(q.monto_cuota - ISNULL(q.monto_pagado, 0))
-	FROM cuentas_por_cobrar cc
-	INNER JOIN cuotas q ON q.cuenta_id = cc.cuenta_id
-	WHERE cc.factura_id = @factura_id;
-
 	IF ISNULL(@monto, 0) <= 0
 	BEGIN
 		SET @mensaje = 'El abono debe ser mayor que 0.';
 		RETURN;
 	END
 
-	IF @monto > @saldo
+	IF @monto <> ROUND(@monto, 2)
 	BEGIN
-		SET @mensaje = 'El abono supera el saldo pendiente: ' + CAST(@saldo AS VARCHAR(20)) + '.';
+		SET @mensaje = 'El abono solo puede tener 2 decimales.';
 		RETURN;
 	END
 
+	DECLARE @tipo VARCHAR(10), @estado VARCHAR(50), @forma_pago_id INT, @saldo MONEY, @bloqueo INT;
+	DECLARE @recurso NVARCHAR(100) = 'abono_factura_' + CAST(@factura_id AS VARCHAR(20));
 	DECLARE @nuevas TABLE (cuota_id INT, aplicado MONEY, nuevo_pagado MONEY, nuevo_estado VARCHAR(20));
-
-	INSERT INTO @nuevas
-	SELECT cuota_id, aplicado, nuevo_pagado, nuevo_estado
-	FROM dbo.fn_AplicarAbono(@factura_id, @monto);
 
 	BEGIN TRY
 		BEGIN TRANSACTION;
+
+		EXEC @bloqueo = sp_getapplock @Resource = @recurso, @LockMode = 'Exclusive',
+									  @LockOwner = 'Transaction', @LockTimeout = 15000;
+
+		IF @bloqueo < 0
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura está ocupada. Intente de nuevo.';
+			RETURN;
+		END
+
+		SELECT @tipo = tipo_pago, @estado = estado_pago, @forma_pago_id = forma_pago_id
+		FROM facturas WHERE factura_id = @factura_id;
+
+		IF @tipo IS NULL
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura no existe.';
+			RETURN;
+		END
+
+		IF @tipo <> 'Credito'
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'Solo las facturas a crédito reciben abonos.';
+			RETURN;
+		END
+
+		IF @estado = 'Anulada'
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura está anulada.';
+			RETURN;
+		END
+
+		IF @estado = 'Pagada'
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura ya está pagada.';
+			RETURN;
+		END
+
+		SELECT @saldo = SUM(q.monto_cuota - ISNULL(q.monto_pagado, 0))
+		FROM cuentas_por_cobrar cc
+		INNER JOIN cuotas q ON q.cuenta_id = cc.cuenta_id
+		WHERE cc.factura_id = @factura_id;
+
+		IF @monto > @saldo
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'El abono supera el saldo pendiente: ' + CAST(@saldo AS VARCHAR(20)) + '.';
+			RETURN;
+		END
+
+		INSERT INTO @nuevas
+		SELECT cuota_id, aplicado, nuevo_pagado, nuevo_estado
+		FROM dbo.fn_AplicarAbono(@factura_id, @monto);
 
 		UPDATE q
 		SET q.monto_pagado = n.nuevo_pagado,
@@ -4188,7 +4216,7 @@ BEGIN
 		COMMIT TRANSACTION;
 
 		SET @resultado = 1;
-		SET @mensaje = 'El abono se registro correctamente.';
+		SET @mensaje = 'El abono se registró correctamente.';
 	END TRY
 	BEGIN CATCH
 		IF @@TRANCOUNT > 0
@@ -4233,7 +4261,7 @@ BEGIN
 
 	IF @estado = 'Anulada'
 	BEGIN
-		SET @mensaje = 'La factura esta anulada.';
+		SET @mensaje = 'La factura está anulada.';
 		RETURN;
 	END
 
@@ -4245,7 +4273,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM abonos WHERE factura_id = @factura_id AND anulado = 0 AND abono_id > @abono_id)
 	BEGIN
-		SET @mensaje = 'Solo se puede deshacer el ultimo abono de la factura.';
+		SET @mensaje = 'Solo se puede deshacer el último abono de la factura.';
 		RETURN;
 	END
 
@@ -4323,16 +4351,11 @@ BEGIN
 	SET @fecha_pago = ISNULL(@fecha_pago, CAST(GETDATE() AS DATE));
 
 	DECLARE @factura_id INT, @forma_pago_id INT, @numero INT, @saldo MONEY, @saldo_total MONEY,
-			@estado_factura VARCHAR(50);
+			@estado_factura VARCHAR(50), @bloqueo INT, @recurso NVARCHAR(100);
 
-	SELECT @factura_id = cc.factura_id,
-		   @estado_factura = f.estado_pago,
-		   @forma_pago_id = f.forma_pago_id,
-		   @numero = q.numero_cuota,
-		   @saldo = q.monto_cuota - ISNULL(q.monto_pagado, 0)
+	SELECT @factura_id = cc.factura_id
 	FROM cuotas q
 	INNER JOIN cuentas_por_cobrar cc ON cc.cuenta_id = q.cuenta_id
-	INNER JOIN facturas f ON f.factura_id = cc.factura_id
 	WHERE q.cuota_id = @cuota_id;
 
 	IF @factura_id IS NULL
@@ -4341,25 +4364,48 @@ BEGIN
 		RETURN;
 	END
 
-	IF @estado_factura = 'Anulada'
-	BEGIN
-		SET @mensaje = 'La factura esta anulada.';
-		RETURN;
-	END
-
-	IF @saldo <= 0
-	BEGIN
-		SET @mensaje = 'La cuota ya esta pagada.';
-		RETURN;
-	END
-
-	SELECT @saldo_total = SUM(q.monto_cuota - ISNULL(q.monto_pagado, 0))
-	FROM cuentas_por_cobrar cc
-	INNER JOIN cuotas q ON q.cuenta_id = cc.cuenta_id
-	WHERE cc.factura_id = @factura_id;
+	SET @recurso = 'abono_factura_' + CAST(@factura_id AS VARCHAR(20));
 
 	BEGIN TRY
 		BEGIN TRANSACTION;
+
+		EXEC @bloqueo = sp_getapplock @Resource = @recurso, @LockMode = 'Exclusive',
+									  @LockOwner = 'Transaction', @LockTimeout = 15000;
+
+		IF @bloqueo < 0
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura está ocupada. Intente de nuevo.';
+			RETURN;
+		END
+
+		SELECT @estado_factura = f.estado_pago,
+			   @forma_pago_id = f.forma_pago_id,
+			   @numero = q.numero_cuota,
+			   @saldo = q.monto_cuota - ISNULL(q.monto_pagado, 0)
+		FROM cuotas q
+		INNER JOIN cuentas_por_cobrar cc ON cc.cuenta_id = q.cuenta_id
+		INNER JOIN facturas f ON f.factura_id = cc.factura_id
+		WHERE q.cuota_id = @cuota_id;
+
+		IF @estado_factura = 'Anulada'
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La factura está anulada.';
+			RETURN;
+		END
+
+		IF @saldo <= 0
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'La cuota ya está pagada.';
+			RETURN;
+		END
+
+		SELECT @saldo_total = SUM(q.monto_cuota - ISNULL(q.monto_pagado, 0))
+		FROM cuentas_por_cobrar cc
+		INNER JOIN cuotas q ON q.cuenta_id = cc.cuenta_id
+		WHERE cc.factura_id = @factura_id;
 
 		UPDATE cuotas
 		SET monto_pagado = monto_cuota,
@@ -4380,7 +4426,7 @@ BEGIN
 		COMMIT TRANSACTION;
 
 		SET @resultado = 1;
-		SET @mensaje = 'La cuota ' + CAST(@numero AS VARCHAR(5)) + ' quedo saldada.';
+		SET @mensaje = 'La cuota ' + CAST(@numero AS VARCHAR(5)) + ' quedó saldada.';
 	END TRY
 	BEGIN CATCH
 		IF @@TRANCOUNT > 0
@@ -4644,13 +4690,13 @@ BEGIN
 
 	IF @estado = 'Anulada'
 	BEGIN
-		SET @mensaje = 'La factura ya esta anulada.';
+		SET @mensaje = 'La factura ya está anulada.';
 		RETURN;
 	END
 
 	IF @motivo IS NULL OR LEN(LTRIM(RTRIM(@motivo))) < 5
 	BEGIN
-		SET @mensaje = 'El motivo de la anulacion debe tener al menos 5 caracteres.';
+		SET @mensaje = 'El motivo de la anulación debe tener al menos 5 caracteres.';
 		RETURN;
 	END
 
@@ -4659,7 +4705,7 @@ BEGIN
 				INNER JOIN cuotas q ON q.cuenta_id = cc.cuenta_id
 				WHERE cc.factura_id = @factura_id AND ISNULL(q.monto_pagado, 0) > 0)
 	BEGIN
-		SET @mensaje = 'No se puede anular: la factura a credito ya tiene abonos.';
+		SET @mensaje = 'No se puede anular: la factura a crédito ya tiene abonos.';
 		RETURN;
 	END
 
@@ -4671,12 +4717,12 @@ BEGIN
 
 	IF @@ROWCOUNT = 0
 	BEGIN
-		SET @mensaje = 'La factura cambio mientras tanto. Vuelva a abrirla.';
+		SET @mensaje = 'La factura cambió mientras tanto. Vuelva a abrirla.';
 		RETURN;
 	END
 
 	SET @resultado = 1;
-	SET @mensaje = 'La factura se anulo correctamente.';
+	SET @mensaje = 'La factura se anuló correctamente.';
 END
 GO
 
@@ -4708,7 +4754,7 @@ BEGIN
 
 	IF @tipo_ajuste IS NULL OR @tipo_ajuste NOT IN ('Merma', 'Perdida', 'Conteo')
 	BEGIN
-		SET @mensaje = 'El tipo de ajuste no es valido.';
+		SET @mensaje = 'El tipo de ajuste no es válido.';
 		RETURN;
 	END
 
@@ -4720,7 +4766,7 @@ BEGIN
 
 	IF @cantidad IS NULL OR @cantidad < 0 OR (@cantidad = 0 AND @tipo_ajuste <> 'Conteo')
 	BEGIN
-		SET @mensaje = 'La cantidad no es valida.';
+		SET @mensaje = 'La cantidad no es válida.';
 		RETURN;
 	END
 
@@ -4758,7 +4804,7 @@ BEGIN
 		IF NOT EXISTS (SELECT 1 FROM @cambio)
 		BEGIN
 			ROLLBACK TRANSACTION;
-			SET @mensaje = 'El stock cambio mientras tanto y ya no alcanza. Vuelva a intentarlo.';
+			SET @mensaje = 'El stock cambió mientras tanto y ya no alcanza. Vuelva a intentarlo.';
 			RETURN;
 		END
 

@@ -940,6 +940,9 @@ INNER JOIN cargos c ON c.cargo_id = e.cargo_id
 WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
 GO
 
+UPDATE usuarios SET estado_usuario = 0 WHERE rol_id IS NULL AND estado_usuario = 1;
+GO
+
 IF NOT EXISTS (SELECT 1 FROM usuarios)
 BEGIN
 	DECLARE @cargo_admin INT = (SELECT TOP 1 cargo_id FROM cargos WHERE nombre_cargo = 'Administrador');

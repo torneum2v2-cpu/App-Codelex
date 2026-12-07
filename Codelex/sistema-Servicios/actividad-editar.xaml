@@ -106,7 +106,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -141,7 +141,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>

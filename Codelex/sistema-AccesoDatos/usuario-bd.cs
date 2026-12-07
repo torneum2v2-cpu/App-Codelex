@@ -170,7 +170,7 @@ namespace Codelex.AccesoDatos
                 return problema;
 
             if (rol == "")
-                return "El cargo del empleado no tiene un rol asignado.";
+                return "El cargo del empleado no tiene acceso al sistema (solo Administrador y Supervisor).";
 
             problema = validarPermisoRol(rol);
             if (problema != "")

@@ -98,7 +98,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -133,7 +133,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -409,7 +409,7 @@
                                         <TextBlock Text="Hasta" Style="{StaticResource Etiqueta}"/>
                                         <DatePicker x:Name="dpHasta"/>
                                     </StackPanel>
-                                    <Button Grid.Column="3" Content="Generar reporte" Width="150" VerticalAlignment="Bottom"
+                                    <Button Grid.Column="3" Content="Generar reporte" MinWidth="150" VerticalAlignment="Bottom"
                                             Style="{StaticResource PrimaryButton}" Click="generarClic"/>
                                 </Grid>
                             </StackPanel>
@@ -529,11 +529,9 @@
 
                     <Grid Grid.Row="2" Margin="0,16,0,0">
                         <StackPanel Orientation="Horizontal">
-                            <Button Content="Exportar" Width="120" Style="{StaticResource SecondaryButton}"
-                                    Margin="0,0,10,0" Click="exportarClic" ToolTip="Guarda el reporte en un archivo CSV (abre en Excel)"/>
-                            <Button Content="Imprimir" Width="120" Style="{StaticResource SecondaryButton}" Click="imprimirClic"/>
+                            <Button Content="Imprimir / PDF" MinWidth="140" Style="{StaticResource SecondaryButton}" Click="imprimirClic"/>
                         </StackPanel>
-                        <Button Content="Cerrar" IsCancel="True" Width="110" HorizontalAlignment="Right"
+                        <Button Content="Cerrar" IsCancel="True" MinWidth="110" HorizontalAlignment="Right"
                                 Style="{StaticResource SecondaryButton}" Click="cerrarClic"/>
                     </Grid>
                 </Grid>

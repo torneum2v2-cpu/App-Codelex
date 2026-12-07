@@ -224,10 +224,10 @@
 
                                     <StackPanel Grid.Column="1" Orientation="Horizontal">
                                         <Button x:Name="btnSaldar" Content="Saldar cuota" Style="{StaticResource PrimaryButton}"
-                                                Width="150" Margin="0,0,10,0" Click="saldarClic"
+                                                MinWidth="150" Margin="0,0,10,0" Click="saldarClic"
                                                 ToolTip="Paga completa la cuota seleccionada (o la primera pendiente)"/>
                                         <Button x:Name="btnAbono" Content="Registrar abono" Style="{StaticResource SecondaryButton}"
-                                                Width="170" Click="abonoClic"
+                                                MinWidth="170" Click="abonoClic"
                                                 ToolTip="Abona un monto: se aplica a las cuotas más antiguas"/>
                                     </StackPanel>
                                 </Grid>
@@ -247,7 +247,7 @@
                                 </DataGrid>
 
                                 <Button x:Name="btnDeshacer" Content="Deshacer último abono" Style="{StaticResource SecondaryButton}"
-                                        Width="210" HorizontalAlignment="Right" Margin="0,10,0,0" Click="deshacerClic"
+                                        MinWidth="210" HorizontalAlignment="Right" Margin="0,10,0,0" Click="deshacerClic"
                                         ToolTip="Si se registró mal el último abono, se puede deshacer con un motivo"/>
                             </StackPanel>
                         </Border>
@@ -260,9 +260,9 @@
                                 <TextBlock Text="Motivo * (mínimo 5 caracteres)" Style="{StaticResource Etiqueta}"/>
                                 <TextBox x:Name="txtMotivoAbono" MaxLength="100"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                                    <Button Content="Volver" Style="{StaticResource SecondaryButton}" Width="120"
+                                    <Button Content="Volver" Style="{StaticResource SecondaryButton}" MinWidth="120"
                                             Margin="0,0,10,0" Click="cancelarDeshacerClic"/>
-                                    <Button Content="Confirmar" Style="{StaticResource PrimaryButton}" Width="150"
+                                    <Button Content="Confirmar" Style="{StaticResource PrimaryButton}" MinWidth="150"
                                             Click="confirmarDeshacerClic"/>
                                 </StackPanel>
                             </StackPanel>
@@ -276,9 +276,9 @@
                                 <TextBlock Text="Motivo de la anulación * (mínimo 5 caracteres)" Style="{StaticResource Etiqueta}"/>
                                 <TextBox x:Name="txtMotivo" MaxLength="100"/>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,12,0,0">
-                                    <Button Content="Volver" Style="{StaticResource SecondaryButton}" Width="120"
+                                    <Button Content="Volver" Style="{StaticResource SecondaryButton}" MinWidth="120"
                                             Margin="0,0,10,0" Click="cancelarAnulacionClic"/>
-                                    <Button Content="Confirmar anulación" Style="{StaticResource PrimaryButton}" Width="190"
+                                    <Button Content="Confirmar anulación" Style="{StaticResource PrimaryButton}" MinWidth="190"
                                             Click="confirmarAnulacionClic"/>
                                 </StackPanel>
                             </StackPanel>
@@ -289,13 +289,13 @@
 
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                             <Button x:Name="btnImprimir" Content="Imprimir / PDF" Style="{StaticResource SecondaryButton}"
-                                    Width="150" Margin="0,0,10,0" Click="imprimirClic"
+                                    MinWidth="150" Margin="0,0,10,0" Click="imprimirClic"
                                     ToolTip="Imprime la factura o la guarda como PDF"/>
                             <Button x:Name="btnAnular" Content="Anular factura" Style="{StaticResource SecondaryButton}"
-                                    Width="150" Margin="0,0,10,0" Click="anularClic"
+                                    MinWidth="150" Margin="0,0,10,0" Click="anularClic"
                                     ToolTip="Anula la factura con un motivo"/>
                             <Button Content="Cerrar" Style="{StaticResource SecondaryButton}"
-                                    Width="140" Click="salirClic" IsCancel="True"/>
+                                    MinWidth="140" Click="salirClic" IsCancel="True"/>
                         </StackPanel>
                     </StackPanel>
                 </ScrollViewer>

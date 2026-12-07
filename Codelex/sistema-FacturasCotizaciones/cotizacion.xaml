@@ -113,7 +113,7 @@
                         <!-- SECCIÓN 2: Datos del cliente y Lugar del servicio -->
                         <Grid Grid.Row="1" Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="380"/>
+                                <ColumnDefinition Width="0.35*" MinWidth="380" MaxWidth="513"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
 
@@ -203,14 +203,14 @@
                                     <StackPanel Grid.Column="2" Margin="0,0,10,0">
                                         <TextBlock Text=" " Style="{StaticResource Etiqueta}"/>
                                         <Button x:Name="btnAgregarLinea" Content="Agregar" Style="{StaticResource PrimaryButton}"
-                                                Width="100" Click="agregarLineaClic"
+                                                MinWidth="100" Click="agregarLineaClic"
                                                 ToolTip="Agrega la actividad elegida a la cotización"/>
                                     </StackPanel>
 
                                     <StackPanel Grid.Column="3">
                                         <TextBlock Text=" " Style="{StaticResource Etiqueta}"/>
                                         <Button x:Name="btnQuitarLinea" Content="Quitar" Style="{StaticResource SecondaryButton}"
-                                                Width="100" Click="quitarLineaClic"
+                                                MinWidth="100" Click="quitarLineaClic"
                                                 ToolTip="Quita la actividad seleccionada"/>
                                     </StackPanel>
                                 </Grid>
@@ -288,15 +288,15 @@
                         </Border>
 
                         <!-- SECCIÓN 4: Botones de acción -->
-                        <UniformGrid Grid.Row="3" Columns="3" Margin="0,0,0,15">
+                        <UniformGrid Grid.Row="3" Columns="2" Margin="0,0,0,15">
                             <Button x:Name="btnNuevoDocumento" Content="Nueva cotización" Style="{StaticResource SecondaryButton}"
-                                    Margin="0,0,5,0" Click="nuevoDocumentoClic"
+                                    Margin="4" Click="nuevoDocumentoClic"
                                     ToolTip="Limpia el formulario para empezar una nueva"/>
                             <Button x:Name="btnGuardar" Content="Guardar cotización" Style="{StaticResource PrimaryButton}"
-                                    Margin="5,0,5,0" Click="guardarClic"
+                                    Margin="4" Click="guardarClic"
                                     ToolTip="Guarda la cotización"/>
                             <Button x:Name="btnCancelar" Content="Cancelar" Style="{StaticResource SecondaryButton}"
-                                    Margin="5,0,0,0" Click="cancelarClic"
+                                    Margin="4" Click="cancelarClic"
                                     ToolTip="Cierra la ventana"/>
                         </UniformGrid>
 

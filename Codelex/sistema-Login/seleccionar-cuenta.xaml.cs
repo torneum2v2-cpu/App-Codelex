@@ -107,7 +107,7 @@ namespace Codelex
                 return;
             }
 
-            if (!valido && (usuario.MensajeLogin.Contains("desactivado") || usuario.MensajeLogin.Contains("bloqueada")))
+            if (!valido && (usuario.MensajeLogin.Contains("desactivado") || usuario.MensajeLogin.Contains("no tiene acceso") || usuario.MensajeLogin.Contains("bloqueada")))
             {
                 mostrarError(usuario.MensajeLogin);
                 return;

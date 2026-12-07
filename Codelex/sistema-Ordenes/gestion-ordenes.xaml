@@ -512,7 +512,7 @@
                         <Grid Grid.Row="2" Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
-                                <ColumnDefinition Width="380"/>
+                                <ColumnDefinition Width="0.35*" MinWidth="380" MaxWidth="513"/>
                             </Grid.ColumnDefinitions>
 
                             <Border Grid.Column="0" Style="{StaticResource Card}" Margin="0,0,15,0" Padding="20,20,20,12">
@@ -579,10 +579,10 @@
                                             <TextBlock x:Name="dConformidad" Style="{StaticResource Valor}"/>
                                             <StackPanel x:Name="panelConformidad" Orientation="Horizontal" Margin="0,0,0,12" Visibility="Collapsed">
                                                 <Button Content="Cliente conforme" Style="{StaticResource SecondaryButton}"
-                                                        Width="150" Margin="0,0,8,0" Click="conformeClic"
+                                                        MinWidth="150" Margin="0,0,8,0" Click="conformeClic"
                                                         ToolTip="Registra que el cliente quedó conforme con el servicio"/>
                                                 <Button Content="No conforme" Style="{StaticResource SecondaryButton}"
-                                                        Width="130" Click="noConformeClic"
+                                                        MinWidth="130" Click="noConformeClic"
                                                         ToolTip="Registra que el cliente no quedó conforme con el servicio"/>
                                             </StackPanel>
 
@@ -596,7 +596,7 @@
                                             <ListBox x:Name="lstActividades" Height="100" Margin="0,0,0,6"/>
                                             <Button x:Name="btnControlCalidad" Content="Control de calidad"
                                                     Style="{StaticResource PrimaryButton}" HorizontalAlignment="Left"
-                                                    Width="200" Margin="0,0,0,10" Click="controlCalidadClic" Visibility="Collapsed"
+                                                    MinWidth="200" Margin="0,0,0,10" Click="controlCalidadClic" Visibility="Collapsed"
                                                     ToolTip="Revise las actividades una por una; cuando todas estén revisadas se puede completar la orden"/>
 
                                             <TextBlock Text="Empleados asignados:" Style="{StaticResource Etiqueta}"/>

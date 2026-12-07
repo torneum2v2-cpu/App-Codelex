@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Codelex"
         mc:Ignorable="d"
-        Title="Codelex - Detalle del cliente" Width="1000" Height="700"
+        Title="Codelex - Detalle del cliente" Width="1000" Height="780"
         WindowStartupLocation="CenterOwner"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize"
@@ -192,6 +192,13 @@
             <Setter Property="Foreground" Value="{StaticResource DarkText}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
             <Setter Property="ItemContainerStyle">
                 <Setter.Value>
                     <Style TargetType="ListBoxItem">
@@ -357,7 +364,7 @@
                             <Grid>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="Locaciones" Style="{StaticResource TituloCard}"/>
-                                    <TextBlock DockPanel.Dock="Top" Text="nombreLocacion · tipoLocacion · direccion" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
+                                    <TextBlock DockPanel.Dock="Top" Text="Nombre · tipo · dirección" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
                                     <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource CardLine}"
                                             BorderThickness="1.5" CornerRadius="10" Padding="4">
                                         <ListBox x:Name="lstLocaciones" Style="{StaticResource Lista}"/>
@@ -371,7 +378,7 @@
                             <Grid>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="Órdenes" Style="{StaticResource TituloCard}"/>
-                                    <TextBlock DockPanel.Dock="Top" Text="orden_id · servicio · fecha · estado" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
+                                    <TextBlock DockPanel.Dock="Top" Text="Orden · servicio · fecha · estado" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
                                     <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource CardLine}"
                                             BorderThickness="1.5" CornerRadius="10" Padding="4">
                                         <ListBox x:Name="lstOrdenes" Style="{StaticResource Lista}"/>
@@ -385,7 +392,7 @@
                             <Grid>
                                 <DockPanel>
                                     <TextBlock DockPanel.Dock="Top" Text="Facturas" Style="{StaticResource TituloCard}"/>
-                                    <TextBlock DockPanel.Dock="Top" Text="factura_id · fecha · estado_pago · monto" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
+                                    <TextBlock DockPanel.Dock="Top" Text="Factura · fecha · estado de pago · monto" Style="{StaticResource Nota}" Margin="0,4,0,10"/>
                                     <Border Background="{StaticResource Surface}" BorderBrush="{StaticResource CardLine}"
                                             BorderThickness="1.5" CornerRadius="10" Padding="4">
                                         <ListBox x:Name="lstFacturas" Style="{StaticResource Lista}"/>

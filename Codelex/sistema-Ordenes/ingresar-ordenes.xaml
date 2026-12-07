@@ -9,6 +9,17 @@
         FontFamily="Segoe UI">
 
     <Window.Resources>
+        <!-- Los textos largos de las listas se acomodan en varias líneas en vez de cortarse -->
+        <Style TargetType="ListBox">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <SolidColorBrush x:Key="Primary" Color="#2CC5B4"/>
         <SolidColorBrush x:Key="PrimaryLight" Color="#5FE0D2"/>
         <SolidColorBrush x:Key="Muted" Color="#8FC4BD"/>

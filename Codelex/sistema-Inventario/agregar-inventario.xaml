@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Codelex"
         mc:Ignorable="d"
-        Title="Codelex - Agregar al inventario" Width="1260" Height="800"
+        Title="Codelex - Agregar al inventario" Width="1260" Height="900"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize"
@@ -418,7 +418,7 @@
                 <Grid Grid.Row="1" Margin="24,20,24,22">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*" MinHeight="540"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
@@ -527,7 +527,7 @@
                                 </Grid>
 
                                 <Grid>
-                                    <DataGrid x:Name="dgProductos" Style="{StaticResource Tabla}"
+                                    <DataGrid x:Name="dgProductos" Style="{StaticResource Tabla}" MinHeight="200"
                                               AutoGenerateColumns="False" IsReadOnly="True"
                                               CanUserAddRows="False" SelectionMode="Single">
                                         <DataGrid.Columns>
@@ -536,7 +536,7 @@
                                             <DataGridTextColumn Header="Stock" Binding="{Binding stock}" Width="80"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
-                                    <DataGrid x:Name="dgEquipos" Style="{StaticResource Tabla}" Visibility="Collapsed"
+                                    <DataGrid x:Name="dgEquipos" Style="{StaticResource Tabla}" MinHeight="200" Visibility="Collapsed"
                                               AutoGenerateColumns="False" IsReadOnly="True"
                                               CanUserAddRows="False" SelectionMode="Single">
                                         <DataGrid.Columns>
@@ -567,7 +567,7 @@
                                             Style="{StaticResource SecondaryButton}" Click="vaciarClic"/>
                                 </StackPanel>
 
-                                <DataGrid x:Name="dgLista" Style="{StaticResource Tabla}"
+                                <DataGrid x:Name="dgLista" Style="{StaticResource Tabla}" MinHeight="200"
                                           AutoGenerateColumns="False" IsReadOnly="True"
                                           CanUserAddRows="False" SelectionMode="Single">
                                     <DataGrid.Columns>

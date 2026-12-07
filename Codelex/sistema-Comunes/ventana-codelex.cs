@@ -39,9 +39,12 @@ namespace Codelex
         private const double ANCHO_MINIMO_PANTALLA = 960;
         private const double ALTO_MINIMO_PANTALLA = 620;
         private const double ANCHO_MINIMO_VENTANA_GRANDE = 700;
+        private const double TOLERANCIA_DISENO = 40;
 
         private Button? botonMaximizar = null;
         private Path? iconoMaximizar = null;
+        private Grid? raizVentana = null;
+        private ScrollViewer? visorVentana = null;
         private bool maximizada = false;
         private Rect limitesNormales = Rect.Empty;
         private Thickness margenNormal = new Thickness(0);
@@ -57,9 +60,14 @@ namespace Codelex
         {
             Loaded -= prepararRedimension;
 
+            prepararFormularioChico();
+
             if (SizeToContent != SizeToContent.Manual || WindowStyle != WindowStyle.None
                 || double.IsNaN(Width) || Width < ANCHO_MINIMO_VENTANA_GRANDE)
                 return;
+
+            double anchoDiseno = Width;
+            double altoDiseno = Height;
 
             // Si la pantalla es más chica que la ventana (por ejemplo una laptop de 1366 x 768), se ajusta al área disponible.
             Rect area = areaDeTrabajo();
@@ -88,6 +96,106 @@ namespace Codelex
             });
 
             agregarBotonMaximizar();
+            agregarDesplazamiento(anchoDiseno, altoDiseno);
+        }
+
+        /// <summary>
+        /// Los formularios chicos (que se ajustan a su contenido) nunca pasan del alto de la pantalla:
+        /// si el contenido no cabe, aparece una barra para desplazarse.
+        /// </summary>
+        private void prepararFormularioChico()
+        {
+            if (SizeToContent == SizeToContent.Manual || WindowStyle != WindowStyle.None
+                || Content is not Grid raiz || Width < 300)
+                return;
+
+            Rect area = areaDeTrabajo();
+            MaxHeight = area.Height;
+
+            ScrollViewer visor = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            };
+
+            Content = null;
+            visor.Content = raiz;
+            Content = visor;
+
+            if (ActualHeight > area.Height)
+                Top = area.Top;
+        }
+
+        /// <summary>
+        /// Envuelve el contenido en un visor con barras de desplazamiento: si la ventana es más chica que el tamaño
+        /// para el que se diseñó la pantalla, aparecen las barras en vez de cortar lo que no cabe.
+        /// Si la ventana es igual o más grande, el contenido sigue ocupando todo el espacio.
+        /// </summary>
+        /// <param name="anchoDiseno">Ancho para el que se diseñó la pantalla.</param>
+        /// <param name="altoDiseno">Alto para el que se diseñó la pantalla.</param>
+        private void agregarDesplazamiento(double anchoDiseno, double altoDiseno)
+        {
+            if (Content is not Grid raiz)
+                return;
+
+            ScrollViewer visor = new ScrollViewer
+            {
+                HorizontalScrollBarVisibility = ScrollBarVisibility.Auto,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto
+            };
+
+            Content = null;
+            visor.Content = raiz;
+            Content = visor;
+
+            // Se deja una pequeña tolerancia para que las barras no aparezcan por unos pocos píxeles de diferencia.
+            Thickness margen = raiz.Margin;
+            double minimoAncho = Math.Min(anchoDiseno, Math.Max(ANCHO_MINIMO_PANTALLA, anchoDiseno - 6 * TOLERANCIA_DISENO));
+            raiz.MinWidth = Math.Max(0, minimoAncho - margen.Left - margen.Right - TOLERANCIA_DISENO / 2);
+            raiz.MinHeight = Math.Max(0, altoDiseno - margen.Top - margen.Bottom - TOLERANCIA_DISENO);
+            raizVentana = raiz;
+            visorVentana = visor;
+            ajustarTamanoRaiz();
+        }
+
+        /// <summary>
+        /// Hace que el contenido mida lo mismo que la zona visible (menos su margen), para que solo haya
+        /// barras de desplazamiento cuando el contenido de verdad no cabe.
+        /// </summary>
+        private void ajustarTamanoRaiz()
+        {
+            if (raizVentana == null || visorVentana == null)
+                return;
+
+            Thickness margen = raizVentana.Margin;
+            raizVentana.SetBinding(WidthProperty, new System.Windows.Data.Binding("ViewportWidth")
+            {
+                Source = visorVentana,
+                Converter = new RestaConverter(),
+                ConverterParameter = margen.Left + margen.Right
+            });
+            raizVentana.SetBinding(HeightProperty, new System.Windows.Data.Binding("ViewportHeight")
+            {
+                Source = visorVentana,
+                Converter = new RestaConverter(),
+                ConverterParameter = margen.Top + margen.Bottom
+            });
+        }
+
+        /// <summary>
+        /// Resta un valor fijo (el margen) a una medida.
+        /// </summary>
+        private class RestaConverter : System.Windows.Data.IValueConverter
+        {
+            public object Convert(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            {
+                return Math.Max(0, (double)value - (double)parameter);
+            }
+
+            public object ConvertBack(object value, Type targetType, object parameter, System.Globalization.CultureInfo culture)
+            {
+                throw new NotSupportedException();
+            }
         }
 
         /// <summary>
@@ -95,7 +203,10 @@ namespace Codelex
         /// </summary>
         private void agregarBotonMaximizar()
         {
-            Button? minimizar = buscarBotonMinimizar(this);
+            // Las ventanas de captura solo tienen el botón de cerrar: el de maximizar va justo antes.
+            Button? minimizar = buscarBotonPorAyuda(this, "Minimizar");
+            bool despuesDeMinimizar = minimizar != null;
+            minimizar ??= buscarBotonPorAyuda(this, "Cerrar");
             if (minimizar == null || minimizar.Parent is not Panel panel)
                 return;
 
@@ -114,15 +225,16 @@ namespace Codelex
                 botonMaximizar.Style = minimizar.Style;
             botonMaximizar.Click += (s, a) => alternarMaximizado();
 
-            panel.Children.Insert(panel.Children.IndexOf(minimizar) + 1, botonMaximizar);
+            panel.Children.Insert(panel.Children.IndexOf(minimizar) + (despuesDeMinimizar ? 1 : 0), botonMaximizar);
         }
 
         /// <summary>
-        /// Busca en la ventana el botón con la ayuda "Minimizar".
+        /// Busca en la ventana el botón que tiene esa ayuda (por ejemplo "Minimizar" o "Cerrar").
         /// </summary>
         /// <param name="padre">Elemento donde se busca.</param>
+        /// <param name="ayuda">Texto de ayuda del botón.</param>
         /// <returns>El botón, o null si la ventana no lo tiene.</returns>
-        private static Button? buscarBotonMinimizar(DependencyObject padre)
+        private static Button? buscarBotonPorAyuda(DependencyObject padre, string ayuda)
         {
             int hijos = VisualTreeHelper.GetChildrenCount(padre);
 
@@ -130,10 +242,10 @@ namespace Codelex
             {
                 DependencyObject hijo = VisualTreeHelper.GetChild(padre, i);
 
-                if (hijo is Button boton && "" + boton.ToolTip == "Minimizar")
+                if (hijo is Button boton && "" + boton.ToolTip == ayuda)
                     return boton;
 
-                Button? encontrado = buscarBotonMinimizar(hijo);
+                Button? encontrado = buscarBotonPorAyuda(hijo, ayuda);
                 if (encontrado != null)
                     return encontrado;
             }
@@ -228,18 +340,21 @@ namespace Codelex
         /// </summary>
         private void aplicarMarcoMaximizado()
         {
-            if (Content is Grid raiz)
+            Grid? raiz = raizVentana ?? Content as Grid;
+            if (raiz != null)
             {
                 if (maximizada)
                 {
                     margenNormal = raiz.Margin;
                     raiz.Margin = new Thickness(0);
+                    ajustarTamanoRaiz();
                     esquinasNormales.Clear();
                     cuadrarEsquinas(raiz, 0);
                 }
                 else
                 {
                     raiz.Margin = margenNormal;
+                    ajustarTamanoRaiz();
                     foreach (KeyValuePair<Border, CornerRadius> esquina in esquinasNormales)
                         esquina.Key.CornerRadius = esquina.Value;
                     esquinasNormales.Clear();

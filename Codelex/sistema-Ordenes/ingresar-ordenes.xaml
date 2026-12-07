@@ -9,6 +9,17 @@
         FontFamily="Segoe UI">
 
     <Window.Resources>
+        <!-- Los textos largos de las listas se acomodan en varias líneas en vez de cortarse -->
+        <Style TargetType="ListBox">
+            <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="ItemTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" TextWrapping="Wrap"/>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
         <SolidColorBrush x:Key="Primary" Color="#2CC5B4"/>
         <SolidColorBrush x:Key="PrimaryLight" Color="#5FE0D2"/>
         <SolidColorBrush x:Key="Muted" Color="#8FC4BD"/>
@@ -414,7 +425,7 @@
                             <!-- PASO 1: COTIZACIÓN Y CLIENTE -->
                             <Grid x:Name="panelPaso1">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="430"/>
+                                    <ColumnDefinition Width="0.35*" MinWidth="430" MaxWidth="580"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
@@ -484,7 +495,7 @@
                             <!-- PASO 2: SERVICIO Y LUGAR -->
                             <Grid x:Name="panelPaso2" Visibility="Collapsed">
                                 <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="380"/>
+                                    <ColumnDefinition Width="0.35*" MinWidth="380" MaxWidth="513"/>
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
 
@@ -582,7 +593,7 @@
                                             </StackPanel>
                                             <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="5,0">
                                                 <Button x:Name="btnAgregarEmpleado" Content=">" Style="{StaticResource SecondaryButton}" Width="35" Padding="0" Margin="0,0,0,3" Click="agregarEmpleadoClic"/>
-                                                <Button x:Name="btnQuitarEmpleado" Content="&lt;" Style="{StaticResource SecondaryButton}" Width="35" Padding="0" Click="quitarEmpleadoClic"/>
+                                                <Button x:Name="btnQuitarEmpleado" Content="&lt;" Style="{StaticResource SecondaryButton}" MinWidth="35" Padding="0" Click="quitarEmpleadoClic"/>
                                             </StackPanel>
                                             <StackPanel Grid.Column="2">
                                                 <TextBlock Text="Asignados:" Style="{StaticResource Etiqueta}"/>

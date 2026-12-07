@@ -1355,7 +1355,7 @@ GO
 
 INSERT INTO roles (nombre_rol)
 SELECT v.nombre
-FROM (VALUES ('Usuario Básico'), ('Usuario Medio'), ('Usuario Avanzado')) v(nombre)
+FROM (VALUES ('Usuario Medio'), ('Usuario Avanzado')) v(nombre)
 WHERE NOT EXISTS (SELECT 1 FROM roles r WHERE r.nombre_rol = v.nombre);
 GO
 
@@ -1363,26 +1363,34 @@ IF NOT EXISTS (SELECT 1 FROM cargos)
 	INSERT INTO cargos (nombre_cargo) VALUES ('Administrador'), ('Operario'), ('Supervisor');
 GO
 
--- Rol de cada cargo: Administrador = Avanzado, Supervisor = Medio, Operario (y cualquier otro cargo) = Básico.
--- Solo se hace cuando hay cargos sin rol (la primera vez); después los usuarios ya siguen a su cargo desde los procedimientos.
-IF EXISTS (SELECT 1 FROM cargos WHERE rol_id IS NULL)
-BEGIN
-	UPDATE c
-	SET c.rol_id = r.rol_id
-	FROM cargos c
-	INNER JOIN roles r ON r.nombre_rol = CASE c.nombre_cargo WHEN 'Administrador' THEN 'Usuario Avanzado'
-															  WHEN 'Supervisor' THEN 'Usuario Medio'
-															  ELSE 'Usuario Básico' END
-	WHERE c.rol_id IS NULL;
+-- Rol de cada cargo: Administrador = Avanzado, Supervisor = Medio.
+-- El cargo Operario (y cualquier otro) no tiene rol: son empleados que no entran al sistema.
+UPDATE c
+SET c.rol_id = r.rol_id
+FROM cargos c
+INNER JOIN roles r ON r.nombre_rol = CASE c.nombre_cargo WHEN 'Administrador' THEN 'Usuario Avanzado'
+														  WHEN 'Supervisor' THEN 'Usuario Medio' END
+WHERE c.rol_id IS NULL;
+GO
 
-	-- Los usuarios que ya existen toman el rol de su cargo
-	UPDATE u
-	SET u.rol_id = c.rol_id
-	FROM usuarios u
-	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
-	INNER JOIN cargos c ON c.cargo_id = e.cargo_id
-	WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
+-- Se retira el rol "Usuario Básico" (el de los operarios): las cuentas que lo tenían quedan sin rol y desactivadas.
+IF EXISTS (SELECT 1 FROM roles WHERE nombre_rol = 'Usuario Básico')
+BEGIN
+	DECLARE @rol_basico INT = (SELECT rol_id FROM roles WHERE nombre_rol = 'Usuario Básico');
+
+	UPDATE usuarios SET rol_id = NULL, estado_usuario = 0 WHERE rol_id = @rol_basico;
+	UPDATE cargos SET rol_id = NULL WHERE rol_id = @rol_basico;
+	DELETE FROM roles WHERE rol_id = @rol_basico;
 END
+GO
+
+-- Los usuarios que ya existen toman el rol de su cargo
+UPDATE u
+SET u.rol_id = c.rol_id
+FROM usuarios u
+INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+INNER JOIN cargos c ON c.cargo_id = e.cargo_id
+WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
 GO
 
 -- Seguridad del inicio de sesión: intentos fallidos, bloqueo temporal y cambio obligatorio de contraseña

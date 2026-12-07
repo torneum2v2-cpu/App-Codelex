@@ -78,6 +78,13 @@ namespace Codelex.AccesoDatos
                 return false;
             }
 
+            // Solo entran los cargos con rol (Administrador y Supervisor); los operarios son empleados sin acceso.
+            if (("" + fila["rol"]).Trim() == "")
+            {
+                MensajeLogin = "Tu cargo no tiene acceso al sistema. Comunícate con el administrador.";
+                return false;
+            }
+
             int idEncontrado = Convert.ToInt32(fila["usuario_id"]);
             if (!Contrasenas.esHash(claveGuardada))
                 guardarHash(idEncontrado, password);

@@ -99,7 +99,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -134,7 +134,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -352,13 +352,13 @@
                         <TextBlock Text="Disponible: equipos que no están asignados a una orden sin devolver. Valor: equipos a su precio de compra y productos a su costo promedio."
                                    Style="{StaticResource Nota}" VerticalAlignment="Center" Margin="0,0,520,0"/>
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                            <Button x:Name="btnAjustar" Content="Ajustar existencias" Width="180"
+                            <Button x:Name="btnAjustar" Content="Ajustar existencias" MinWidth="180"
                                     Style="{StaticResource SecondaryButton}" Margin="0,0,10,0" Click="ajustarClic"
                                     ToolTip="Registra mermas, pérdidas o un conteo físico de productos"/>
-                            <Button x:Name="btnAgregar" Content="Agregar al inventario" Width="200"
+                            <Button x:Name="btnAgregar" Content="Agregar al inventario" MinWidth="200"
                                     Style="{StaticResource PrimaryButton}" Margin="0,0,10,0" Click="agregarClic"
                                     ToolTip="Registra la compra de productos y equipos"/>
-                            <Button x:Name="btnCerrar" IsCancel="True" Content="Cerrar" Width="110"
+                            <Button x:Name="btnCerrar" IsCancel="True" Content="Cerrar" MinWidth="110"
                                     Style="{StaticResource SecondaryButton}" Click="salirClic"/>
                         </StackPanel>
                     </Grid>

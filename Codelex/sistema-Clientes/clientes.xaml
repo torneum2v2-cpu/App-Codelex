@@ -106,7 +106,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -141,7 +141,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -367,7 +367,7 @@
 
                 <Grid Grid.Row="1" Margin="24,20,24,22">
                     <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="390"/>
+                        <ColumnDefinition Width="0.35*" MinWidth="390" MaxWidth="526"/>
                         <ColumnDefinition Width="*"/>
                     </Grid.ColumnDefinitions>
 
@@ -448,18 +448,18 @@
                             <Button x:Name="btnVerDetalle" Content="Ver detalle" Style="{StaticResource SecondaryButton}"
                                     Margin="0,18,0,0" Click="verDetalleClic"/>
 
-                            <UniformGrid Columns="4" Margin="0,10,0,0">
+                            <UniformGrid Columns="2" Margin="0,10,0,0">
                                 <Button x:Name="btnNuevo" Content="Nuevo" Style="{StaticResource SecondaryButton}"
-                                        Margin="0,0,5,0" Click="nuevoClic"
+                                        Margin="4" Click="nuevoClic"
                                         ToolTip="Limpia el formulario para registrar un cliente nuevo"/>
                                 <Button x:Name="btnCrear" Content="Crear" Style="{StaticResource PrimaryButton}"
-                                        Margin="5,0,5,0" Click="crearClic"
+                                        Margin="4" Click="crearClic"
                                         ToolTip="Guarda los datos del formulario como un cliente nuevo"/>
                                 <Button x:Name="btnActualizar" Content="Actualizar" Style="{StaticResource PrimaryButton}"
-                                        Margin="5,0,5,0" Click="actualizarClic"
+                                        Margin="4" Click="actualizarClic"
                                         ToolTip="Guarda los cambios del cliente que se está editando"/>
                                 <Button x:Name="btnCambiarEstado" Content="Desactivar" Style="{StaticResource SecondaryButton}"
-                                        Margin="5,0,0,0" Click="cambiarEstadoClic"
+                                        Margin="4" Click="cambiarEstadoClic"
                                         ToolTip="Activa o desactiva el cliente (no se borra)"/>
                             </UniformGrid>
                         </StackPanel>

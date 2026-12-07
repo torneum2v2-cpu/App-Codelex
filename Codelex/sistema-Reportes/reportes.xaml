@@ -94,7 +94,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -129,7 +129,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -373,7 +373,7 @@
                             </Border>
                             <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
                                 <TextBlock Text="Reportes" Foreground="White" FontSize="22" FontWeight="Bold"/>
-                                <TextBlock Text="Órdenes, asistencia y empleados con gráficos y exportación a CSV."
+                                <TextBlock Text="Órdenes, asistencia y empleados con gráficos e impresión en PDF."
                                            Foreground="{StaticResource Muted}" FontSize="13"/>
                             </StackPanel>
                         </StackPanel>
@@ -502,13 +502,10 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <Button Grid.Column="3" Content="Generar reporte" Width="150" Margin="0,0,10,0"
+                                    <Button Grid.Column="3" Content="Generar reporte" MinWidth="150" Margin="0,0,10,0"
                                             VerticalAlignment="Bottom" Style="{StaticResource PrimaryButton}"
                                             Click="generarClic"/>
-                                    <Button Grid.Column="4" Content="Exportar CSV" Width="130"
-                                            VerticalAlignment="Bottom" Style="{StaticResource SecondaryButton}"
-                                            Click="exportarClic"/>
-                                    <Button Grid.Column="5" Content="Imprimir / PDF" Width="130" Margin="10,0,0,0"
+                                    <Button Grid.Column="5" Content="Imprimir / PDF" MinWidth="130" Margin="10,0,0,0"
                                             VerticalAlignment="Bottom" Style="{StaticResource SecondaryButton}"
                                             Click="imprimirClic"/>
                                 </Grid>

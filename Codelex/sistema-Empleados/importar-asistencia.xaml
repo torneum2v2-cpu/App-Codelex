@@ -93,7 +93,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -128,7 +128,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -431,10 +431,10 @@
                     </Border>
 
                     <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
-                        <Button x:Name="btnImportar" Content="Importar asistencia" Width="200" Style="{StaticResource PrimaryButton}"
+                        <Button x:Name="btnImportar" Content="Importar asistencia" MinWidth="200" Style="{StaticResource PrimaryButton}"
                                 Margin="0,0,10,0" IsEnabled="False" Click="importarClic"
                                 ToolTip="Guarda todas las filas; solo se habilita si no hay filas con problemas"/>
-                        <Button Content="Cerrar" Width="120" Style="{StaticResource SecondaryButton}" Click="cerrarClic"/>
+                        <Button Content="Cerrar" MinWidth="120" Style="{StaticResource SecondaryButton}" Click="cerrarClic"/>
                     </StackPanel>
                 </Grid>
             </Grid>

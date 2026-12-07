@@ -28,7 +28,7 @@ namespace Codelex
         // Nivel mínimo de rol para ver cada sección.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_SECCION = new Dictionary<string, NivelAcceso>
         {
-            { "miperfil", NivelAcceso.Basico },
+            { "miperfil", NivelAcceso.Medio },
 
             // Supervisor (medio): sus órdenes y los clientes con los que trabaja.
             { "inicio", NivelAcceso.Medio },
@@ -47,8 +47,8 @@ namespace Codelex
         // Nivel mínimo de rol para abrir cada módulo.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_DESTINO = new Dictionary<string, NivelAcceso>
         {
-            { "MisDatos", NivelAcceso.Basico },
-            { "MisOrdenes", NivelAcceso.Basico },
+            { "MisDatos", NivelAcceso.Medio },
+            { "MisOrdenes", NivelAcceso.Medio },
 
             { "IngresarOrden", NivelAcceso.Medio },
             { "GestionOrdenes", NivelAcceso.Medio },
@@ -104,9 +104,6 @@ namespace Codelex
         /// <returns>Nombre de la sección de inicio.</returns>
         private static string inicioDelRol()
         {
-            if (Sesion.Nivel == NivelAcceso.Basico)
-                return "miperfil";
-
             return "inicio";
         }
 

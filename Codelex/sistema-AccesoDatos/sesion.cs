@@ -3,7 +3,6 @@
     public enum NivelAcceso
     {
         SinRol = 0,
-        Basico = 1,
         Medio = 2,
         Avanzado = 3
     }
@@ -109,9 +108,6 @@
                 return NivelAcceso.Avanzado;
             if (texto.Contains("medio"))
                 return NivelAcceso.Medio;
-            if (texto.Contains("básico") || texto.Contains("basico"))
-                return NivelAcceso.Basico;
-
             return NivelAcceso.SinRol;
         }
     }

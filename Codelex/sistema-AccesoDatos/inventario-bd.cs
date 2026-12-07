@@ -81,7 +81,7 @@ namespace Codelex.AccesoDatos
 
             SqlCommand comando = procedimiento("sp_InsertarProveedor");
             comando.Parameters.AddWithValue("@nombre_proveedor", nombre.Trim());
-            comando.Parameters.AddWithValue("@telefono_proveedor", Validacion.normalizarTelefono(telefono));
+            comando.Parameters.AddWithValue("@telefono_proveedor", normalizarTelefono(telefono));
             comando.Parameters.AddWithValue("@correo_proveedor", correo.Trim());
 
             SqlParameter id = new SqlParameter("@proveedor_id", SqlDbType.Int);
@@ -118,12 +118,7 @@ namespace Codelex.AccesoDatos
                 return "";
             }
 
-            if (nombre.Trim() == "")
-                return "El nombre del equipo es obligatorio.";
-            if (nombre.Trim().Length > 50)
-                return "El nombre no puede tener más de 50 caracteres.";
-
-            return "";
+            return primerError(requerido(nombre, "El nombre del equipo es obligatorio."), revisarLargo(nombre, "El nombre", 0, 50));
         }
 
         /// <summary>
@@ -137,11 +132,11 @@ namespace Codelex.AccesoDatos
             nombre = nombre.Trim();
             tipo = tipo.Trim();
 
-            string problema = Validacion.validarTexto(nombre, "El nombre del producto", 3, 50);
+            string problema = validarTexto(nombre, "El nombre del producto", 3, 50);
             if (problema != "")
                 return problema;
 
-            return Validacion.validarTexto(tipo, "El tipo de producto", 3, 20);
+            return validarTexto(tipo, "El tipo de producto", 3, 20);
         }
 
         /// <summary>
@@ -159,19 +154,11 @@ namespace Codelex.AccesoDatos
             marca = marca.Trim();
             modelo = modelo.Trim();
 
-            string problema = Validacion.validarTexto(nombre, "El nombre del equipo", 3, 50);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTexto(tipo, "El tipo de equipo", 3, 50);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTexto(marca, "La marca", 2, 50);
-            if (problema != "")
-                return problema;
-
-            return Validacion.validarModelo(modelo, "El modelo", 50);
+            return primerError(
+                validarTexto(nombre, "El nombre del equipo", 3, 50),
+                validarTexto(tipo, "El tipo de equipo", 3, 50),
+                validarTexto(marca, "La marca", 2, 50),
+                validarModelo(modelo, "El modelo", 50));
         }
 
         /// <summary>
@@ -218,7 +205,7 @@ namespace Codelex.AccesoDatos
 
             if (cantidadTexto == "")
                 return "La cantidad es obligatoria.";
-            if (!Validacion.soloNumeros(cantidadTexto))
+            if (!soloNumeros(cantidadTexto))
                 return "La cantidad solo puede tener números enteros.";
             if (cantidadTexto.Length > 7)
                 return "La cantidad no puede tener más de 7 dígitos.";
@@ -227,14 +214,7 @@ namespace Codelex.AccesoDatos
             if (cantidad == 0 && tipo != "Conteo")
                 return "La cantidad debe ser mayor que cero.";
 
-            if (motivo == "")
-                return "El motivo es obligatorio.";
-            if (motivo.Length < 5)
-                return "El motivo debe tener al menos 5 caracteres.";
-            if (motivo.Length > 100)
-                return "El motivo no puede tener más de 100 caracteres.";
-
-            return "";
+            return validarMotivo(motivo);
         }
 
         /// <summary>
@@ -478,10 +458,9 @@ namespace Codelex.AccesoDatos
         {
             if (proveedorId <= 0)
                 return "Seleccione el proveedor.";
-            if (factura.Trim() == "")
-                return "Escriba el número de factura.";
-            if (factura.Trim().Length > 50)
-                return "El número de factura no puede tener más de 50 caracteres.";
+            string problemaFactura = primerError(requerido(factura, "Escriba el número de factura."), revisarLargo(factura, "El número de factura", 0, 50));
+            if (problemaFactura != "")
+                return problemaFactura;
             if (!fecha.HasValue)
                 return "Seleccione la fecha de la compra.";
             if (fecha.Value.Date > DateTime.Today)
@@ -508,16 +487,16 @@ namespace Codelex.AccesoDatos
             precio = 0;
 
             cantidadTexto = cantidadTexto.Trim();
-            precioTexto = precioTexto.Trim().Replace(',', '.');
+            precioTexto = precioTexto.Trim();
 
             if (cantidadTexto == "")
                 return "Escriba la cantidad.";
-            if (!int.TryParse(cantidadTexto, out cantidad) || cantidad <= 0)
+            if (!convertirEntero(cantidadTexto, out cantidad) || cantidad <= 0)
                 return "La cantidad debe ser un número mayor que 0.";
 
             if (precioTexto == "")
                 return "Escriba el precio unitario.";
-            if (!decimal.TryParse(precioTexto, NumberStyles.Number, CultureInfo.InvariantCulture, out precio) || precio < 0)
+            if (!convertirDecimal(precioTexto, out precio) || precio < 0)
                 return "El precio unitario no es válido.";
 
             return "";
@@ -536,15 +515,10 @@ namespace Codelex.AccesoDatos
             telefono = telefono.Trim();
             correo = correo.Trim();
 
-            string problema = Validacion.validarEmpresa(nombre, "El nombre del proveedor", true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTelefono(telefono, true);
-            if (problema != "")
-                return problema;
-
-            return Validacion.validarCorreo(correo, true, 50);
+            return primerError(
+                validarEmpresa(nombre, "El nombre del proveedor", true),
+                validarTelefono(telefono, true),
+                validarCorreo(correo, true, 50));
         }
 
         /// <summary>

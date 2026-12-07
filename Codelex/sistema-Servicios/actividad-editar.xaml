@@ -6,7 +6,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:Codelex"
         mc:Ignorable="d"
-        Title="Codelex - Actividad" Width="1180" Height="800"
+        Title="Codelex - Actividad" Width="1180" Height="910"
         WindowStartupLocation="CenterScreen"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         ResizeMode="NoResize"
@@ -106,7 +106,7 @@
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="14,0">
+                        <Border x:Name="bd" Background="{StaticResource ButtonGradient}" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -141,7 +141,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="bd" Background="White" BorderBrush="{StaticResource CardLine}"
-                                BorderThickness="1.5" CornerRadius="10" Padding="14,0">
+                                BorderThickness="1.5" CornerRadius="10" Padding="8,0">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
@@ -382,7 +382,7 @@
                 <Grid Grid.Row="1" Margin="24,20,24,22">
                     <Grid.RowDefinitions>
                         <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="*" MinHeight="440"/>
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
@@ -403,8 +403,9 @@
                                     <ColumnDefinition Width="*"/>
                                 </Grid.ColumnDefinitions>
                                 <StackPanel Grid.Column="0">
-                                    <TextBlock Text="Servicio *" Style="{StaticResource Etiqueta}"/>
-                                    <ComboBox x:Name="cmbServicio"/>
+                                    <TextBlock Text="Servicio" Style="{StaticResource Etiqueta}"/>
+                                    <TextBlock x:Name="txtServicioDestino" Text="Actividad suelta (sin servicio)" FontSize="13.5"
+                                               Foreground="{StaticResource DarkText}" TextWrapping="Wrap" VerticalAlignment="Center"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="2">
                                     <TextBlock Text="Nombre de la actividad *" Style="{StaticResource Etiqueta}"/>
@@ -412,7 +413,9 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="4">
                                     <TextBlock Text="Unidad *" Style="{StaticResource Etiqueta}"/>
-                                    <TextBox x:Name="txtUnidad" MaxLength="20" ToolTip="Cómo se mide: m², tanques, baños, escritorios..."/>
+                                    <ComboBox x:Name="cmbUnidad" SelectionChanged="unidadElegida" ToolTip="Elija una unidad que ya existe"/>
+                                    <TextBox x:Name="txtUnidad" MaxLength="20" Margin="0,6,0,0"
+                                             ToolTip="Escriba aquí una unidad nueva (m², tanques, baños...) o elija una de la lista"/>
                                 </StackPanel>
                                 <StackPanel Grid.Column="6">
                                     <TextBlock Text="Rendimiento *" Style="{StaticResource Etiqueta}"/>
@@ -420,7 +423,7 @@
                                              ToolTip="Cuántas unidades hace una persona en una hora"/>
                                 </StackPanel>
                             </Grid>
-                            <TextBlock Text="Rendimiento: unidades que una persona hace en una hora (por ejemplo, 25 m² por hora). Con él se calculan las horas y el costo."
+                            <TextBlock Text="Unidad: elija una de la lista o escriba una nueva; las nuevas quedan disponibles para las demás actividades. Rendimiento: unidades que una persona hace en una hora (por ejemplo, 25 m² por hora); con él se calculan las horas y el costo."
                                        Style="{StaticResource Nota}" Margin="0,10,0,0"/>
                         </StackPanel>
                     </Border>
@@ -464,7 +467,7 @@
                             </StackPanel>
                             <Button DockPanel.Dock="Bottom" Content="Quitar el elegido" Style="{StaticResource SecondaryButton}"
                                     Margin="0,10,0,0" Click="quitarRangoClic"/>
-                            <DataGrid x:Name="dgRangos" Style="{StaticResource Tabla}" RowHeight="34"
+                            <DataGrid x:Name="dgRangos" Style="{StaticResource Tabla}" RowHeight="34" MinHeight="120"
                                       AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" SelectionMode="Single">
                                 <DataGrid.Columns>
@@ -497,7 +500,7 @@
                             </StackPanel>
                             <Button DockPanel.Dock="Bottom" Content="Quitar el elegido" Style="{StaticResource SecondaryButton}"
                                     Margin="0,10,0,0" Click="quitarProductoClic"/>
-                            <DataGrid x:Name="dgProductos" Style="{StaticResource Tabla}" RowHeight="34"
+                            <DataGrid x:Name="dgProductos" Style="{StaticResource Tabla}" RowHeight="34" MinHeight="120"
                                       AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" SelectionMode="Single">
                                 <DataGrid.Columns>
@@ -526,7 +529,7 @@
                             </StackPanel>
                             <Button DockPanel.Dock="Bottom" Content="Quitar el elegido" Style="{StaticResource SecondaryButton}"
                                     Margin="0,10,0,0" Click="quitarEquipoClic"/>
-                            <DataGrid x:Name="dgEquipos" Style="{StaticResource Tabla}" RowHeight="34"
+                            <DataGrid x:Name="dgEquipos" Style="{StaticResource Tabla}" RowHeight="34" MinHeight="120"
                                       AutoGenerateColumns="False" IsReadOnly="True"
                                       CanUserAddRows="False" SelectionMode="Single">
                                 <DataGrid.Columns>

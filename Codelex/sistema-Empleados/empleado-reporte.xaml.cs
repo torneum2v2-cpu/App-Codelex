@@ -197,7 +197,7 @@ namespace Codelex
             string problema = Validacion.validarRangoFechas(dpDesde.SelectedDate, dpHasta.SelectedDate);
             if (problema != "")
             {
-                MensajeCodelex.mostrar(this, "Reporte del empleado", problema, false);
+                mostrarAviso(problema);
                 return;
             }
 
@@ -226,70 +226,6 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Atiende el clic de exportar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void exportarClic(object sender, RoutedEventArgs e)
-        {
-            if (empleadoSeleccionado() == 0)
-                return;
-
-            SaveFileDialog dialogo = new SaveFileDialog();
-            dialogo.Filter = "Archivo CSV (*.csv)|*.csv";
-            dialogo.FileName = "Reporte_" + txtNombre.Text + "_" + txtApellido.Text + "_" + DateTime.Today.ToString("yyyyMMdd") + ".csv";
-
-            if (dialogo.ShowDialog() != true)
-                return;
-
-            try
-            {
-                StringBuilder sb = new StringBuilder();
-                sb.AppendLine("REPORTE DEL EMPLEADO");
-                sb.AppendLine("Empleado;" + csv(txtNombre.Text + " " + txtApellido.Text));
-                sb.AppendLine("Cargo;" + csv(txtCargo.Text));
-                sb.AppendLine("Identidad;" + csv(txtIdentidad.Text));
-                sb.AppendLine("Periodo;" + dpDesde.SelectedDate?.ToString("dd/MM/yyyy") + " al " + dpHasta.SelectedDate?.ToString("dd/MM/yyyy"));
-                sb.AppendLine();
-
-                sb.AppendLine("ASISTENCIA");
-                sb.AppendLine("Fecha;Entrada;Salida;Horas");
-                foreach (DataRow f in asistencias.Rows)
-                    sb.AppendLine(csv(f["fecha_asistencia"]) + ";" + csv(f["hora_entrada"]) + ";" + csv(f["hora_salida"]) + ";" +
-                                  Convert.ToDecimal(f["horas"]).ToString("N2", CultureInfo.InvariantCulture));
-                sb.AppendLine(txtTotalHoras.Text.Replace(":", ";"));
-                sb.AppendLine();
-
-                sb.AppendLine("ORDENES ASIGNADAS");
-                sb.AppendLine("Orden;Cliente;Servicio;Fecha;Turno;Piso / area");
-                foreach (DataRow f in ordenes.Rows)
-                    sb.AppendLine(csv(f["orden_id"]) + ";" + csv(f["cliente"]) + ";" + csv(f["nombre_servicio"]) + ";" +
-                                  csv(f["fecha_servicio"]) + ";" + csv(f["turno"]) + ";" + csv(f["piso_area"]));
-                sb.AppendLine(txtTotalOrdenes.Text.Replace(":", ";"));
-
-                System.IO.File.WriteAllText(dialogo.FileName, sb.ToString(), new UTF8Encoding(true));
-                MensajeCodelex.mostrar(this, "Reporte del empleado", "Reporte exportado correctamente.", true);
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
-        }
-
-        /// <summary>
-        /// Prepara un valor para escribirlo en un archivo CSV (comillas y separadores).
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Texto resultante.</returns>
-        private string csv(object valor)
-        {
-            string texto = "" + valor;
-            if (texto.Contains(";") || texto.Contains("\""))
-                texto = "\"" + texto.Replace("\"", "\"\"") + "\"";
-            return texto;
-        }
-
-        /// <summary>
         /// Atiende el clic de imprimir.
         /// </summary>
         /// <param name="sender">Control que originó el evento.</param>
@@ -315,7 +251,7 @@ namespace Codelex
                 }
 
                 dialogo.PrintVisual(areaReporte, "Reporte del empleado");
-                MensajeCodelex.mostrar(this, "Reporte del empleado", "El reporte se envió a la impresora.", true);
+                mostrarMensaje(true, "El reporte se envió a la impresora.");
             }
             catch (Exception ex)
             {

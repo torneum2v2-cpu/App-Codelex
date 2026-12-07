@@ -185,7 +185,7 @@ namespace Codelex
             if (locacionActiva)
                 pregunta += "\n\nYa no aparecerá al crear cotizaciones y órdenes.";
 
-            if (!MensajeCodelex.preguntar(this, "Locaciones", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -193,7 +193,7 @@ namespace Codelex
                 string mensaje;
                 bool cambiado = locacionBD.cambiarEstadoLocacion(locacionActual, !locacionActiva, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Locaciones", mensaje, cambiado);
+                mostrarMensaje(cambiado, mensaje);
 
                 if (cambiado)
                 {
@@ -214,14 +214,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void buscarTextoCambiado(object sender, TextChangedEventArgs e)
         {
-            try
-            {
-                cargarClientes();
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
+            buscarConRetraso(cargarClientes);
         }
 
         /// <summary>
@@ -279,7 +272,7 @@ namespace Codelex
                         locacionActual, clienteRtn, txtNombre.Text, "" + cmbTipo.SelectedItem, txtDireccion.Text, out mensaje);
                 }
 
-                MensajeCodelex.mostrar(this, "Locaciones", mensaje, guardada);
+                mostrarMensaje(guardada, mensaje);
 
                 if (guardada)
                 {

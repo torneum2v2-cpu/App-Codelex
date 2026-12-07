@@ -47,6 +47,57 @@ namespace Codelex.AccesoDatos
         }
 
         /// <summary>
+        /// Lista las actividades que todavía no están en un servicio (para reutilizarlas).
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <returns>Tabla con las actividades disponibles.</returns>
+        public DataTable listarActividadesDisponibles(int servicioId)
+        {
+            SqlCommand comando = procedimiento("sp_ListarActividadesDisponibles");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            return consultar(comando);
+        }
+
+        /// <summary>
+        /// Lista las unidades de medida que ya se usan en las actividades.
+        /// </summary>
+        /// <returns>Tabla con el nombre de cada unidad.</returns>
+        public DataTable listarUnidades()
+        {
+            return consultar(procedimiento("sp_ListarUnidadesMedida"));
+        }
+
+        /// <summary>
+        /// Agrega una actividad existente a un servicio.
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <param name="actividadId">Identificador de la actividad.</param>
+        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
+        /// <returns>true si se agregó; false en caso contrario.</returns>
+        public bool agregarActividadAServicio(int servicioId, int actividadId, out string mensaje)
+        {
+            SqlCommand comando = procedimiento("sp_AgregarActividadServicio");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            comando.Parameters.AddWithValue("@actividad_id", actividadId);
+            return ejecutar(comando, out mensaje);
+        }
+
+        /// <summary>
+        /// Quita una actividad de un servicio sin borrar la actividad.
+        /// </summary>
+        /// <param name="servicioId">Identificador del servicio.</param>
+        /// <param name="actividadId">Identificador de la actividad.</param>
+        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
+        /// <returns>true si se quitó; false en caso contrario.</returns>
+        public bool quitarActividadDeServicio(int servicioId, int actividadId, out string mensaje)
+        {
+            SqlCommand comando = procedimiento("sp_QuitarActividadServicio");
+            comando.Parameters.AddWithValue("@servicio_id", servicioId);
+            comando.Parameters.AddWithValue("@actividad_id", actividadId);
+            return ejecutar(comando, out mensaje);
+        }
+
+        /// <summary>
         /// Lista los rangos de personas de una actividad.
         /// </summary>
         /// <param name="actividadId">Identificador de la actividad.</param>
@@ -111,7 +162,7 @@ namespace Codelex.AccesoDatos
         {
             nombre = nombre.Trim();
 
-            return Validacion.validarTexto(nombre, "El nombre del servicio", 3, 30);
+            return validarTexto(nombre, "El nombre del servicio", 3, 30);
         }
 
         /// <summary>
@@ -190,8 +241,7 @@ namespace Codelex.AccesoDatos
         /// <returns>true si el texto es un número; false en caso contrario.</returns>
         public bool leerDecimal(string texto, out decimal valor)
         {
-            texto = texto.Trim().Replace(',', '.');
-            return decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out valor);
+            return convertirDecimal(texto, out valor);
         }
 
         /// <summary>
@@ -222,7 +272,7 @@ namespace Codelex.AccesoDatos
                 return false;
             }
 
-            if (!int.TryParse(personasTexto.Trim(), out personas) || personas < 1)
+            if (!convertirEntero(personasTexto, out personas) || personas < 1)
             {
                 mensaje = "Escriba cuántas personas trabajan en ese rango (1 o más).";
                 return false;
@@ -338,14 +388,9 @@ namespace Codelex.AccesoDatos
             string descripcion = datos.descripcion.Trim();
             string unidad = datos.unidad.Trim();
 
-            if (datos.servicioId == 0)
-                return "Elija el servicio de la actividad.";
-
-            string problema = Validacion.validarTexto(descripcion, "El nombre de la actividad", 5, 50);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTexto(unidad, "La unidad de medida", 1, 20);
+            string problema = primerError(
+                validarTexto(descripcion, "El nombre de la actividad", 5, 50),
+                validarTexto(unidad, "La unidad de medida", 1, 20));
             if (problema != "")
                 return problema;
             if (datos.rendimiento <= 0)
@@ -463,7 +508,13 @@ namespace Codelex.AccesoDatos
             tabla.Columns.Add("cantidad", typeof(string));
 
             foreach (DataRow fila in listarActividades(0).Rows)
-                tabla.Rows.Add(false, fila["actividad_id"], fila["nombre_servicio"], fila["descripcion"], "1");
+            {
+                string servicios = "" + fila["servicios"];
+                if (servicios == "")
+                    servicios = "Suelta";
+
+                tabla.Rows.Add(false, fila["actividad_id"], servicios, fila["descripcion"], "1");
+            }
 
             return tabla;
         }

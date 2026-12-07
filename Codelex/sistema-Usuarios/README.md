@@ -2,7 +2,7 @@
 
 ## Propósito
 
-Crear y administrar las cuentas de acceso: elegir un empleado (con la lupa), definir usuario y contraseña, y activar o desactivar la cuenta. El rol no se escoge: sale del cargo del empleado (Administrador = Usuario Avanzado, Supervisor = Usuario Medio, Operario = Usuario Básico). Solo un usuario avanzado crea o cambia cuentas de administrador.
+Crear y administrar las cuentas de acceso: elegir un empleado (con la lupa), definir usuario y contraseña, y activar o desactivar la cuenta. El rol no se escoge: sale del cargo del empleado (Administrador = Usuario Avanzado, Supervisor = Usuario Medio). Los operarios son empleados sin acceso al sistema: no tienen rol ni cuenta. Solo un usuario avanzado crea o cambia cuentas de administrador.
 
 ## Archivos
 

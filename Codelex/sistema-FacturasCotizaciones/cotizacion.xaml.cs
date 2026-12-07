@@ -150,11 +150,28 @@ namespace Codelex.FacturasCotizaciones
         /// <param name="e">Datos del evento.</param>
         private void buscarClienteClic(object sender, RoutedEventArgs e)
         {
-            ElegirCliente ventana = new ElegirCliente();
+            Cliente clienteBD = new Cliente();
+
+            OpcionesElegir opciones = new OpcionesElegir();
+            opciones.titulo = "Buscar cliente";
+            opciones.subtitulo = "Elija un cliente registrado.";
+            opciones.ayudaBusqueda = "Escriba un RTN, empresa o nombre y presione Enter";
+            opciones.textoResultado = "Clientes activos";
+            opciones.nota = "Solo aparecen clientes activos. Doble clic para elegir.";
+            opciones.ancho = 900;
+            opciones.buscar = clienteBD.buscarClientesActivos;
+            opciones.columnas.Add(new ColumnaLista("RTN / Identidad", "identificacion_cliente", 1.2, false));
+            opciones.columnas.Add(new ColumnaLista("Empresa", "nombre_empresa", 1.3, false));
+            opciones.columnas.Add(new ColumnaLista("Contacto", "nombre_cliente", 1, false));
+            opciones.columnas.Add(new ColumnaLista("Apellido", "apellido_cliente", 1, false));
+            opciones.columnas.Add(new ColumnaLista("Teléfono", "telefono_cliente", 0.8, true));
+            opciones.columnas.Add(new ColumnaLista("Correo", "correo_cliente", 1.3, false));
+
+            ElegirDeLista ventana = new ElegirDeLista(opciones);
             ventana.Owner = this;
 
-            if (ventana.ShowDialog() == true && ventana.clienteElegido != null)
-                llenarCliente(ventana.clienteElegido.Row);
+            if (ventana.ShowDialog() == true && ventana.elegido != null)
+                llenarCliente(ventana.elegido.Row);
         }
 
         /// <summary>
@@ -278,13 +295,18 @@ namespace Codelex.FacturasCotizaciones
         private void actualizarOtrasActividades()
         {
             cmbOtraActividad.Items.Clear();
+            List<int> agregadas = new List<int>();
 
             foreach (DataRow fila in actividades.Rows)
             {
                 int id = Convert.ToInt32(fila["actividad_id"]);
 
-                if (!yaEstaEnLaLista(id))
+                // Una actividad que está en varios servicios aparece en varias filas: se muestra una sola vez
+                if (!yaEstaEnLaLista(id) && !agregadas.Contains(id))
+                {
                     cmbOtraActividad.Items.Add(new ItemLista(id, "" + fila["nombre"] + " (" + fila["unidad"] + ")", ""));
+                    agregadas.Add(id);
+                }
             }
         }
 
@@ -306,7 +328,10 @@ namespace Codelex.FacturasCotizaciones
             foreach (DataRow fila in actividades.Rows)
             {
                 if (Convert.ToInt32(fila["actividad_id"]) == actividadId)
+                {
                     lineas.Add(nuevaLinea(fila));
+                    break;
+                }
             }
 
             actualizarOtrasActividades();
@@ -478,11 +503,11 @@ namespace Codelex.FacturasCotizaciones
 
                 bool guardado = facturaBD.guardarCotizacion(datos, out mensaje, out id);
 
-                MensajeCodelex.mostrar(this, "Cotizaciones", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                 {
-                    if (MensajeCodelex.preguntar(this, "Cotizaciones", "¿Desea imprimir la cotización o guardarla como PDF?"))
+                    if (preguntar("¿Desea imprimir la cotización o guardarla como PDF?"))
                         ImpresionCotizacion.imprimir(this, id);
 
                     nuevaCotizacion();
@@ -505,7 +530,7 @@ namespace Codelex.FacturasCotizaciones
 
             if (hayDatos)
             {
-                if (!MensajeCodelex.preguntar(this, "Cotizaciones", "¿Desea cancelar? Se perderán los datos ingresados."))
+                if (!preguntar("¿Desea cancelar? Se perderán los datos ingresados."))
                     return;
             }
 

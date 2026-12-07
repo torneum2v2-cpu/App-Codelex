@@ -4,7 +4,7 @@ using System.Data;
 
 namespace Codelex.AccesoDatos
 {
-    public class BaseDatos
+    public class BaseDatos : Validacion
     {
         /// <summary>
         /// Crea un comando listo para llamar a un procedimiento almacenado.

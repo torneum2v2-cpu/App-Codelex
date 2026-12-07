@@ -28,7 +28,7 @@ namespace Codelex
         // Nivel mínimo de rol para ver cada sección.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_SECCION = new Dictionary<string, NivelAcceso>
         {
-            { "miperfil", NivelAcceso.Basico },
+            { "miperfil", NivelAcceso.Medio },
 
             // Supervisor (medio): sus órdenes y los clientes con los que trabaja.
             { "inicio", NivelAcceso.Medio },
@@ -47,8 +47,8 @@ namespace Codelex
         // Nivel mínimo de rol para abrir cada módulo.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_DESTINO = new Dictionary<string, NivelAcceso>
         {
-            { "MisDatos", NivelAcceso.Basico },
-            { "MisOrdenes", NivelAcceso.Basico },
+            { "MisDatos", NivelAcceso.Medio },
+            { "MisOrdenes", NivelAcceso.Medio },
 
             { "IngresarOrden", NivelAcceso.Medio },
             { "GestionOrdenes", NivelAcceso.Medio },
@@ -58,6 +58,7 @@ namespace Codelex
             { "Vehiculos", NivelAcceso.Avanzado },
             { "GestionVehiculos", NivelAcceso.Avanzado },
             { "Empleados", NivelAcceso.Avanzado },
+            { "ImportarAsistencia", NivelAcceso.Avanzado },
             { "Inventario", NivelAcceso.Avanzado },
             { "Servicios", NivelAcceso.Avanzado },
             { "Usuarios", NivelAcceso.Avanzado },
@@ -103,9 +104,6 @@ namespace Codelex
         /// <returns>Nombre de la sección de inicio.</returns>
         private static string inicioDelRol()
         {
-            if (Sesion.Nivel == NivelAcceso.Basico)
-                return "miperfil";
-
             return "inicio";
         }
 
@@ -418,6 +416,7 @@ namespace Codelex
             {
                 encabezado("Empleados", "Elige qué deseas gestionar.");
                 opciones.Add(new OpcionMenu("Registro de empleados", "Registra empleados y consulta su asistencia.", ICONO_EMPLEADOS, "Empleados"));
+                opciones.Add(new OpcionMenu("Importar asistencia", "Carga las horas trabajadas de todos los empleados desde un archivo CSV.", ICONO_REPORTES, "ImportarAsistencia"));
             }
             else if (clave == "inventario")
             {
@@ -495,6 +494,8 @@ namespace Codelex
                 abrirModulo(new Servicios());
             else if (destino == "Empleados")
                 abrirModulo(new Empleados());
+            else if (destino == "ImportarAsistencia")
+                abrirModulo(new ImportarAsistencia());
             else if (destino == "Locaciones")
                 abrirModulo(new IngresarLocacion());
             else if (destino == "Reportes")

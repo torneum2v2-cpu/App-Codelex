@@ -11,15 +11,15 @@ Cada módulo tiene su propio `README.md` con su propósito, dependencias y forma
 | `Codelex/sistema-Login` | Inicio de sesión, verificación con el teléfono (passkeys) y recuperación de contraseña |
 | `Codelex/sistema-Clientes` | Clientes (RTN o identidad) y detalle del cliente |
 | `Codelex/sistema-Locaciones` | Locaciones de los clientes |
-| `Codelex/sistema-Empleados` | Empleados, reporte de asistencia y órdenes, y "Mis órdenes" |
+| `Codelex/sistema-Empleados` | Empleados, importar asistencia desde CSV, reporte de asistencia y órdenes, y "Mis órdenes" |
 | `Codelex/sistema-Usuarios` | Usuarios del sistema |
 | `Codelex/sistema-Vehiculos` | Registro y gestión de vehículos |
 | `Codelex/sistema-Ordenes` | Ingreso y gestión de órdenes |
 | `Codelex/sistema-FacturasCotizaciones` | Cotizaciones, facturas, cuotas y abonos |
 | `Codelex/sistema-Inventario` | Productos, equipos, proveedores y compras |
-| `Codelex/sistema-Servicios` | Servicios y sus actividades, con rangos de personas, productos y equipos |
+| `Codelex/sistema-Servicios` | Servicios y actividades independientes (una actividad puede estar en varios servicios o suelta), con rangos de personas, productos, equipos y unidades de medida |
 | `Codelex/sistema-Reportes` | Reportes de órdenes, asistencia y empleados |
-| `Codelex/sistema-Comunes` | Ventanas de mensaje y de carga, foto de perfil |
+| `Codelex/sistema-Comunes` | Ventanas base (`VentanaCodelex`, `VentanaBusqueda`), mensajes, elegir de una lista, carga y foto de perfil |
 | `Codelex/sistema-AccesoDatos` | Acceso a la base de datos (solo procedimientos almacenados) |
 | `sistema-BaseDatos` | Scripts de SQL Server |
 
@@ -56,7 +56,15 @@ Después de la contraseña, Codelex pide confirmar con el teléfono (iPhone o An
 
 - La computadora necesita Windows 11 con Bluetooth encendido, y el teléfono Bluetooth e internet.
 - La primera vez cada usuario registra su teléfono escaneando el código QR que muestra Windows.
-- Si alguien pierde el teléfono: `EXEC sp_EliminarPasskey 'usuario', NULL, NULL;` y la próxima vez registra uno nuevo.
+- Si alguien pierde el teléfono, el administrador puede borrar la llave guardada del usuario (`usuarios.passkey_id` y `usuarios.passkey_clave` en NULL) y la próxima vez registra uno nuevo.
+
+## Usuario inicial y seguridad
+
+- Una base nueva trae el usuario `admin` (administrador) con la contraseña temporal `Codelex2026`. El programa le pide cambiarla la primera vez que entra. Para recuperar la contraseña desde la pantalla de inicio hay que escribir el correo real en Empleados.
+- Tres contraseñas malas seguidas cierran el programa; además la cuenta se bloquea 15 minutos en la base de datos.
+- Los usuarios o empleados desactivados no pueden entrar ni recuperar su contraseña.
+- El código de recuperación (5 dígitos) vence a los 10 minutos y se cierra el proceso después de 3 intentos fallidos.
+- No se puede desactivar al último administrador activo ni uno mismo.
 
 ## Borradores
 

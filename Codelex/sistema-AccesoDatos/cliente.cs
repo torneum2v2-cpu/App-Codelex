@@ -73,7 +73,7 @@ namespace Codelex.AccesoDatos
                 return "El RTN / identidad es obligatorio.";
             if (tipo != TIPO_RTN && tipo != TIPO_IDENTIDAD)
                 return "Seleccione si es RTN o identidad.";
-            if (!Validacion.soloNumeros(numero))
+            if (!soloNumeros(numero))
                 return "El " + tipo + " solo puede tener números, sin guiones ni espacios.";
             if (numero.Trim('0') == "")
                 return "El " + tipo + " no puede ser todo ceros.";
@@ -83,9 +83,9 @@ namespace Codelex.AccesoDatos
                 return "El " + tipo + " debe tener " + largo + " dígitos. Tiene " + numero.Length + ".";
 
             if (tipo == TIPO_RTN)
-                return Validacion.validarRtn(numero);
+                return validarRtn(numero);
 
-            return Validacion.validarIdentidad(numero, false);
+            return validarIdentidad(numero, false);
         }
 
         /// <summary>
@@ -108,6 +108,16 @@ namespace Codelex.AccesoDatos
             comando.Parameters.AddWithValue("@buscar_por", buscarPor);
             comando.Parameters.AddWithValue("@estado", estado);
             return consultar(comando);
+        }
+
+        /// <summary>
+        /// Busca solo los clientes activos que coinciden con el texto (para elegir uno desde otra pantalla).
+        /// </summary>
+        /// <param name="texto">Texto a buscar en identificación, empresa y nombre.</param>
+        /// <returns>Tabla con los clientes activos encontrados.</returns>
+        public DataTable buscarClientesActivos(string texto)
+        {
+            return buscarClientes(texto, "", "ACTIVOS");
         }
 
         /// <summary>
@@ -220,27 +230,13 @@ namespace Codelex.AccesoDatos
             telefono = telefono.Trim();
             correo = correo.Trim();
 
-            string problema = validarIdentificacion(tipo, rtn);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarEmpresa(empresa, "La empresa", true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarNombrePersona(nombre, "El nombre del contacto", true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarNombrePersona(apellido, "El apellido del contacto", true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTelefono(telefono, true);
-            if (problema != "")
-                return problema;
-
-            return Validacion.validarCorreo(correo, true, 50);
+            return primerError(
+                validarIdentificacion(tipo, rtn),
+                validarEmpresa(empresa, "La empresa", true),
+                validarNombrePersona(nombre, "El nombre del contacto", true),
+                validarNombrePersona(apellido, "El apellido del contacto", true),
+                validarTelefono(telefono, true),
+                validarCorreo(correo, true, 50));
         }
 
         /// <summary>
@@ -274,7 +270,7 @@ namespace Codelex.AccesoDatos
             comando.Parameters.AddWithValue("@nombre_empresa", empresa.Trim());
             comando.Parameters.AddWithValue("@nombre_cliente", nombre.Trim());
             comando.Parameters.AddWithValue("@apellido_cliente", apellido.Trim());
-            comando.Parameters.AddWithValue("@telefono_cliente", Validacion.normalizarTelefono(telefono));
+            comando.Parameters.AddWithValue("@telefono_cliente", normalizarTelefono(telefono));
             comando.Parameters.AddWithValue("@correo_cliente", correo.Trim());
 
             return ejecutar(comando, out mensaje);

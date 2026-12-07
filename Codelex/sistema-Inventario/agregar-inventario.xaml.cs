@@ -204,34 +204,28 @@ namespace Codelex
             {
                 DataRowView? producto = dgProductos.SelectedItem as DataRowView;
 
-                if (producto == null)
-                {
-                    MensajeCodelex.mostrar(this, "Inventario", "Seleccione un producto de la tabla.", false);
+                if (faltaSeleccion(producto == null, "un producto"))
                     return;
-                }
 
-                agregado = inventarioBD.agregarProductoALista(lista, Convert.ToInt32(producto["producto_id"]),
-                    "" + producto["nombre_producto"], "" + producto["tipo_producto"],
+                agregado = inventarioBD.agregarProductoALista(lista, Convert.ToInt32(producto!["producto_id"]),
+                    "" + producto!["nombre_producto"], "" + producto!["tipo_producto"],
                     txtCantidad.Text, txtPrecio.Text, out mensaje);
             }
             else
             {
                 DataRowView? equipo = dgEquipos.SelectedItem as DataRowView;
 
-                if (equipo == null)
-                {
-                    MensajeCodelex.mostrar(this, "Inventario", "Seleccione un equipo de la tabla.", false);
+                if (faltaSeleccion(equipo == null, "un equipo"))
                     return;
-                }
 
-                agregado = inventarioBD.agregarEquipoALista(lista, "" + equipo["nombre_equipo"], "" + equipo["tipo_equipo"],
-                    "" + equipo["marca_equipo"], "" + equipo["modelo_equipo"],
+                agregado = inventarioBD.agregarEquipoALista(lista, "" + equipo!["nombre_equipo"], "" + equipo!["tipo_equipo"],
+                    "" + equipo!["marca_equipo"], "" + equipo!["modelo_equipo"],
                     txtCantidad.Text, txtPrecio.Text, out mensaje);
             }
 
             if (!agregado)
             {
-                MensajeCodelex.mostrar(this, "Inventario", mensaje, false);
+                mostrarAviso(mensaje);
                 return;
             }
 
@@ -318,7 +312,7 @@ namespace Codelex
 
             if (fila == null)
             {
-                MensajeCodelex.mostrar(this, "Inventario", "Seleccione un elemento de la lista a ingresar.", false);
+                mostrarAviso("Seleccione un elemento de la lista a ingresar.");
                 return;
             }
 
@@ -351,7 +345,7 @@ namespace Codelex
                 bool registrado = inventarioBD.registrarIngreso(idSeleccionado(cmbProveedor), idSeleccionado(cmbEmpleado),
                     txtFactura.Text, dpFecha.SelectedDate, lista, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Inventario", mensaje, registrado);
+                mostrarMensaje(registrado, mensaje);
 
                 if (registrado)
                 {
@@ -375,7 +369,7 @@ namespace Codelex
             if (guardado || lista.Rows.Count == 0)
                 return;
 
-            if (!MensajeCodelex.preguntar(this, "Inventario", "La lista a ingresar no se ha guardado. ¿Desea salir de todos modos?"))
+            if (!preguntar("La lista a ingresar no se ha guardado. ¿Desea salir de todos modos?"))
                 e.Cancel = true;
         }
 

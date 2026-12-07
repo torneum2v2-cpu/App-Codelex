@@ -19,6 +19,7 @@ namespace Codelex
         public MisOrdenes()
         {
             InitializeComponent();
+            tituloMensajes = "Mis órdenes";
             Height = Math.Min(Height, SystemParameters.WorkArea.Height - 10);
         }
 
@@ -49,7 +50,7 @@ namespace Codelex
 
             if (tabla == null)
             {
-                MensajeCodelex.mostrar(this, "Mis órdenes", errorBD, false);
+                mostrarAviso(errorBD);
                 return;
             }
 
@@ -130,7 +131,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Mis órdenes", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

@@ -66,7 +66,10 @@ CREATE TABLE usuarios
 	passkey_clave VARBINARY(1024) NULL,
 	foto_perfil VARBINARY(MAX) NULL,
 	rol_id INT NULL CONSTRAINT FK_USUARIOS_ROLES REFERENCES roles(rol_id),
-	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1
+	estado_usuario BIT NOT NULL CONSTRAINT DF_USUARIOS_estadoUsuario DEFAULT 1,
+	intentos_fallidos INT NOT NULL CONSTRAINT DF_USUARIOS_intentosFallidos DEFAULT 0,
+	bloqueado_hasta DATETIME NULL,
+	cambiar_contrasena BIT NOT NULL CONSTRAINT DF_USUARIOS_cambiarContrasena DEFAULT 0
 )
 GO
 
@@ -170,7 +173,6 @@ IF OBJECT_ID('actividades') IS NULL
 CREATE TABLE actividades
 (
 	actividad_id INT PRIMARY KEY IDENTITY,
-	servicio_id INT FOREIGN KEY REFERENCES servicios(servicio_id),
 	descripcion VARCHAR(50),
 	frecuencia VARCHAR(50),
 	precio MONEY
@@ -495,6 +497,23 @@ CREATE TABLE actividad_equipos
 )
 GO
 
+IF OBJECT_ID('unidades_medida') IS NULL
+CREATE TABLE unidades_medida
+(
+	unidad_medida_id INT PRIMARY KEY IDENTITY,
+	nombre_unidad VARCHAR(20) NOT NULL CONSTRAINT UQ_UNIDADES_MEDIDA_nombre UNIQUE
+)
+GO
+
+IF OBJECT_ID('servicio_actividades') IS NULL
+CREATE TABLE servicio_actividades
+(
+	servicio_id INT NOT NULL CONSTRAINT FK_SERVICIO_ACTIVIDADES_SERVICIOS REFERENCES servicios(servicio_id),
+	actividad_id INT NOT NULL CONSTRAINT FK_SERVICIO_ACTIVIDADES_ACTIVIDADES REFERENCES actividades(actividad_id),
+	CONSTRAINT PK_SERVICIO_ACTIVIDADES PRIMARY KEY (servicio_id, actividad_id)
+)
+GO
+
 IF COL_LENGTH('cotizaciones', 'servicio_id') IS NULL
 	ALTER TABLE cotizaciones ADD servicio_id INT NULL;
 GO
@@ -739,6 +758,17 @@ IF TYPE_ID('dbo.tipo_equipo_actividades') IS NULL
 	);
 GO
 
+IF TYPE_ID('dbo.tipo_asistencia_importar') IS NULL
+	CREATE TYPE dbo.tipo_asistencia_importar AS TABLE
+	(
+		fila INT NOT NULL PRIMARY KEY,
+		identidad VARCHAR(30) NOT NULL,
+		fecha DATE NOT NULL,
+		hora_entrada TIME(0) NOT NULL,
+		hora_salida TIME(0) NOT NULL
+	);
+GO
+
 -- Índices para que las búsquedas y los reportes sigan rápidos cuando haya muchos datos
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_cliente' AND object_id = OBJECT_ID('ordenes'))
@@ -800,6 +830,70 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ASISTENCIAS_empleado_f
 	CREATE INDEX IX_ASISTENCIAS_empleado_fecha ON asistencias(empleado_id, fecha_asistencia);
 GO
 
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDEN_ACTIVIDADES_actividad' AND object_id = OBJECT_ID('orden_actividades'))
+	CREATE INDEX IX_ORDEN_ACTIVIDADES_actividad ON orden_actividades(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_DETALLES_COTIZACION_actividad' AND object_id = OBJECT_ID('detalles_cotizacion'))
+	CREATE INDEX IX_DETALLES_COTIZACION_actividad ON detalles_cotizacion(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_SERVICIO_ACTIVIDADES_actividad' AND object_id = OBJECT_ID('servicio_actividades'))
+	CREATE INDEX IX_SERVICIO_ACTIVIDADES_actividad ON servicio_actividades(actividad_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_servicio' AND object_id = OBJECT_ID('ordenes'))
+	CREATE INDEX IX_ORDENES_servicio ON ordenes(servicio_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_locacion' AND object_id = OBJECT_ID('ordenes'))
+	CREATE INDEX IX_ORDENES_locacion ON ordenes(locacion_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_servicio' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_servicio ON cotizaciones(servicio_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_locacion' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_locacion ON cotizaciones(locacion_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COTIZACIONES_usuario' AND object_id = OBJECT_ID('cotizaciones'))
+	CREATE INDEX IX_COTIZACIONES_usuario ON cotizaciones(usuario_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_proveedor' AND object_id = OBJECT_ID('compras'))
+	CREATE INDEX IX_COMPRAS_proveedor ON compras(proveedor_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_PRODUCTOS_compra' AND object_id = OBJECT_ID('compras_productos'))
+	CREATE INDEX IX_COMPRAS_PRODUCTOS_compra ON compras_productos(compra_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_EQUIPOS_compra' AND object_id = OBJECT_ID('compras_equipos'))
+	CREATE INDEX IX_COMPRAS_EQUIPOS_compra ON compras_equipos(compra_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ABONO_CUOTAS_cuota' AND object_id = OBJECT_ID('abono_cuotas'))
+	CREATE INDEX IX_ABONO_CUOTAS_cuota ON abono_cuotas(cuota_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ACTIVIDAD_PRODUCTOS_producto' AND object_id = OBJECT_ID('actividad_productos'))
+	CREATE INDEX IX_ACTIVIDAD_PRODUCTOS_producto ON actividad_productos(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDEN_PRODUCTOS_producto' AND object_id = OBJECT_ID('orden_productos'))
+	CREATE INDEX IX_ORDEN_PRODUCTOS_producto ON orden_productos(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_AJUSTES_INVENTARIO_producto' AND object_id = OBJECT_ID('ajustes_inventario'))
+	CREATE INDEX IX_AJUSTES_INVENTARIO_producto ON ajustes_inventario(producto_id);
+GO
+
+IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_EQUIPOS_estado' AND object_id = OBJECT_ID('equipos'))
+	CREATE INDEX IX_EQUIPOS_estado ON equipos(estado_equipo_id);
+GO
+
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_BITACORAS_fecha' AND object_id = OBJECT_ID('bitacoras'))
 	CREATE INDEX IX_BITACORAS_fecha ON bitacoras(fecha_bitacora);
 GO
@@ -826,7 +920,7 @@ GO
 
 INSERT INTO roles (nombre_rol)
 SELECT v.nombre
-FROM (VALUES ('Usuario Básico'), ('Usuario Medio'), ('Usuario Avanzado')) v(nombre)
+FROM (VALUES ('Usuario Medio'), ('Usuario Avanzado')) v(nombre)
 WHERE NOT EXISTS (SELECT 1 FROM roles r WHERE r.nombre_rol = v.nombre);
 GO
 
@@ -834,25 +928,54 @@ IF NOT EXISTS (SELECT 1 FROM cargos)
 	INSERT INTO cargos (nombre_cargo) VALUES ('Administrador'), ('Operario'), ('Supervisor');
 GO
 
--- Rol de cada cargo: Administrador = Avanzado, Supervisor = Medio, Operario (y cualquier otro cargo) = Básico.
--- Solo se hace cuando hay cargos sin rol (la primera vez); después los usuarios ya siguen a su cargo desde los procedimientos.
-IF EXISTS (SELECT 1 FROM cargos WHERE rol_id IS NULL)
-BEGIN
-	UPDATE c
-	SET c.rol_id = r.rol_id
-	FROM cargos c
-	INNER JOIN roles r ON r.nombre_rol = CASE c.nombre_cargo WHEN 'Administrador' THEN 'Usuario Avanzado'
-															  WHEN 'Supervisor' THEN 'Usuario Medio'
-															  ELSE 'Usuario Básico' END
-	WHERE c.rol_id IS NULL;
+-- Rol de cada cargo: Administrador = Avanzado, Supervisor = Medio.
+-- El cargo Operario (y cualquier otro) no tiene rol: son empleados que no entran al sistema.
+UPDATE c
+SET c.rol_id = r.rol_id
+FROM cargos c
+INNER JOIN roles r ON r.nombre_rol = CASE c.nombre_cargo WHEN 'Administrador' THEN 'Usuario Avanzado'
+														  WHEN 'Supervisor' THEN 'Usuario Medio' END
+WHERE c.rol_id IS NULL;
+GO
 
-	-- Los usuarios que ya existen toman el rol de su cargo
-	UPDATE u
-	SET u.rol_id = c.rol_id
-	FROM usuarios u
-	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
-	INNER JOIN cargos c ON c.cargo_id = e.cargo_id
-	WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
+-- Se retira el rol "Usuario Básico" (el de los operarios): las cuentas que lo tenían quedan sin rol y desactivadas.
+IF EXISTS (SELECT 1 FROM roles WHERE nombre_rol = 'Usuario Básico')
+BEGIN
+	DECLARE @rol_basico INT = (SELECT rol_id FROM roles WHERE nombre_rol = 'Usuario Básico');
+
+	UPDATE usuarios SET rol_id = NULL, estado_usuario = 0 WHERE rol_id = @rol_basico;
+	UPDATE cargos SET rol_id = NULL WHERE rol_id = @rol_basico;
+	DELETE FROM roles WHERE rol_id = @rol_basico;
+END
+GO
+
+-- Los usuarios que ya existen toman el rol de su cargo
+UPDATE u
+SET u.rol_id = c.rol_id
+FROM usuarios u
+INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+INNER JOIN cargos c ON c.cargo_id = e.cargo_id
+WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
+GO
+
+-- Usuario inicial: si la base no tiene ningún usuario se crea el administrador "admin".
+-- Su contraseña temporal es Codelex2026 y el programa le pide cambiarla la primera vez que entra.
+IF NOT EXISTS (SELECT 1 FROM usuarios)
+BEGIN
+	DECLARE @cargo_admin INT = (SELECT TOP 1 cargo_id FROM cargos WHERE nombre_cargo = 'Administrador');
+	DECLARE @rol_admin INT = (SELECT TOP 1 rol_id FROM roles WHERE nombre_rol = 'Usuario Avanzado');
+
+	IF NOT EXISTS (SELECT 1 FROM empleados WHERE identidad = '0801199000001')
+		INSERT INTO empleados (cargo_id, nombre_empleado, apellido_empleado, identidad, telefono_empleado, correo_empleado)
+		VALUES (@cargo_admin, 'Administrador', 'Codelex', '0801199000001', '98000001', 'admin@codelex.hn');
+
+	INSERT INTO usuarios (empleado_id, usuario, contrasena_hash, rol_id, cambiar_contrasena)
+	SELECT e.empleado_id, 'admin',
+		   'PBKDF2$100000$bvZigvsRE026zIKXxedjxw==$DfkBmB6nXW45qEvIiXvf9IaW/fJPSvyuezV+9HTZ5/I=',
+		   @rol_admin, 1
+	FROM empleados e
+	WHERE e.identidad = '0801199000001'
+	  AND NOT EXISTS (SELECT 1 FROM usuarios u WHERE u.empleado_id = e.empleado_id);
 END
 GO
 
@@ -1027,11 +1150,18 @@ INSERT INTO servicios (nombre_servicio)
 SELECT s.nombre FROM @servicios s
 WHERE NOT EXISTS (SELECT 1 FROM servicios x WHERE x.nombre_servicio = s.nombre);
 
-INSERT INTO actividades (servicio_id, descripcion, frecuencia, precio, unidad, rendimiento)
-SELECT sv.servicio_id, a.descripcion, NULL, NULL, a.unidad, a.rendimiento
+INSERT INTO actividades (descripcion, frecuencia, precio, unidad, rendimiento)
+SELECT a.descripcion, NULL, NULL, a.unidad, a.rendimiento
 FROM @act a
-INNER JOIN servicios sv ON sv.nombre_servicio = a.servicio
 WHERE NOT EXISTS (SELECT 1 FROM actividades x WHERE x.descripcion = a.descripcion);
+
+-- Solo la primera vez: después cada servicio se arma desde la pantalla Servicios y actividades.
+IF NOT EXISTS (SELECT 1 FROM servicio_actividades)
+	INSERT INTO servicio_actividades (servicio_id, actividad_id)
+	SELECT sv.servicio_id, x.actividad_id
+	FROM @act a
+	INNER JOIN servicios sv ON sv.nombre_servicio = a.servicio
+	INNER JOIN actividades x ON x.descripcion = a.descripcion;
 
 UPDATE x
 SET x.unidad = a.unidad, x.rendimiento = a.rendimiento
@@ -1097,6 +1227,19 @@ SELECT x.actividad_id, a.equipo
 FROM @ae a
 INNER JOIN actividades x ON x.descripcion = a.actividad
 WHERE NOT EXISTS (SELECT 1 FROM actividad_equipos y WHERE y.actividad_id = x.actividad_id);
+GO
+
+-- Unidades de medida para las actividades (se pueden agregar más desde la pantalla de actividades)
+INSERT INTO unidades_medida (nombre_unidad)
+SELECT v.nombre
+FROM (VALUES ('m²'), ('metro lineal'), ('unidad'), ('hora'), ('baños'), ('escritorios'), ('equipos'), ('muebles'), ('salas'), ('papeleras'), ('tanques')) v(nombre)
+WHERE NOT EXISTS (SELECT 1 FROM unidades_medida u WHERE u.nombre_unidad = v.nombre);
+
+INSERT INTO unidades_medida (nombre_unidad)
+SELECT DISTINCT LTRIM(RTRIM(a.unidad))
+FROM actividades a
+WHERE ISNULL(LTRIM(RTRIM(a.unidad)), '') <> ''
+  AND NOT EXISTS (SELECT 1 FROM unidades_medida u WHERE u.nombre_unidad = LTRIM(RTRIM(a.unidad)));
 GO
 
 SET NOEXEC OFF;

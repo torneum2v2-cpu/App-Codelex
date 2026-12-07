@@ -461,7 +461,7 @@ namespace Codelex.Ordenes
 
                     if (cabecera.Rows.Count == 0)
                     {
-                        MensajeCodelex.mostrar(this, "Gestión de órdenes", "La orden ya no existe. Se actualizará la lista.", false);
+                        mostrarAviso("La orden ya no existe. Se actualizará la lista.");
                         cargarOrdenes("", true);
                         return;
                     }
@@ -749,8 +749,7 @@ namespace Codelex.Ordenes
             {
                 if (fila.Estado != "En proceso")
                 {
-                    MensajeCodelex.mostrar(this, "Gestión de órdenes",
-                        "El control de calidad se hace con la orden en proceso. Primero cámbiela a \"En proceso\".", false);
+                    mostrarAviso("El control de calidad se hace con la orden en proceso. Primero cámbiela a \"En proceso\".");
                     return;
                 }
 
@@ -796,7 +795,7 @@ namespace Codelex.Ordenes
                     string mensaje;
                     bool guardado = gestionBD.registrarConformidad(fila.OrdenId, conforme, out mensaje);
 
-                    MensajeCodelex.mostrar(this, "Gestión de órdenes", mensaje, guardado);
+                    mostrarMensaje(guardado, mensaje);
 
                     if (guardado)
                         mostrarDetalle(fila);
@@ -877,7 +876,7 @@ namespace Codelex.Ordenes
                     pregunta += "\n\n" + textoCancelacion(fila.Estado);
 
 
-                if (!MensajeCodelex.preguntar(this, "Gestión de órdenes", pregunta))
+                if (!preguntar(pregunta))
                     return;
 
                 cambiarEstado(fila, nuevo.id);
@@ -902,13 +901,13 @@ namespace Codelex.Ordenes
 
                 if (canceladaId == 0)
                 {
-                    MensajeCodelex.mostrar(this, "Gestión de órdenes", "No existe el estado \"Cancelada\" en la base de datos.", false);
+                    mostrarAviso("No existe el estado \"Cancelada\" en la base de datos.");
                     return;
                 }
 
                 string pregunta = "¿Desea cancelar la orden " + fila.OrdenId + "?\n\n" + textoCancelacion(fila.Estado);
 
-                if (!MensajeCodelex.preguntar(this, "Gestión de órdenes", pregunta))
+                if (!preguntar(pregunta))
                     return;
 
                 cambiarEstado(fila, canceladaId);
@@ -939,7 +938,7 @@ namespace Codelex.Ordenes
                     string mensaje;
                     bool guardado = gestionBD.cambiarEstado(fila.OrdenId, estadoId, out mensaje);
 
-                    MensajeCodelex.mostrar(this, "Gestión de órdenes", mensaje, guardado);
+                    mostrarMensaje(guardado, mensaje);
 
                     // Se recarga también si falló: casi siempre es porque la lista estaba desactualizada.
                     cargarOrdenes(fila.OrdenId, true);

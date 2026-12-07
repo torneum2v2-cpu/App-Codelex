@@ -30,6 +30,7 @@ namespace Codelex
         public NuevoProductoEquipo(string tipoFijo = "")
         {
             InitializeComponent();
+            tituloMensajes = "Inventario";
             this.tipoFijo = tipoFijo;
         }
 
@@ -77,7 +78,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Inventario", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -179,7 +180,7 @@ namespace Codelex
                     mensaje = inventarioBD.validarEquipo(txtNombre.Text, txtTipo.Text, txtMarca.Text, txtModelo.Text);
                     if (mensaje != "")
                     {
-                        MensajeCodelex.mostrar(this, "Inventario", mensaje, false);
+                        mostrarAviso(mensaje);
                         return;
                     }
                 }
@@ -187,7 +188,7 @@ namespace Codelex
                 mensaje = servicioBD.tomarVinculos(actividades, conCantidad, vinculos);
                 if (mensaje != "")
                 {
-                    MensajeCodelex.mostrar(this, "Inventario", mensaje, false);
+                    mostrarAviso(mensaje);
                     return;
                 }
 
@@ -196,7 +197,7 @@ namespace Codelex
                     int idNuevo;
                     bool guardado = servicioBD.insertarProductoConActividades(txtNombre.Text, txtTipo.Text, vinculos, out mensaje, out idNuevo);
 
-                    MensajeCodelex.mostrar(this, "Inventario", mensaje, guardado);
+                    mostrarMensaje(guardado, mensaje);
 
                     if (!guardado)
                         return;
@@ -207,7 +208,7 @@ namespace Codelex
                 {
                     bool ligado = servicioBD.vincularEquipo(txtNombre.Text, vinculos, out mensaje);
 
-                    MensajeCodelex.mostrar(this, "Inventario", mensaje, ligado);
+                    mostrarMensaje(ligado, mensaje);
 
                     if (!ligado)
                         return;
@@ -224,7 +225,7 @@ namespace Codelex
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Inventario", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

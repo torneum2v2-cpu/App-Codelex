@@ -18,6 +18,7 @@ namespace Codelex
         public Servicios()
         {
             InitializeComponent();
+            tituloMensajes = "Servicios";
         }
 
         /// <summary>
@@ -62,7 +63,7 @@ namespace Codelex
             catch (Exception ex)
             {
                 cargando = false;
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -77,13 +78,15 @@ namespace Codelex
                 dgActividades.ItemsSource = tabla.DefaultView;
 
                 if (servicioActual == 0)
-                    txtTituloActividades.Text = "Actividades de todos los servicios";
+                    txtTituloActividades.Text = "Todas las actividades";
                 else
                     txtTituloActividades.Text = "Actividades de " + txtServicio.Text;
+
+                cargarDisponibles();
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -141,14 +144,14 @@ namespace Codelex
 
                 bool guardado = servicioBD.guardarServicio(servicioActual, txtServicio.Text, out mensaje, out idGuardado);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, guardado);
+                mostrarMensaje(guardado, mensaje);
 
                 if (guardado)
                     cargarServicios(idGuardado);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -159,14 +162,11 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void eliminarServicioClic(object sender, RoutedEventArgs e)
         {
-            if (servicioActual == 0)
-            {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione un servicio de la tabla.", false);
+            if (faltaSeleccion(servicioActual == 0, "un servicio"))
                 return;
-            }
 
             string pregunta = "¿Eliminar el servicio " + txtServicio.Text + "?";
-            if (!MensajeCodelex.preguntar(this, "Servicios", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -174,14 +174,14 @@ namespace Codelex
                 string mensaje;
                 bool eliminado = servicioBD.eliminarServicio(servicioActual, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, eliminado);
+                mostrarMensaje(eliminado, mensaje);
 
                 if (eliminado)
                     cargarServicios(0);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -202,12 +202,6 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void nuevaActividadClic(object sender, RoutedEventArgs e)
         {
-            if (servicioActual == 0)
-            {
-                MensajeCodelex.mostrar(this, "Servicios", "Primero elija o cree el servicio de la actividad.", false);
-                return;
-            }
-
             abrirEditor(servicioActual, null);
         }
 
@@ -220,13 +214,10 @@ namespace Codelex
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;
 
-            if (fila == null)
-            {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione una actividad de la tabla.", false);
+            if (faltaSeleccion(fila == null, "una actividad"))
                 return;
-            }
 
-            abrirEditor(Convert.ToInt32(fila["servicio_id"]), fila.Row);
+            abrirEditor(servicioActual, fila!.Row);
         }
 
         /// <summary>
@@ -260,18 +251,106 @@ namespace Codelex
         /// </summary>
         /// <param name="sender">Control que originó el evento.</param>
         /// <param name="e">Datos del evento.</param>
+        /// <summary>
+        /// Muestra u oculta el panel para reutilizar actividades y llena la lista con las que todavía no están en el servicio.
+        /// </summary>
+        private void cargarDisponibles()
+        {
+            cmbDisponibles.Items.Clear();
+
+            if (servicioActual == 0)
+            {
+                panelAgregar.Visibility = Visibility.Collapsed;
+                btnQuitar.IsEnabled = false;
+                return;
+            }
+
+            foreach (DataRow fila in servicioBD.listarActividadesDisponibles(servicioActual).Rows)
+            {
+                string texto = fila["descripcion"] + " (" + fila["unidad"] + ")";
+                cmbDisponibles.Items.Add(new ItemLista(Convert.ToInt32(fila["actividad_id"]), texto, ""));
+            }
+
+            panelAgregar.Visibility = Visibility.Visible;
+            btnQuitar.IsEnabled = true;
+        }
+
+        /// <summary>
+        /// Agrega al servicio elegido una actividad que ya existe (se puede reutilizar en varios servicios).
+        /// </summary>
+        /// <param name="sender">Control que originó el evento.</param>
+        /// <param name="e">Datos del evento.</param>
+        private void agregarExistenteClic(object sender, RoutedEventArgs e)
+        {
+            ItemLista? item = cmbDisponibles.SelectedItem as ItemLista;
+
+            if (item == null)
+            {
+                mostrarAviso("Elija la actividad que quiere agregar.");
+                return;
+            }
+
+            try
+            {
+                string mensaje;
+                bool agregada = servicioBD.agregarActividadAServicio(servicioActual, item.id, out mensaje);
+
+                mostrarMensaje(agregada, mensaje);
+
+                if (agregada)
+                    cargarServicios(servicioActual);
+            }
+            catch (Exception ex)
+            {
+                mostrarError(ex);
+            }
+        }
+
+        /// <summary>
+        /// Saca la actividad elegida del servicio, sin borrarla.
+        /// </summary>
+        /// <param name="sender">Control que originó el evento.</param>
+        /// <param name="e">Datos del evento.</param>
+        private void quitarDelServicioClic(object sender, RoutedEventArgs e)
+        {
+            DataRowView? fila = dgActividades.SelectedItem as DataRowView;
+
+            if (servicioActual == 0 || fila == null)
+            {
+                mostrarAviso("Elija un servicio y una actividad de la tabla.");
+                return;
+            }
+
+            string pregunta = "¿Quitar la actividad " + fila["descripcion"] + " del servicio " + txtServicio.Text
+                              + "? La actividad no se borra.";
+            if (!preguntar(pregunta))
+                return;
+
+            try
+            {
+                string mensaje;
+                bool quitada = servicioBD.quitarActividadDeServicio(servicioActual, Convert.ToInt32(fila["actividad_id"]), out mensaje);
+
+                mostrarMensaje(quitada, mensaje);
+
+                if (quitada)
+                    cargarServicios(servicioActual);
+            }
+            catch (Exception ex)
+            {
+                mostrarError(ex);
+            }
+        }
+
         private void eliminarActividadClic(object sender, RoutedEventArgs e)
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;
 
-            if (fila == null)
-            {
-                MensajeCodelex.mostrar(this, "Servicios", "Seleccione una actividad de la tabla.", false);
+            if (faltaSeleccion(fila == null, "una actividad"))
                 return;
-            }
 
-            string pregunta = "¿Eliminar la actividad " + fila["descripcion"] + "?";
-            if (!MensajeCodelex.preguntar(this, "Servicios", pregunta))
+            string pregunta = "¿Eliminar la actividad " + fila!["descripcion"] + "?";
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -279,14 +358,14 @@ namespace Codelex
                 string mensaje;
                 bool eliminada = servicioBD.eliminarActividad(Convert.ToInt32(fila["actividad_id"]), out mensaje);
 
-                MensajeCodelex.mostrar(this, "Servicios", mensaje, eliminada);
+                mostrarMensaje(eliminada, mensaje);
 
                 if (eliminada)
                     cargarServicios(servicioActual);
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Servicios", ex.Message, false);
+                mostrarError(ex);
             }
         }
 

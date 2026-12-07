@@ -52,12 +52,71 @@ BEGIN
 		   e.nombre_empleado,
 		   e.apellido_empleado,
 		   c.nombre_cargo,
-		   ISNULL(r.nombre_rol, '') AS rol
+		   ISNULL(r.nombre_rol, '') AS rol,
+		   u.estado_usuario,
+		   e.estado_empleado,
+		   u.cambiar_contrasena,
+		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE() THEN 1 ELSE 0 END AS bloqueado,
+		   CASE WHEN u.bloqueado_hasta IS NOT NULL AND u.bloqueado_hasta > GETDATE()
+				THEN CEILING(DATEDIFF(SECOND, GETDATE(), u.bloqueado_hasta) / 60.0) ELSE 0 END AS minutos_bloqueo,
+		   ISNULL(e.correo_empleado, '') AS correo_empleado
 	FROM usuarios u
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
 	LEFT JOIN roles r ON r.rol_id = u.rol_id
 	WHERE u.usuario = @usuario;
+END
+GO
+
+-- Cada contraseña mala suma un intento; al tercero la cuenta se bloquea 15 minutos.
+CREATE OR ALTER PROCEDURE sp_RegistrarIntentoFallido
+	@usuario VARCHAR(50),
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	DECLARE @intentos INT;
+
+	SELECT @intentos = intentos_fallidos + 1 FROM usuarios WHERE usuario = @usuario;
+
+	IF @intentos IS NULL
+		RETURN;
+
+	IF @intentos >= 3
+	BEGIN
+		UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = DATEADD(MINUTE, 15, GETDATE())
+		WHERE usuario = @usuario;
+
+		SET @resultado = 1;
+		SET @mensaje = 'Cuenta bloqueada por 15 minutos.';
+		RETURN;
+	END
+
+	UPDATE usuarios SET intentos_fallidos = @intentos WHERE usuario = @usuario;
+
+	SET @mensaje = 'Intento fallido ' + CAST(@intentos AS VARCHAR(2)) + ' de 3.';
+END
+GO
+
+-- Al entrar bien se borran los intentos fallidos.
+CREATE OR ALTER PROCEDURE sp_LimpiarIntentosLogin
+	@usuario VARCHAR(50),
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	UPDATE usuarios SET intentos_fallidos = 0, bloqueado_hasta = NULL
+	WHERE usuario = @usuario AND (intentos_fallidos <> 0 OR bloqueado_hasta IS NOT NULL);
+
+	SET @resultado = 1;
+	SET @mensaje = '';
 END
 GO
 
@@ -86,7 +145,8 @@ BEGIN
 	END
 
 	UPDATE usuarios
-	SET contrasena_hash = @nuevo_hash
+	SET contrasena_hash = @nuevo_hash,
+		cambiar_contrasena = 0
 	WHERE usuario_id = @usuario_id;
 
 	SET @resultado = 1;
@@ -126,8 +186,19 @@ BEGIN
 		RETURN;
 	END
 
+	IF EXISTS (SELECT 1 FROM usuarios u
+			   INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+			   WHERE e.correo_empleado = @correo AND (u.estado_usuario = 0 OR e.estado_empleado = 0))
+	BEGIN
+		SET @mensaje = 'El usuario esta desactivado. Contacta al administrador.';
+		RETURN;
+	END
+
 	UPDATE u
-	SET u.contrasena_hash = @contrasena_hash
+	SET u.contrasena_hash = @contrasena_hash,
+		u.cambiar_contrasena = 0,
+		u.intentos_fallidos = 0,
+		u.bloqueado_hasta = NULL
 	FROM usuarios u
 	INNER JOIN empleados e ON e.empleado_id = u.empleado_id
 	WHERE e.correo_empleado = @correo;
@@ -407,8 +478,24 @@ BEGIN
 		RETURN;
 	END
 
+	-- No se puede desactivar al unico administrador activo (nadie podria gestionar usuarios)
+	IF @estado_usuario = 0
+	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
+				WHERE u.usuario_id = @usuario_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
+	AND NOT EXISTS (SELECT 1 FROM usuarios u
+					INNER JOIN roles r ON r.rol_id = u.rol_id
+					INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
+					  AND e.estado_empleado = 1 AND u.usuario_id <> @usuario_id)
+	BEGIN
+		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
+		RETURN;
+	END
+
 	UPDATE usuarios
-	SET estado_usuario = @estado_usuario
+	SET estado_usuario = @estado_usuario,
+		intentos_fallidos = 0,
+		bloqueado_hasta = NULL
 	WHERE usuario_id = @usuario_id;
 
 	SET @resultado = 1;
@@ -1063,11 +1150,13 @@ BEGIN
 	WHERE empleado_id = @empleado_id;
 
 	-- Si cambió el cargo, el usuario del empleado toma el rol del nuevo cargo
+	-- Si el nuevo cargo no tiene rol (por ejemplo Operario), la cuenta se desactiva porque ya no puede entrar
 	UPDATE u
-	SET u.rol_id = c.rol_id
+	SET u.rol_id = c.rol_id,
+		u.estado_usuario = CASE WHEN c.rol_id IS NULL THEN 0 ELSE u.estado_usuario END
 	FROM usuarios u
 	INNER JOIN cargos c ON c.cargo_id = @cargo_id
-	WHERE u.empleado_id = @empleado_id AND c.rol_id IS NOT NULL;
+	WHERE u.empleado_id = @empleado_id;
 
 	SET @resultado = 1;
 	SET @mensaje = 'Empleado actualizado correctamente.';
@@ -1089,6 +1178,20 @@ BEGIN
 	IF NOT EXISTS (SELECT 1 FROM empleados WHERE empleado_id = @empleado_id)
 	BEGIN
 		SET @mensaje = 'El empleado no existe.';
+		RETURN;
+	END
+
+	-- No se puede desactivar al empleado que es el unico administrador activo
+	IF @estado_empleado = 0
+	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
+				WHERE u.empleado_id = @empleado_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
+	AND NOT EXISTS (SELECT 1 FROM usuarios u
+					INNER JOIN roles r ON r.rol_id = u.rol_id
+					INNER JOIN empleados e ON e.empleado_id = u.empleado_id
+					WHERE r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1
+					  AND e.estado_empleado = 1 AND u.empleado_id <> @empleado_id)
+	BEGIN
+		SET @mensaje = 'No se puede desactivar al unico administrador del sistema.';
 		RETURN;
 	END
 
@@ -1118,6 +1221,95 @@ BEGIN
 	WHERE a.empleado_id = @empleado_id
 	  AND a.fecha_asistencia BETWEEN @desde AND @hasta
 	ORDER BY a.fecha_asistencia;
+END
+GO
+
+-- Importación de asistencia desde un CSV: primero se revisa cada fila (sin guardar nada) y después se guarda todo o nada.
+CREATE OR ALTER PROCEDURE sp_ValidarImportacionAsistencia
+	@filas dbo.tipo_asistencia_importar READONLY
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT f.fila,
+		   ISNULL(e.nombre_empleado + ' ' + e.apellido_empleado, '') AS empleado,
+		   CAST(CASE WHEN e.empleado_id IS NULL THEN 'No existe un empleado con esa identidad.'
+					 WHEN e.estado_empleado = 0 THEN 'El empleado esta inactivo.'
+					 WHEN f.fecha > CAST(GETDATE() AS DATE) THEN 'La fecha no puede ser futura.'
+					 WHEN f.hora_salida <= f.hora_entrada THEN 'La salida debe ser despues de la entrada.'
+					 WHEN EXISTS (SELECT 1 FROM @filas g WHERE g.identidad = f.identidad AND g.fecha = f.fecha AND g.fila < f.fila)
+						  THEN 'Esa persona ya aparece ese dia en el archivo.'
+					 WHEN EXISTS (SELECT 1 FROM asistencias a WHERE a.empleado_id = e.empleado_id AND a.fecha_asistencia = f.fecha)
+						  THEN 'Ya hay una asistencia registrada ese dia.'
+					 ELSE '' END AS VARCHAR(100)) AS problema
+	FROM @filas f
+	LEFT JOIN empleados e ON e.identidad = f.identidad
+	ORDER BY f.fila;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_ImportarAsistencia
+	@filas dbo.tipo_asistencia_importar READONLY,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM @filas)
+	BEGIN
+		SET @mensaje = 'El archivo no tiene filas para importar.';
+		RETURN;
+	END
+
+	CREATE TABLE #revision (fila INT, empleado VARCHAR(100), problema VARCHAR(100));
+	INSERT INTO #revision EXEC sp_ValidarImportacionAsistencia @filas;
+
+	DECLARE @fila INT = NULL;
+	DECLARE @problema VARCHAR(100) = '';
+
+	SELECT TOP 1 @fila = fila, @problema = problema FROM #revision WHERE problema <> '' ORDER BY fila;
+
+	IF @fila IS NOT NULL
+	BEGIN
+		SET @mensaje = LEFT('Fila ' + CAST(@fila AS VARCHAR(10)) + ': ' + @problema, 100);
+		RETURN;
+	END
+
+	BEGIN TRY
+		BEGIN TRANSACTION;
+
+		-- Se vuelve a revisar con bloqueo para que dos importaciones a la vez no dupliquen días
+		IF EXISTS (SELECT 1 FROM asistencias a WITH (UPDLOCK, HOLDLOCK)
+				   INNER JOIN empleados e ON e.empleado_id = a.empleado_id
+				   INNER JOIN @filas f ON f.identidad = e.identidad AND f.fecha = a.fecha_asistencia)
+		BEGIN
+			ROLLBACK TRANSACTION;
+			SET @mensaje = 'Ya hay asistencia registrada para algunos de esos dias. Revise el archivo.';
+			RETURN;
+		END
+
+		INSERT INTO asistencias (empleado_id, fecha_asistencia, hora_entrada, hora_salida)
+		SELECT e.empleado_id, f.fecha, f.hora_entrada, f.hora_salida
+		FROM @filas f
+		INNER JOIN empleados e ON e.identidad = f.identidad;
+
+		DECLARE @cantidad INT = @@ROWCOUNT;
+
+		COMMIT TRANSACTION;
+
+		SET @resultado = 1;
+		SET @mensaje = 'Se importaron ' + CAST(@cantidad AS VARCHAR(10)) + ' registros de asistencia.';
+	END TRY
+	BEGIN CATCH
+		IF @@TRANCOUNT > 0
+			ROLLBACK TRANSACTION;
+
+		SET @mensaje = LEFT('No se pudo importar: ' + ERROR_MESSAGE(), 100);
+	END CATCH
 END
 GO
 
@@ -1449,14 +1641,15 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	SELECT actividad_id,
-		   ISNULL(servicio_id, 0) AS servicio_id,
-		   ISNULL(descripcion, '') +
-		   CASE WHEN ISNULL(frecuencia, '') = '' THEN '' ELSE ' (' + frecuencia + ')' END AS texto,
-		   ISNULL(descripcion, '') AS nombre,
-		   ISNULL(unidad, 'unidad') AS unidad
-	FROM actividades
-	ORDER BY descripcion;
+	SELECT a.actividad_id,
+		   ISNULL(sa.servicio_id, 0) AS servicio_id,
+		   ISNULL(a.descripcion, '') +
+		   CASE WHEN ISNULL(a.frecuencia, '') = '' THEN '' ELSE ' (' + a.frecuencia + ')' END AS texto,
+		   ISNULL(a.descripcion, '') AS nombre,
+		   ISNULL(a.unidad, 'unidad') AS unidad
+	FROM actividades a
+	LEFT JOIN servicio_actividades sa ON sa.actividad_id = a.actividad_id
+	ORDER BY a.descripcion;
 END
 GO
 
@@ -1497,16 +1690,21 @@ BEGIN
 END
 GO
 
+-- Personal que se puede asignar a una orden: activos y de cargo operativo (los supervisores y administradores no salen).
+-- ocupado = 1 si ya esta en una orden "En proceso": se puede dejar en una orden Pendiente, pero no pasarla a "En proceso".
 CREATE OR ALTER PROCEDURE sp_ListarEmpleadosOrden
 AS
 BEGIN
 	SET NOCOUNT ON;
 
 	SELECT e.empleado_id,
-		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo
+		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo,
+		   CAST(dbo.fn_EmpleadoEnProceso(e.empleado_id, '') AS INT) AS ocupado
 	FROM empleados e
+	INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+	INNER JOIN roles r ON r.rol_id = ca.rol_id
 	WHERE e.estado_empleado = 1
-	  AND dbo.fn_EmpleadoEnProceso(e.empleado_id, '') = 0
+	  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
 	ORDER BY e.nombre_empleado, e.apellido_empleado;
 END
 GO
@@ -1674,7 +1872,10 @@ BEGIN
 		   'Empleados necesarios' AS nombre,
 		   ISNULL(MAX(d.cantidad_personas), 0) AS cantidad,
 		   (SELECT COUNT(1) FROM empleados e
+			INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+			INNER JOIN roles r ON r.rol_id = ca.rol_id
 			WHERE e.estado_empleado = 1
+			  AND r.nombre_rol NOT IN ('Usuario Medio', 'Usuario Avanzado')
 			  AND dbo.fn_EmpleadoEnProceso(e.empleado_id, '') = 0) AS disponible
 	FROM detalles_cotizacion d
 	WHERE d.cotizacion_id = @cotizacion_id
@@ -1921,9 +2122,14 @@ BEGIN
 		RETURN;
 	END
 
-	IF EXISTS (SELECT 1 FROM @empleados WHERE empleado_id = @supervisor_id)
+	-- Solo personal operativo: los supervisores y administradores no se asignan como empleados de la orden.
+	IF EXISTS (SELECT 1 FROM @empleados x
+			   INNER JOIN empleados e ON e.empleado_id = x.empleado_id
+			   INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
+			   INNER JOIN roles r ON r.rol_id = ca.rol_id
+			   WHERE r.nombre_rol IN ('Usuario Medio', 'Usuario Avanzado'))
 	BEGIN
-		SET @mensaje = 'El supervisor no puede ser tambien empleado de la orden.';
+		SET @mensaje = 'Solo se puede asignar personal operativo a la orden.';
 		RETURN;
 	END
 
@@ -1937,7 +2143,7 @@ BEGIN
 
 	IF (SELECT COUNT(1) FROM @empleados) < @cantidad_personas
 	BEGIN
-		SET @mensaje = 'La cotizacion necesita ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
+		SET @mensaje = 'La cotizacion necesita al menos ' + CAST(@cantidad_personas AS VARCHAR(10)) + ' empleados.';
 		RETURN;
 	END
 
@@ -1948,16 +2154,8 @@ BEGIN
 		RETURN;
 	END
 
-	SELECT TOP 1 @nombre = LTRIM(RTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')))
-	FROM @empleados x
-	INNER JOIN empleados e ON e.empleado_id = x.empleado_id
-	WHERE dbo.fn_EmpleadoEnProceso(x.empleado_id, '') = 1;
-
-	IF @nombre IS NOT NULL
-	BEGIN
-		SET @mensaje = LEFT(@nombre + ' esta en una orden en proceso.', 100);
-		RETURN;
-	END
+	-- La orden nace Pendiente: un empleado ocupado en otra orden "En proceso" se puede dejar aqui.
+	-- La regla de una sola orden en proceso por empleado se revisa al pasar la orden a "En proceso".
 
 	SET @nombre = NULL;
 
@@ -2679,7 +2877,8 @@ END
 GO
 
 -- Servicios y actividades
--- Un servicio agrupa actividades. Cada actividad necesita rangos de personas, al menos un producto y al menos un equipo.
+-- Las actividades son independientes: una actividad puede estar suelta o en varios servicios, y un servicio reúne varias actividades.
+-- Cada actividad necesita rangos de personas, al menos un producto y al menos un equipo.
 
 CREATE OR ALTER PROCEDURE sp_ListarServiciosGestion
 AS
@@ -2688,7 +2887,7 @@ BEGIN
 
 	SELECT s.servicio_id,
 		   ISNULL(s.nombre_servicio, '') AS nombre_servicio,
-		   (SELECT COUNT(*) FROM actividades a WHERE a.servicio_id = s.servicio_id) AS cantidad_actividades
+		   (SELECT COUNT(*) FROM servicio_actividades sa WHERE sa.servicio_id = s.servicio_id) AS cantidad_actividades
 	FROM servicios s
 	ORDER BY s.nombre_servicio;
 END
@@ -2701,7 +2900,7 @@ BEGIN
 
 	SELECT s.servicio_id, s.nombre_servicio
 	FROM servicios s
-	WHERE EXISTS (SELECT 1 FROM actividades a WHERE a.servicio_id = s.servicio_id)
+	WHERE EXISTS (SELECT 1 FROM servicio_actividades sa WHERE sa.servicio_id = s.servicio_id)
 	ORDER BY s.nombre_servicio;
 END
 GO
@@ -2773,12 +2972,6 @@ BEGIN
 		RETURN;
 	END
 
-	IF EXISTS (SELECT 1 FROM actividades WHERE servicio_id = @servicio_id)
-	BEGIN
-		SET @mensaje = 'Primero elimine las actividades del servicio.';
-		RETURN;
-	END
-
 	IF EXISTS (SELECT 1 FROM cotizaciones WHERE servicio_id = @servicio_id)
 	   OR EXISTS (SELECT 1 FROM ordenes WHERE servicio_id = @servicio_id)
 	BEGIN
@@ -2786,6 +2979,8 @@ BEGIN
 		RETURN;
 	END
 
+	-- Las actividades del servicio no se borran: quedan sueltas o en otros servicios
+	DELETE FROM servicio_actividades WHERE servicio_id = @servicio_id;
 	DELETE FROM servicios WHERE servicio_id = @servicio_id;
 
 	SET @resultado = 1;
@@ -2800,18 +2995,108 @@ BEGIN
 	SET NOCOUNT ON;
 
 	SELECT a.actividad_id,
-		   ISNULL(a.servicio_id, 0) AS servicio_id,
-		   ISNULL(s.nombre_servicio, '') AS nombre_servicio,
 		   ISNULL(a.descripcion, '') AS descripcion,
 		   ISNULL(a.unidad, '') AS unidad,
 		   ISNULL(a.rendimiento, 0) AS rendimiento,
+		   ISNULL((SELECT STRING_AGG(s.nombre_servicio, ', ') WITHIN GROUP (ORDER BY s.nombre_servicio)
+				   FROM servicio_actividades sa
+				   INNER JOIN servicios s ON s.servicio_id = sa.servicio_id
+				   WHERE sa.actividad_id = a.actividad_id), '') AS servicios,
 		   (SELECT COUNT(*) FROM actividad_rangos r WHERE r.actividad_id = a.actividad_id) AS cantidad_rangos,
 		   (SELECT COUNT(*) FROM actividad_productos p WHERE p.actividad_id = a.actividad_id) AS cantidad_productos,
 		   (SELECT COUNT(*) FROM actividad_equipos e WHERE e.actividad_id = a.actividad_id) AS cantidad_equipos
 	FROM actividades a
-	LEFT JOIN servicios s ON s.servicio_id = a.servicio_id
-	WHERE ISNULL(@servicio_id, 0) = 0 OR a.servicio_id = @servicio_id
-	ORDER BY s.nombre_servicio, a.descripcion;
+	WHERE ISNULL(@servicio_id, 0) = 0
+	   OR EXISTS (SELECT 1 FROM servicio_actividades sa WHERE sa.servicio_id = @servicio_id AND sa.actividad_id = a.actividad_id)
+	ORDER BY a.descripcion;
+END
+GO
+
+-- Actividades que todavía no están en el servicio (para reutilizarlas)
+CREATE OR ALTER PROCEDURE sp_ListarActividadesDisponibles
+	@servicio_id INT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT a.actividad_id,
+		   ISNULL(a.descripcion, '') AS descripcion,
+		   ISNULL(a.unidad, '') AS unidad
+	FROM actividades a
+	WHERE NOT EXISTS (SELECT 1 FROM servicio_actividades sa
+					  WHERE sa.servicio_id = @servicio_id AND sa.actividad_id = a.actividad_id)
+	ORDER BY a.descripcion;
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_AgregarActividadServicio
+	@servicio_id INT,
+	@actividad_id INT,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
+	BEGIN
+		SET @mensaje = 'El servicio no existe.';
+		RETURN;
+	END
+
+	IF NOT EXISTS (SELECT 1 FROM actividades WHERE actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad no existe.';
+		RETURN;
+	END
+
+	IF EXISTS (SELECT 1 FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad ya está en el servicio.';
+		RETURN;
+	END
+
+	INSERT INTO servicio_actividades (servicio_id, actividad_id) VALUES (@servicio_id, @actividad_id);
+
+	SET @resultado = 1;
+	SET @mensaje = 'Actividad agregada al servicio.';
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_QuitarActividadServicio
+	@servicio_id INT,
+	@actividad_id INT,
+	@resultado INT OUTPUT,
+	@mensaje VARCHAR(100) OUTPUT
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SET @resultado = 0;
+	SET @mensaje = '';
+
+	IF NOT EXISTS (SELECT 1 FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id)
+	BEGIN
+		SET @mensaje = 'La actividad no está en el servicio.';
+		RETURN;
+	END
+
+	DELETE FROM servicio_actividades WHERE servicio_id = @servicio_id AND actividad_id = @actividad_id;
+
+	SET @resultado = 1;
+	SET @mensaje = 'Actividad quitada del servicio. La actividad no se borró.';
+END
+GO
+
+CREATE OR ALTER PROCEDURE sp_ListarUnidadesMedida
+AS
+BEGIN
+	SET NOCOUNT ON;
+
+	SELECT nombre_unidad FROM unidades_medida ORDER BY nombre_unidad;
 END
 GO
 
@@ -2911,9 +3196,9 @@ BEGIN
 	SET @descripcion = LTRIM(RTRIM(ISNULL(@descripcion, '')));
 	SET @unidad = LTRIM(RTRIM(ISNULL(@unidad, '')));
 
-	IF NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
+	IF ISNULL(@servicio_id, 0) <> 0 AND NOT EXISTS (SELECT 1 FROM servicios WHERE servicio_id = @servicio_id)
 	BEGIN
-		SET @mensaje = 'Elija el servicio de la actividad.';
+		SET @mensaje = 'El servicio no existe.';
 		RETURN;
 	END
 
@@ -2925,7 +3210,7 @@ BEGIN
 
 	IF EXISTS (SELECT 1 FROM actividades WHERE descripcion = @descripcion AND actividad_id <> ISNULL(@actividad_id, 0))
 	BEGIN
-		SET @mensaje = 'Ya existe una actividad con ese nombre.';
+		SET @mensaje = 'Ya existe una actividad con ese nombre. Búsquela y agréguela al servicio.';
 		RETURN;
 	END
 
@@ -3018,16 +3303,20 @@ BEGIN
 
 		IF ISNULL(@actividad_id, 0) = 0
 		BEGIN
-			INSERT INTO actividades (servicio_id, descripcion, frecuencia, precio, unidad, rendimiento)
-			VALUES (@servicio_id, @descripcion, NULL, NULL, @unidad, @rendimiento);
+			INSERT INTO actividades (descripcion, frecuencia, precio, unidad, rendimiento)
+			VALUES (@descripcion, NULL, NULL, @unidad, @rendimiento);
 
 			SET @id_guardado = CAST(SCOPE_IDENTITY() AS INT);
 			SET @mensaje = 'Actividad registrada correctamente.';
+
+			-- Si se creó desde un servicio, queda agregada a ese servicio
+			IF ISNULL(@servicio_id, 0) <> 0
+				INSERT INTO servicio_actividades (servicio_id, actividad_id) VALUES (@servicio_id, @id_guardado);
 		END
 		ELSE
 		BEGIN
 			UPDATE actividades
-			SET servicio_id = @servicio_id, descripcion = @descripcion, unidad = @unidad, rendimiento = @rendimiento
+			SET descripcion = @descripcion, unidad = @unidad, rendimiento = @rendimiento
 			WHERE actividad_id = @actividad_id;
 
 			DELETE FROM actividad_rangos WHERE actividad_id = @actividad_id;
@@ -3054,6 +3343,10 @@ BEGIN
 
 		INSERT INTO actividad_equipos (actividad_id, nombre_equipo)
 		SELECT @id_guardado, nombre_equipo FROM @equipos;
+
+		-- Una unidad nueva queda disponible para las demás actividades
+		IF NOT EXISTS (SELECT 1 FROM unidades_medida WHERE nombre_unidad = @unidad)
+			INSERT INTO unidades_medida (nombre_unidad) VALUES (@unidad);
 
 		COMMIT TRANSACTION;
 		SET @resultado = 1;
@@ -3095,6 +3388,7 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
+		DELETE FROM servicio_actividades WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_rangos WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_productos WHERE actividad_id = @actividad_id;
 		DELETE FROM actividad_equipos WHERE actividad_id = @actividad_id;
@@ -4259,6 +4553,38 @@ BEGIN
 END
 GO
 
+-- Días del rango con las horas que se esperan: lunes a viernes 8 horas y sábado 4 (44 horas por semana, jornada diurna de Honduras).
+CREATE OR ALTER FUNCTION dbo.fn_DiasLaborales (@desde DATE, @hasta DATE)
+RETURNS TABLE
+AS
+RETURN
+(
+	SELECT d.fecha,
+		   CASE DATEDIFF(DAY, '19000101', d.fecha) % 7
+				WHEN 5 THEN CAST(4 AS DECIMAL(4, 1))
+				WHEN 6 THEN CAST(0 AS DECIMAL(4, 1))
+				ELSE CAST(8 AS DECIMAL(4, 1)) END AS horas
+	FROM (SELECT TOP (CASE WHEN @hasta >= @desde THEN DATEDIFF(DAY, @desde, @hasta) + 1 ELSE 0 END)
+				 DATEADD(DAY, ROW_NUMBER() OVER (ORDER BY (SELECT NULL)) - 1, @desde) AS fecha
+		  FROM sys.all_objects a CROSS JOIN sys.all_objects b) d
+);
+GO
+
+-- Indicador de horas: Cumple (95% o más), Aceptable (75% a 94%), Bajo (menos de 75%) o Sin asistencia.
+CREATE OR ALTER FUNCTION dbo.fn_IndicadorHoras (@horas DECIMAL(10, 2), @esperadas DECIMAL(10, 2))
+RETURNS VARCHAR(20)
+AS
+BEGIN
+	RETURN CASE WHEN ISNULL(@horas, 0) <= 0 THEN 'Sin asistencia'
+				WHEN ISNULL(@esperadas, 0) <= 0 THEN 'Cumple'
+				WHEN @horas * 100.0 / @esperadas >= 95 THEN 'Cumple'
+				WHEN @horas * 100.0 / @esperadas >= 75 THEN 'Aceptable'
+				ELSE 'Bajo' END;
+END
+GO
+
+-- Asistencia ordenada por empleado y, dentro de cada uno, por fecha.
+-- nivel 1 = resumen del empleado en el periodo (horas, esperadas, cumplimiento e indicador); nivel 2 = cada día asistido.
 CREATE OR ALTER PROCEDURE sp_ReporteAsistencia
 	@desde DATE,
 	@hasta DATE,
@@ -4267,21 +4593,68 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	SELECT a.empleado_id,
-		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS empleado,
-		   ISNULL(c.nombre_cargo, 'Sin cargo') AS nombre_cargo,
+	-- Los días que todavía no pasan no cuentan como horas esperadas
+	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
+
+	WITH base AS
+	(
+		SELECT e.empleado_id,
+			   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS empleado,
+			   ISNULL(c.nombre_cargo, 'Sin cargo') AS nombre_cargo
+		FROM empleados e
+		LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
+		WHERE (@empleado_id IS NULL OR e.empleado_id = @empleado_id)
+		  AND (e.estado_empleado = 1
+			   OR EXISTS (SELECT 1 FROM asistencias a
+						  WHERE a.empleado_id = e.empleado_id AND a.fecha_asistencia BETWEEN @desde AND @hasta))
+	),
+	asis AS
+	(
+		SELECT a.empleado_id, a.fecha_asistencia, a.hora_entrada, a.hora_salida,
+			   CASE WHEN a.hora_entrada IS NOT NULL AND a.hora_salida IS NOT NULL
+					THEN CAST(DATEDIFF(MINUTE, a.hora_entrada, a.hora_salida) / 60.0 AS DECIMAL(6, 2))
+					ELSE 0 END AS horas
+		FROM asistencias a
+		WHERE a.fecha_asistencia BETWEEN @desde AND @hasta
+	),
+	total AS
+	(
+		SELECT empleado_id, CAST(SUM(horas) AS DECIMAL(10, 2)) AS horas, COUNT(DISTINCT fecha_asistencia) AS dias
+		FROM asis
+		GROUP BY empleado_id
+	)
+	SELECT b.empleado_id, b.empleado, b.nombre_cargo,
+		   1 AS nivel,
+		   CAST('Total del periodo' AS VARCHAR(20)) AS fecha_texto,
+		   CAST(NULL AS DATE) AS fecha_asistencia,
+		   CAST('' AS VARCHAR(5)) AS hora_entrada,
+		   CAST('' AS VARCHAR(5)) AS hora_salida,
+		   CAST(ISNULL(t.horas, 0) AS DECIMAL(10, 2)) AS horas,
+		   @esperadas AS horas_esperadas,
+		   CAST(CASE WHEN @esperadas > 0 THEN ISNULL(t.horas, 0) * 100.0 / @esperadas ELSE 0 END AS DECIMAL(6, 1)) AS cumplimiento,
+		   dbo.fn_IndicadorHoras(t.horas, @esperadas) AS indicador,
+		   ISNULL(t.dias, 0) AS dias_asistidos
+	FROM base b
+	LEFT JOIN total t ON t.empleado_id = b.empleado_id
+
+	UNION ALL
+
+	SELECT b.empleado_id, b.empleado, b.nombre_cargo,
+		   2,
+		   CONVERT(VARCHAR(10), a.fecha_asistencia, 103),
 		   a.fecha_asistencia,
-		   CONVERT(VARCHAR(5), a.hora_entrada, 108) AS hora_entrada,
-		   CONVERT(VARCHAR(5), a.hora_salida, 108) AS hora_salida,
-		   CASE WHEN a.hora_entrada IS NOT NULL AND a.hora_salida IS NOT NULL
-				THEN CAST(DATEDIFF(MINUTE, a.hora_entrada, a.hora_salida) / 60.0 AS DECIMAL(6, 2))
-				ELSE 0 END AS horas
-	FROM asistencias a
-	INNER JOIN empleados e ON e.empleado_id = a.empleado_id
-	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
-	WHERE a.fecha_asistencia BETWEEN @desde AND @hasta
-	  AND (@empleado_id IS NULL OR a.empleado_id = @empleado_id)
-	ORDER BY a.fecha_asistencia, e.nombre_empleado, e.apellido_empleado;
+		   CONVERT(VARCHAR(5), a.hora_entrada, 108),
+		   CONVERT(VARCHAR(5), a.hora_salida, 108),
+		   CAST(a.horas AS DECIMAL(10, 2)),
+		   CAST(NULL AS DECIMAL(10, 2)),
+		   CAST(NULL AS DECIMAL(6, 1)),
+		   CAST('' AS VARCHAR(20)),
+		   CAST(NULL AS INT)
+	FROM base b
+	INNER JOIN asis a ON a.empleado_id = b.empleado_id
+
+	ORDER BY empleado, empleado_id, nivel, fecha_asistencia;
 END
 GO
 
@@ -4293,6 +4666,10 @@ CREATE OR ALTER PROCEDURE sp_ReporteEmpleados
 AS
 BEGIN
 	SET NOCOUNT ON;
+
+	-- Los días que todavía no pasan no cuentan como horas esperadas
+	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
+	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
 
 	SELECT e.empleado_id,
 		   LTRIM(ISNULL(e.nombre_empleado, '') + ' ' + ISNULL(e.apellido_empleado, '')) AS nombre_completo,
@@ -4312,12 +4689,19 @@ BEGIN
 										 ELSE 0 END), 0) / 60.0 AS DECIMAL(10, 2))
 			FROM asistencias a
 			WHERE a.empleado_id = e.empleado_id
-			  AND a.fecha_asistencia BETWEEN @desde AND @hasta) AS horas
+			  AND a.fecha_asistencia BETWEEN @desde AND @hasta) AS horas,
+		   @esperadas AS horas_esperadas
+	INTO #resumen
 	FROM empleados e
 	LEFT JOIN cargos c ON c.cargo_id = e.cargo_id
 	WHERE (@cargo_id IS NULL OR e.cargo_id = @cargo_id)
-	  AND (@estado IS NULL OR e.estado_empleado = @estado)
-	ORDER BY e.nombre_empleado, e.apellido_empleado;
+	  AND (@estado IS NULL OR e.estado_empleado = @estado);
+
+	SELECT empleado_id, nombre_completo, nombre_cargo, estado, ordenes, dias, horas, horas_esperadas,
+		   CAST(CASE WHEN horas_esperadas > 0 THEN horas * 100.0 / horas_esperadas ELSE 0 END AS DECIMAL(6, 1)) AS cumplimiento,
+		   dbo.fn_IndicadorHoras(horas, horas_esperadas) AS indicador
+	FROM #resumen
+	ORDER BY nombre_completo;
 END
 GO
 

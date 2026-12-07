@@ -249,26 +249,19 @@ namespace Codelex.AccesoDatos
             if (cargoId <= 0)
                 return "Seleccione el cargo del empleado.";
 
-            string problema = Validacion.validarNombrePersona(nombre, "El nombre", true, 30);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarNombrePersona(apellido, "El apellido", true, 30);
+            string problema = primerError(
+                validarNombrePersona(nombre, "El nombre", true, 30),
+                validarNombrePersona(apellido, "El apellido", true, 30));
             if (problema != "")
                 return problema;
 
             if (identidad == "")
                 return "La identidad es obligatoria.";
 
-            problema = Validacion.validarIdentidad(identidad, true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarTelefono(telefono, false);
-            if (problema != "")
-                return problema;
-
-            return Validacion.validarCorreo(correo, false, 50);
+            return primerError(
+                validarIdentidad(identidad, true),
+                validarTelefono(telefono, false),
+                validarCorreo(correo, false, 50));
         }
 
         /// <summary>
@@ -288,7 +281,7 @@ namespace Codelex.AccesoDatos
             comando.Parameters.AddWithValue("@nombre_empleado", nombre.Trim());
             comando.Parameters.AddWithValue("@apellido_empleado", apellido.Trim());
             comando.Parameters.AddWithValue("@identidad", Cliente.limpiarNumero(identidad));
-            comando.Parameters.AddWithValue("@telefono_empleado", Validacion.normalizarTelefono(telefono));
+            comando.Parameters.AddWithValue("@telefono_empleado", normalizarTelefono(telefono));
             comando.Parameters.AddWithValue("@correo_empleado", correo.Trim());
         }
 

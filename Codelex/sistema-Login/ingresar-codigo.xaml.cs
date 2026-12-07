@@ -14,12 +14,16 @@ namespace Codelex
         // Contraseña de aplicación de Gmail con la que se envía el código (pegarla entre las comillas).
         private const string CLAVE_CORREO = "vkds dwtb vmtk dldo";
         private const int SEGUNDOS_REENVIO = 30;
+        private const int MAXIMO_INTENTOS = 3;
+        private const int MINUTOS_VIGENCIA = 10;
         private readonly TextBox[] casillas;
         private readonly DispatcherTimer temporizador = new() { Interval = TimeSpan.FromSeconds(1) };
 
         private string correo = "";
         private string codigo = "";
         private int segundos;
+        private int intentosFallidos = 0;
+        private DateTime codigoGeneradoEn = DateTime.Now;
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -119,9 +123,29 @@ namespace Codelex
                 return;
             }
 
+            if (DateTime.Now > codigoGeneradoEn.AddMinutes(MINUTOS_VIGENCIA))
+            {
+                codigo = "";
+                limpiarCodigo();
+                mostrarErrorCodigo("El código venció. Usa la opción de reenviar para recibir uno nuevo.");
+                return;
+            }
+
             if (ingresado != codigo)
             {
-                mostrarErrorCodigo("El código no es correcto. Inténtalo de nuevo.");
+                intentosFallidos++;
+
+                if (intentosFallidos >= MAXIMO_INTENTOS)
+                {
+                    temporizador.Stop();
+                    MensajeCodelex.mostrar(this, "Código incorrecto",
+                        "Fallaste " + MAXIMO_INTENTOS + " intentos. Pide un código nuevo desde el inicio de sesión.", false);
+                    new VentanaPrincipal().Show();
+                    Close();
+                    return;
+                }
+
+                mostrarErrorCodigo("El código no es correcto. Te quedan " + (MAXIMO_INTENTOS - intentosFallidos) + " intentos.");
                 limpiarCodigo();
                 txtC1.Focus();
                 return;
@@ -140,6 +164,8 @@ namespace Codelex
             try
             {
                 codigo = RandomNumberGenerator.GetInt32(0, 100000).ToString("D5");
+                codigoGeneradoEn = DateTime.Now;
+                intentosFallidos = 0;
 
                 using (MailMessage message = new MailMessage())
                 using (SmtpClient smtp = new SmtpClient("smtp.gmail.com", 587))

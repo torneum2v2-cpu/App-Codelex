@@ -29,6 +29,7 @@ namespace Codelex.FacturasCotizaciones
         public FacturaDetalle(int facturaId)
         {
             InitializeComponent();
+            tituloMensajes = "Factura";
 
             this.facturaId = facturaId;
             Loaded += ventanaCargada;
@@ -47,7 +48,7 @@ namespace Codelex.FacturasCotizaciones
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -60,7 +61,7 @@ namespace Codelex.FacturasCotizaciones
 
             if (cabecera.Rows.Count == 0)
             {
-                MensajeCodelex.mostrar(this, "Factura", "No se encontró la factura.", false);
+                mostrarAviso("No se encontró la factura.");
                 Close();
                 return;
             }
@@ -227,7 +228,7 @@ namespace Codelex.FacturasCotizaciones
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -263,12 +264,12 @@ namespace Codelex.FacturasCotizaciones
             string error = Validacion.validarMotivo(txtMotivoAbono.Text);
             if (error != "")
             {
-                MensajeCodelex.mostrar(this, "Factura", error, false);
+                mostrarAviso(error);
                 return;
             }
 
             string pregunta = "¿Deshacer el último abono de esta factura?\n\nEl saldo pendiente volverá a subir.";
-            if (!MensajeCodelex.preguntar(this, "Factura", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -276,7 +277,7 @@ namespace Codelex.FacturasCotizaciones
                 string mensaje;
                 bool deshecho = facturaBD.deshacerAbono(abonoPorDeshacer, txtMotivoAbono.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Factura", mensaje, deshecho);
+                mostrarMensaje(deshecho, mensaje);
 
                 if (deshecho)
                 {
@@ -286,7 +287,7 @@ namespace Codelex.FacturasCotizaciones
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -322,12 +323,12 @@ namespace Codelex.FacturasCotizaciones
             string error = facturaBD.validarAnulacion(txtMotivo.Text);
             if (error != "")
             {
-                MensajeCodelex.mostrar(this, "Factura", error, false);
+                mostrarAviso(error);
                 return;
             }
 
             string pregunta = "¿Anular la factura " + dNumero.Text + "?\n\nEsta acción no se puede deshacer.";
-            if (!MensajeCodelex.preguntar(this, "Factura", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -335,7 +336,7 @@ namespace Codelex.FacturasCotizaciones
                 string mensaje;
                 bool anulada = facturaBD.anularFactura(facturaId, txtMotivo.Text, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Factura", mensaje, anulada);
+                mostrarMensaje(anulada, mensaje);
 
                 if (anulada)
                 {
@@ -345,7 +346,7 @@ namespace Codelex.FacturasCotizaciones
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -361,21 +362,21 @@ namespace Codelex.FacturasCotizaciones
 
             if (cuota == null)
             {
-                MensajeCodelex.mostrar(this, "Factura", mensaje, false);
+                mostrarAviso(mensaje);
                 return;
             }
 
             string pregunta = "¿Saldar la cuota " + cuota["numero_cuota"] + " por "
                               + facturaBD.dinero(Convert.ToDecimal(cuota["saldo"])) + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Factura", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
             {
                 bool saldada = facturaBD.saldarCuota(Convert.ToInt32(cuota["cuota_id"]), out mensaje);
 
-                MensajeCodelex.mostrar(this, "Factura", mensaje, saldada);
+                mostrarMensaje(saldada, mensaje);
 
                 if (saldada)
                 {
@@ -385,7 +386,7 @@ namespace Codelex.FacturasCotizaciones
             }
             catch (Exception ex)
             {
-                MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                mostrarError(ex);
             }
         }
 
@@ -409,7 +410,7 @@ namespace Codelex.FacturasCotizaciones
                 }
                 catch (Exception ex)
                 {
-                    MensajeCodelex.mostrar(this, "Factura", ex.Message, false);
+                    mostrarError(ex);
                 }
             }
         }

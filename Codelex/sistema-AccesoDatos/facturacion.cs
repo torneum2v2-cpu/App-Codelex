@@ -314,7 +314,7 @@ namespace Codelex.AccesoDatos
         /// <returns>Texto del error, o texto vacío si es válido.</returns>
         public string validarAnulacion(string motivo)
         {
-            return Validacion.validarMotivo(motivo);
+            return validarMotivo(motivo);
         }
 
         /// <summary>
@@ -332,7 +332,7 @@ namespace Codelex.AccesoDatos
                 return false;
             }
 
-            mensaje = Validacion.validarMotivo(motivo);
+            mensaje = validarMotivo(motivo);
             if (mensaje != "")
                 return false;
 
@@ -482,11 +482,11 @@ namespace Codelex.AccesoDatos
         public string validarDescuento(string texto, out decimal porcentaje)
         {
             porcentaje = 0;
-            texto = texto.Trim().Replace(',', '.');
+            texto = texto.Trim();
 
             if (texto == "")
                 return "";
-            if (!decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out porcentaje))
+            if (!convertirDecimal(texto, out porcentaje))
                 return "El descuento \"" + texto + "\" no es válido.";
             if (porcentaje < 0 || porcentaje >= 100)
                 return "El descuento debe ser mayor o igual a 0 y menor que 100.";
@@ -503,11 +503,11 @@ namespace Codelex.AccesoDatos
         public string validarMedida(string texto, out decimal medida)
         {
             medida = 0;
-            texto = texto.Trim().Replace(',', '.');
+            texto = texto.Trim();
 
             if (texto == "")
                 return "Escriba la cantidad (m² o unidades).";
-            if (!decimal.TryParse(texto, NumberStyles.Number, CultureInfo.InvariantCulture, out medida))
+            if (!convertirDecimal(texto, out medida))
                 return "La cantidad \"" + texto + "\" no es válida.";
             if (medida <= 0)
                 return "La cantidad debe ser mayor que 0.";
@@ -548,15 +548,10 @@ namespace Codelex.AccesoDatos
         /// <returns>Texto resultante.</returns>
         private string validarCotizacion(DatosDocumento datos)
         {
-            string problema = Validacion.validarNombrePersona(datos.contacto, "El nombre del contacto", true);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarNombrePersona(datos.apellido, "El apellido del contacto", false);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarEmpresa(datos.empresa, "La empresa", false);
+            string problema = primerError(
+                validarNombrePersona(datos.contacto, "El nombre del contacto", true),
+                validarNombrePersona(datos.apellido, "El apellido del contacto", false),
+                validarEmpresa(datos.empresa, "La empresa", false));
             if (problema != "")
                 return problema;
 
@@ -572,15 +567,10 @@ namespace Codelex.AccesoDatos
             if (datos.telefono.Trim() == "" && datos.correo.Trim() == "")
                 return "Escriba un teléfono o un correo del cliente.";
 
-            problema = Validacion.validarTelefono(datos.telefono, false);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarCorreo(datos.correo, false, 50);
-            if (problema != "")
-                return problema;
-
-            problema = Validacion.validarDireccion(datos.direccion, 80);
+            problema = primerError(
+                validarTelefono(datos.telefono, false),
+                validarCorreo(datos.correo, false, 50),
+                validarDireccion(datos.direccion, 80));
             if (problema != "")
                 return problema;
 
@@ -667,7 +657,7 @@ namespace Codelex.AccesoDatos
             comando.Parameters.AddWithValue("@nombre_empresa", datos.empresa.Trim());
             comando.Parameters.AddWithValue("@nombre_cliente", datos.contacto.Trim());
             comando.Parameters.AddWithValue("@apellido_cliente", datos.apellido.Trim());
-            comando.Parameters.AddWithValue("@telefono_cliente", Validacion.normalizarTelefono(datos.telefono));
+            comando.Parameters.AddWithValue("@telefono_cliente", normalizarTelefono(datos.telefono));
             comando.Parameters.AddWithValue("@correo_cliente", datos.correo.Trim());
 
             if (datos.locacionId > 0)

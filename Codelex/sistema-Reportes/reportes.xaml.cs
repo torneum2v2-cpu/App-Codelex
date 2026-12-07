@@ -174,7 +174,7 @@ namespace Codelex
             string problema = Validacion.validarRangoFechas(dpDesde.SelectedDate, dpHasta.SelectedDate);
             if (problema != "")
             {
-                MensajeCodelex.mostrar(this, "Reportes", problema, false);
+                mostrarAviso(problema);
                 return;
             }
 
@@ -218,7 +218,7 @@ namespace Codelex
 
             if (tabla == null)
             {
-                MensajeCodelex.mostrar(this, "Reportes", errorBD, false);
+                mostrarAviso(errorBD);
                 return;
             }
 
@@ -264,7 +264,21 @@ namespace Codelex
             lstIndicadores.ItemsSource = indicadores;
             txtTituloGrafico1.Text = tituloGrafico1;
             txtTituloGrafico2.Text = tituloGrafico2;
-            txtResumen.Text = filas.Count + (filas.Count == 1 ? " registro" : " registros");
+            int cantidad = filas.Count;
+            if (t == TipoReporte.Asistencia)
+            {
+                cantidad = 0;
+                foreach (DataRow fila in filas)
+                {
+                    if (Convert.ToInt32(fila["nivel"]) == 2)
+                        cantidad++;
+                }
+            }
+
+            if (cantidad == 1)
+                txtResumen.Text = "1 registro";
+            else
+                txtResumen.Text = cantidad + " registros";
 
             mostrarBarras();
             dibujarGrafico();
@@ -309,29 +323,88 @@ namespace Codelex
         /// <param name="filas">Filas a procesar.</param>
         private void armarAsistencia(List<DataRow> filas)
         {
-            double horas = filas.Sum(f => Convert.ToDouble(f["horas"]));
-            int jornadas = filas.Count(f => Convert.ToDouble(f["horas"]) > 0);
-            int personas = filas.Select(f => Convert.ToInt32(f["empleado_id"])).Distinct().Count();
+            // nivel 1 = resumen de cada empleado en el periodo; nivel 2 = cada día asistido
+            double horas = 0;
+            double esperadas = 0;
+            int empleados = 0;
+            int jornadas = 0;
+            int cumplen = 0;
+            int aceptables = 0;
+            int bajos = 0;
+            int sinAsistencia = 0;
+
+            List<PuntoGrafico> porEmpleado = new List<PuntoGrafico>();
+            List<(DateTime Fecha, double Valor)> serie = new List<(DateTime Fecha, double Valor)>();
+
+            foreach (DataRow fila in filas)
+            {
+                double horasFila = Convert.ToDouble(fila["horas"]);
+
+                if (Convert.ToInt32(fila["nivel"]) == 1)
+                {
+                    empleados++;
+                    horas += horasFila;
+                    esperadas += Convert.ToDouble(fila["horas_esperadas"]);
+                    porEmpleado.Add(new PuntoGrafico(texto(fila, "empleado"), horasFila));
+
+                    string indicador = texto(fila, "indicador");
+                    if (indicador == "Cumple")
+                        cumplen++;
+                    else if (indicador == "Aceptable")
+                        aceptables++;
+                    else if (indicador == "Bajo")
+                        bajos++;
+                    else
+                        sinAsistencia++;
+                }
+                else
+                {
+                    if (horasFila > 0)
+                        jornadas++;
+
+                    if (!fila.IsNull("fecha_asistencia"))
+                        serie.Add((Convert.ToDateTime(fila["fecha_asistencia"]), horasFila));
+                }
+            }
+
+            string cumplimiento = "0.0";
+            if (esperadas > 0)
+                cumplimiento = (horas * 100 / esperadas).ToString("0.0");
+
+            string promedio = "—";
+            if (jornadas > 0)
+                promedio = (horas / jornadas).ToString("0.00") + " h";
 
             indicadores = new List<Indicador>
             {
-                new Indicador("Horas trabajadas", horas.ToString("0.00"), "Suma de todas las jornadas"),
-                new Indicador("Registros de asistencia", filas.Count.ToString(), jornadas + " con entrada y salida"),
-                new Indicador("Promedio por jornada",
-                              jornadas == 0 ? "—" : (horas / jornadas).ToString("0.00") + " h",
-                              "Solo jornadas completas"),
-                new Indicador("Empleados con asistencia", personas.ToString(), "En el período seleccionado")
+                new Indicador("Horas trabajadas", horas.ToString("0.00"), "de " + esperadas.ToString("0") + " horas esperadas"),
+                new Indicador("Cumplimiento de horas", cumplimiento + "%", "Meta: 95% o más (44 horas por semana)"),
+                new Indicador("Empleados que cumplen", cumplen + " de " + empleados,
+                              aceptables + " aceptables, " + bajos + " bajos, " + sinAsistencia + " sin asistencia"),
+                new Indicador("Promedio por jornada", promedio, jornadas + " jornadas con entrada y salida")
             };
 
             tituloGrafico1 = "Horas trabajadas por empleado";
             tituloGrafico2 = "Horas trabajadas por fecha";
-            barras = agrupar(filas, f => texto(f, "empleado"), f => Convert.ToDouble(f["horas"]));
 
-            List<(DateTime Fecha, double Valor)> serie = filas
-                .Where(f => !f.IsNull("fecha_asistencia"))
-                .Select(f => (Convert.ToDateTime(f["fecha_asistencia"]), Convert.ToDouble(f["horas"])))
-                .ToList();
+            porEmpleado.Sort(compararPuntosDescendente);
+            barras = porEmpleado;
             puntos = serieTiempo(serie, desdeUsado, hastaUsado);
+        }
+
+        /// <summary>
+        /// Ordena los puntos del gráfico de mayor a menor valor.
+        /// </summary>
+        /// <param name="a">Primer punto.</param>
+        /// <param name="b">Segundo punto.</param>
+        /// <returns>Número negativo si a va antes que b, positivo si va después; si empatan, por orden alfabético.</returns>
+        private static int compararPuntosDescendente(PuntoGrafico a, PuntoGrafico b)
+        {
+            int orden = b.Valor.CompareTo(a.Valor);
+            if (orden != 0)
+                return orden;
+
+            return string.Compare(a.Etiqueta, b.Etiqueta, StringComparison.CurrentCultureIgnoreCase);
         }
 
         /// <summary>
@@ -340,27 +413,73 @@ namespace Codelex
         /// <param name="filas">Filas a procesar.</param>
         private void armarEmpleados(List<DataRow> filas)
         {
-            int activos = filas.Count(f => texto(f, "estado") == "Activo");
-            int inactivos = filas.Count - activos;
-            double ordenes = filas.Sum(f => Convert.ToDouble(f["ordenes"]));
+            int activos = 0;
+            int atencion = 0;
+            double ordenes = 0;
+            double horas = 0;
+            double esperadas = 0;
+
+            List<PuntoGrafico> porEmpleado = new List<PuntoGrafico>();
+            List<PuntoGrafico> porCargo = new List<PuntoGrafico>();
+
+            foreach (DataRow fila in filas)
+            {
+                if (texto(fila, "estado") == "Activo")
+                    activos++;
+
+                string indicador = texto(fila, "indicador");
+                if (indicador == "Bajo" || indicador == "Sin asistencia")
+                    atencion++;
+
+                double ordenesFila = Convert.ToDouble(fila["ordenes"]);
+                ordenes += ordenesFila;
+                horas += Convert.ToDouble(fila["horas"]);
+                esperadas += Convert.ToDouble(fila["horas_esperadas"]);
+
+                porEmpleado.Add(new PuntoGrafico(texto(fila, "nombre_completo"), ordenesFila));
+                sumarPunto(porCargo, texto(fila, "nombre_cargo"), 1);
+            }
+
+            string cumplimiento = "0.0";
+            if (esperadas > 0)
+                cumplimiento = (horas * 100 / esperadas).ToString("0.0");
 
             indicadores = new List<Indicador>
             {
-                new Indicador("Total de empleados", filas.Count.ToString(), "Según los filtros aplicados"),
-                new Indicador("Activos", activos.ToString(), "Con acceso al sistema"),
-                new Indicador("Inactivos", inactivos.ToString(), "Dados de baja"),
+                new Indicador("Total de empleados", filas.Count.ToString(), activos + " activos y " + (filas.Count - activos) + " inactivos"),
+                new Indicador("Cumplimiento de horas", cumplimiento + "%", horas.ToString("0.00") + " de " + esperadas.ToString("0") + " horas esperadas"),
+                new Indicador("Para revisar", atencion.ToString(), "Con asistencia baja o sin asistencia"),
                 new Indicador("Órdenes atendidas", ordenes.ToString("0"), "En el período seleccionado")
             };
 
             tituloGrafico1 = "Órdenes atendidas por empleado";
             tituloGrafico2 = "Empleados por cargo";
-            barras = filas
-                .Select(f => new PuntoGrafico(texto(f, "nombre_completo"), Convert.ToDouble(f["ordenes"])))
-                .OrderByDescending(p => p.Valor)
-                .ToList();
 
-            puntos = agrupar(filas, f => texto(f, "nombre_cargo"), f => 1);
+            porEmpleado.Sort(compararPuntosDescendente);
+            porCargo.Sort(compararPuntosDescendente);
+            barras = porEmpleado;
+            puntos = porCargo;
             graficoColumnas = true;
+        }
+
+        /// <summary>
+        /// Suma un valor al punto con la misma etiqueta; si no existe, lo agrega.
+        /// </summary>
+        /// <param name="lista">Lista de puntos.</param>
+        /// <param name="etiqueta">Etiqueta del punto.</param>
+        /// <param name="valor">Valor que se suma.</param>
+        private static void sumarPunto(List<PuntoGrafico> lista, string etiqueta, double valor)
+        {
+            for (int i = 0; i < lista.Count; i++)
+            {
+                if (lista[i].Etiqueta == etiqueta)
+                {
+                    lista[i] = new PuntoGrafico(etiqueta, lista[i].Valor + valor);
+                    return;
+                }
+            }
+
+            lista.Add(new PuntoGrafico(etiqueta, valor));
         }
 
         /// <summary>
@@ -672,57 +791,7 @@ namespace Codelex
             canvasGrafico.Children.Add(bloque);
         }
 
-        // ---------- Exportar ----------
-
-        /// <summary>
-        /// Atiende el clic de exportar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void exportarClic(object sender, RoutedEventArgs e)
-        {
-            if (datos.Rows.Count == 0)
-            {
-                MensajeCodelex.mostrar(this, "Reportes", "No hay datos para exportar. Genera un reporte con resultados primero.", false);
-                return;
-            }
-
-            string nombre = nombreReporte(tipoMostrado);
-
-            SaveFileDialog dialogo = new SaveFileDialog();
-            dialogo.Filter = "Archivo CSV (*.csv)|*.csv";
-            dialogo.FileName = "Reporte_" + nombre.Replace("Ó", "O") + "_" + DateTime.Today.ToString("yyyyMMdd") + ".csv";
-
-            if (dialogo.ShowDialog() != true)
-                return;
-
-            try
-            {
-                List<(string Encabezado, string Columna)> columnasCsv = obtenerColumnasCsv(tipoMostrado);
-                StringBuilder sb = new StringBuilder();
-
-                sb.AppendLine("REPORTE DE " + nombre.ToUpper());
-                sb.AppendLine("Periodo;" + desdeUsado.ToString("dd/MM/yyyy") + " al " + hastaUsado.ToString("dd/MM/yyyy"));
-                sb.AppendLine();
-
-                sb.AppendLine("RESUMEN");
-                foreach (Indicador indicador in indicadores)
-                    sb.AppendLine(csv(indicador.Titulo) + ";" + csv(indicador.Valor) + ";" + csv(indicador.Detalle));
-                sb.AppendLine();
-
-                sb.AppendLine("DETALLE");
-                sb.AppendLine(string.Join(";", columnasCsv.Select(c => c.Encabezado)));
-                foreach (DataRow fila in datos.Rows)
-                    sb.AppendLine(string.Join(";", columnasCsv.Select(c => celda(fila[c.Columna]))));
-
-                System.IO.File.WriteAllText(dialogo.FileName, sb.ToString(), new UTF8Encoding(true));
-                MensajeCodelex.mostrar(this, "Reportes", "Reporte exportado correctamente.", true);
-            }
-            catch (Exception ex)
-            {
-                mostrarError(ex);
-            }
-        }
+        // ---------- Imprimir ----------
 
         /// <summary>
         /// Imprime el reporte mostrado (resumen y detalle) o lo guarda como PDF.
@@ -733,7 +802,7 @@ namespace Codelex
         {
             if (datos.Rows.Count == 0)
             {
-                MensajeCodelex.mostrar(this, "Reportes", "No hay datos para imprimir. Genera un reporte con resultados primero.", false);
+                mostrarAviso("No hay datos para imprimir. Genera un reporte con resultados primero.");
                 return;
             }
 
@@ -747,7 +816,7 @@ namespace Codelex
                 }
 
                 List<string> columnas = new List<string>();
-                foreach ((string Encabezado, string Columna) columna in obtenerColumnasCsv(tipoMostrado))
+                foreach ((string Encabezado, string Columna) columna in obtenerColumnasReporte(tipoMostrado))
                 {
                     columnas.Add(columna.Encabezado);
                 }
@@ -756,7 +825,7 @@ namespace Codelex
                 foreach (DataRow fila in datos.Rows)
                 {
                     List<string> valores = new List<string>();
-                    foreach ((string Encabezado, string Columna) columna in obtenerColumnasCsv(tipoMostrado))
+                    foreach ((string Encabezado, string Columna) columna in obtenerColumnasReporte(tipoMostrado))
                     {
                         valores.Add(textoImpresion(fila[columna.Columna]));
                     }
@@ -801,24 +870,26 @@ namespace Codelex
         }
 
         /// <summary>
-        /// Obtiene columnas csv.
+        /// Obtiene las columnas (encabezado y campo) que lleva cada tipo de reporte.
         /// </summary>
         /// <param name="t">Tipo de reporte.</param>
         /// <returns>Lista con los elementos obtenidos.</returns>
-        private static List<(string Encabezado, string Columna)> obtenerColumnasCsv(TipoReporte t)
+        private static List<(string Encabezado, string Columna)> obtenerColumnasReporte(TipoReporte t)
         {
             if (t == TipoReporte.Asistencia)
                 return new List<(string, string)>
                 {
-                    ("Empleado", "empleado"), ("Cargo", "nombre_cargo"), ("Fecha", "fecha_asistencia"),
-                    ("Entrada", "hora_entrada"), ("Salida", "hora_salida"), ("Horas", "horas")
+                    ("Empleado", "empleado"), ("Cargo", "nombre_cargo"), ("Fecha", "fecha_texto"),
+                    ("Entrada", "hora_entrada"), ("Salida", "hora_salida"), ("Horas", "horas"),
+                    ("Horas esperadas", "horas_esperadas"), ("Cumplimiento %", "cumplimiento"), ("Indicador", "indicador")
                 };
 
             if (t == TipoReporte.Empleados)
                 return new List<(string, string)>
                 {
                     ("Empleado", "nombre_completo"), ("Cargo", "nombre_cargo"), ("Estado", "estado"),
-                    ("Órdenes", "ordenes"), ("Días asistidos", "dias"), ("Horas", "horas")
+                    ("Órdenes", "ordenes"), ("Días asistidos", "dias"), ("Horas", "horas"),
+                    ("Horas esperadas", "horas_esperadas"), ("Cumplimiento %", "cumplimiento"), ("Indicador", "indicador")
                 };
 
             return new List<(string, string)>
@@ -827,34 +898,6 @@ namespace Codelex
                 ("Supervisor", "supervisor"), ("Fecha", "fecha"), ("Estado", "nombre_estado_orden"),
                 ("Conformidad", "conformidad")
             };
-        }
-
-        /// <summary>
-        /// Convierte un valor en texto para mostrarlo en la tabla.
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Texto resultante.</returns>
-        private static string celda(object valor)
-        {
-            if (valor is DateTime fecha)
-                return fecha.ToString("dd/MM/yyyy");
-            if (valor is decimal numero)
-                return numero.ToString("0.00", CultureInfo.InvariantCulture);
-
-            return csv(valor);
-        }
-
-        /// <summary>
-        /// Prepara un valor para escribirlo en un archivo CSV (comillas y separadores).
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Texto resultante.</returns>
-        private static string csv(object valor)
-        {
-            string texto = "" + valor;
-            if (texto.Contains(";") || texto.Contains("\""))
-                texto = "\"" + texto.Replace("\"", "\"\"") + "\"";
-            return texto;
         }
 
         // ---------- Ventana ----------

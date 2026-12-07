@@ -6,7 +6,7 @@ using System.Windows.Input;
 
 namespace Codelex
 {
-    public partial class Clientes : VentanaCodelex
+    public partial class Clientes : VentanaBusqueda
     {
         Cliente clienteBD = new Cliente();
 
@@ -14,9 +14,6 @@ namespace Codelex
         string clienteActual = "";
         bool clienteActualActivo = true;
 
-        string textoBusqueda = "";
-        string buscarPor = "";
-        string filtroEstado = "TODOS";
 
         /// <summary>
         /// Inicializa la ventana y prepara sus controles.
@@ -84,7 +81,7 @@ namespace Codelex
 
                 if (tabla.Rows.Count == 0)
                 {
-                    MensajeCodelex.mostrar(this, "Clientes", "No se encontró el cliente.", false);
+                    mostrarAviso("No se encontró el cliente.");
                     return;
                 }
 
@@ -254,7 +251,7 @@ namespace Codelex
             else
                 pregunta = "¿Desea desactivar el cliente " + txtNombre.Text + "?";
 
-            if (!MensajeCodelex.preguntar(this, "Clientes", pregunta))
+            if (!preguntar(pregunta))
                 return;
 
             try
@@ -284,11 +281,8 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void verDetalleClic(object sender, RoutedEventArgs e)
         {
-            if (clienteActual == "")
-            {
-                MensajeCodelex.mostrar(this, "Clientes", "Seleccione un cliente de la tabla.", true);
+            if (faltaSeleccion(clienteActual == "", "un cliente"))
                 return;
-            }
 
             abrirDetalle(clienteActual);
         }
@@ -332,9 +326,7 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porRTNClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "RTN";
-            cargarClientes();
+            buscar("RTN");
         }
 
         /// <summary>
@@ -344,60 +336,24 @@ namespace Codelex
         /// <param name="e">Datos del evento.</param>
         private void porNombreClic(object sender, RoutedEventArgs e)
         {
-            textoBusqueda = txtBuscar.Text.Trim();
-            buscarPor = "NOMBRE";
-            cargarClientes();
+            buscar("NOMBRE");
         }
 
         /// <summary>
-        /// Quita los filtros y muestra todos los registros.
+        /// Cuadro donde se escribe lo que se busca.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void mostrarTodosClic(object sender, RoutedEventArgs e)
+        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
+        protected override TextBox cuadroBusqueda()
         {
-            txtBuscar.Text = "";
-            textoBusqueda = "";
-            buscarPor = "";
-            filtroEstado = "TODOS";
-            cargarClientes();
+            return txtBuscar;
         }
 
         /// <summary>
-        /// Muestra solo los registros activos.
+        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
         /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void activosClic(object sender, RoutedEventArgs e)
+        protected override void cargarRegistros()
         {
-            filtroEstado = "ACTIVOS";
             cargarClientes();
-        }
-
-        /// <summary>
-        /// Muestra solo los registros inactivos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void inactivosClic(object sender, RoutedEventArgs e)
-        {
-            filtroEstado = "INACTIVOS";
-            cargarClientes();
-        }
-
-        /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        private void buscarTeclaPresionada(object sender, KeyEventArgs e)
-        {
-            if (e.Key == Key.Enter)
-            {
-                textoBusqueda = txtBuscar.Text.Trim();
-                buscarPor = "";
-                cargarClientes();
-            }
         }
 
     }

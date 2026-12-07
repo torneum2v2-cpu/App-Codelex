@@ -98,7 +98,7 @@ namespace Codelex.FacturasCotizaciones
                 string mensaje;
                 bool registrado = facturaBD.registrarAbono(facturaId, txtMonto.Text, saldo, out mensaje);
 
-                MensajeCodelex.mostrar(this, "Abonos", mensaje, registrado);
+                mostrarMensaje(registrado, mensaje);
 
                 if (registrado)
                 {

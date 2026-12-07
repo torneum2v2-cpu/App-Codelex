@@ -1150,11 +1150,13 @@ BEGIN
 	WHERE empleado_id = @empleado_id;
 
 	-- Si cambió el cargo, el usuario del empleado toma el rol del nuevo cargo
+	-- Si el nuevo cargo no tiene rol (por ejemplo Operario), la cuenta se desactiva porque ya no puede entrar
 	UPDATE u
-	SET u.rol_id = c.rol_id
+	SET u.rol_id = c.rol_id,
+		u.estado_usuario = CASE WHEN c.rol_id IS NULL THEN 0 ELSE u.estado_usuario END
 	FROM usuarios u
 	INNER JOIN cargos c ON c.cargo_id = @cargo_id
-	WHERE u.empleado_id = @empleado_id AND c.rol_id IS NOT NULL;
+	WHERE u.empleado_id = @empleado_id;
 
 	SET @resultado = 1;
 	SET @mensaje = 'Empleado actualizado correctamente.';

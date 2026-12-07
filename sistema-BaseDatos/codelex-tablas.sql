@@ -958,6 +958,10 @@ INNER JOIN cargos c ON c.cargo_id = e.cargo_id
 WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
 GO
 
+-- Las cuentas sin rol (cargos sin acceso, por ejemplo Operario) no pueden entrar: quedan desactivadas
+UPDATE usuarios SET estado_usuario = 0 WHERE rol_id IS NULL AND estado_usuario = 1;
+GO
+
 -- Usuario inicial: si la base no tiene ningún usuario se crea el administrador "admin".
 -- Su contraseña temporal es Codelex2026 y el programa le pide cambiarla la primera vez que entra.
 IF NOT EXISTS (SELECT 1 FROM usuarios)

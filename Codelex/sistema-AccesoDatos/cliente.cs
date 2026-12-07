@@ -232,7 +232,7 @@ namespace Codelex.AccesoDatos
 
             return primerError(
                 validarIdentificacion(tipo, rtn),
-                validarEmpresa(empresa, "La empresa", true),
+                validarEmpresa(empresa, "La empresa", tipo != TIPO_IDENTIDAD),
                 validarNombrePersona(nombre, "El nombre del contacto", true),
                 validarNombrePersona(apellido, "El apellido del contacto", true),
                 validarTelefono(telefono, true),

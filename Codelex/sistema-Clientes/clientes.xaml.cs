@@ -51,6 +51,12 @@ namespace Codelex
         private void tipoIdSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             txtRTN.MaxLength = clienteBD.largoIdentificacion("" + cmbTipoId.SelectedItem);
+
+            // La persona natural (identidad) no necesita empresa; la empresa (RTN) sí.
+            if ("" + cmbTipoId.SelectedItem == "Identidad")
+                lblEmpresa.Text = "Empresa (opcional)";
+            else
+                lblEmpresa.Text = "Empresa *";
         }
 
         /// <summary>

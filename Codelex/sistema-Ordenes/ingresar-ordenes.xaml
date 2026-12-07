@@ -9,7 +9,6 @@
         FontFamily="Segoe UI">
 
     <Window.Resources>
-        <!-- Los textos largos de las listas se acomodan en varias líneas en vez de cortarse -->
         <Style TargetType="ListBox">
             <Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/>
             <Setter Property="ItemTemplate">
@@ -385,7 +384,6 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
 
-                    <!-- Indicador de pasos -->
                     <Border Grid.Row="0" Style="{StaticResource Card}" Padding="18,10" Margin="0,0,0,12">
                         <UniformGrid Columns="3">
                             <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Cursor="Hand"
@@ -418,11 +416,9 @@
                         </UniformGrid>
                     </Border>
 
-                    <!-- Contenido de cada paso -->
                     <ScrollViewer x:Name="scrollPasos" Grid.Row="1" VerticalScrollBarVisibility="Auto">
                         <Grid>
 
-                            <!-- PASO 1: COTIZACIÓN Y CLIENTE -->
                             <Grid x:Name="panelPaso1">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="0.35*" MinWidth="430" MaxWidth="580"/>
@@ -492,7 +488,6 @@
                                 </Border>
                             </Grid>
 
-                            <!-- PASO 2: SERVICIO Y LUGAR -->
                             <Grid x:Name="panelPaso2" Visibility="Collapsed">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="0.35*" MinWidth="380" MaxWidth="513"/>
@@ -504,7 +499,6 @@
                                         <StackPanel>
                                             <TextBlock Text="¿Cuándo?" Style="{StaticResource TituloCard}" Margin="0,0,0,10"/>
 
-                                            <!-- Siempre es "(automático)"; se mantiene oculto porque el código lo usa. -->
                                             <TextBox x:Name="txtNOrden" Text="(automático)" IsReadOnly="True" Visibility="Collapsed"/>
 
                                             <TextBlock Text="Fecha de solicitud:" Style="{StaticResource Etiqueta}"/>
@@ -570,7 +564,6 @@
                                 </Border>
                             </Grid>
 
-                            <!-- PASO 3: EQUIPO Y REVISIÓN -->
                             <Grid x:Name="panelPaso3" Visibility="Collapsed">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
@@ -630,7 +623,6 @@
                         </Grid>
                     </ScrollViewer>
 
-                    <!-- Barra inferior -->
                     <StackPanel Grid.Row="2" Margin="0,12,0,0">
                         <TextBlock x:Name="txtErrorPaso" Visibility="Collapsed" Foreground="#C0392B" FontSize="13"
                                    FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,8"/>

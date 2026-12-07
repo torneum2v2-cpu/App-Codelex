@@ -15,20 +15,12 @@ namespace Codelex
         bool clienteActualActivo = true;
 
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Clientes()
         {
             InitializeComponent();
             tituloMensajes = "Clientes";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             foreach (string tipo in clienteBD.tiposIdentificacion())
@@ -43,19 +35,11 @@ namespace Codelex
             cargarClientes();
         }
 
-        /// <summary>
-        /// Atiende el cambio de selección de tipo id.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void tipoIdSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             txtRTN.MaxLength = clienteBD.largoIdentificacion("" + cmbTipoId.SelectedItem);
         }
 
-        /// <summary>
-        /// Carga clientes.
-        /// </summary>
         private void cargarClientes()
         {
             try
@@ -69,10 +53,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga en formulario.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
         private void cargarEnFormulario(string rtn)
         {
             try
@@ -107,9 +87,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Limpia formulario.
-        /// </summary>
         private void limpiarFormulario()
         {
             clienteId = 0;
@@ -128,9 +105,6 @@ namespace Codelex
             txtRTN.Focus();
         }
 
-        /// <summary>
-        /// Actualiza botones.
-        /// </summary>
         private void actualizarBotones()
         {
             if (clienteActual == "")
@@ -162,21 +136,11 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Limpia el formulario para registrar uno nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoClic(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
         }
 
-        /// <summary>
-        /// Valida y guarda el registro nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void crearClic(object sender, RoutedEventArgs e)
         {
             try
@@ -201,11 +165,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Valida y guarda los cambios del registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actualizarClic(object sender, RoutedEventArgs e)
         {
             if (clienteActual == "")
@@ -233,11 +192,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Activa o desactiva el registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarEstadoClic(object sender, RoutedEventArgs e)
         {
             if (clienteActual == "")
@@ -274,11 +228,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de ver detalle.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void verDetalleClic(object sender, RoutedEventArgs e)
         {
             if (faltaSeleccion(clienteActual == "", "un cliente"))
@@ -287,11 +236,6 @@ namespace Codelex
             abrirDetalle(clienteActual);
         }
 
-        /// <summary>
-        /// Atiende el clic de clientes.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void clientesClic(object sender, MouseButtonEventArgs e)
         {
             if (dgClientes.SelectedItem == null)
@@ -305,10 +249,6 @@ namespace Codelex
             dgClientes.SelectedItem = null;
         }
 
-        /// <summary>
-        /// Abre detalle.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
         private void abrirDetalle(string rtn)
         {
             ClienteDetalle detalle = new ClienteDetalle(rtn);
@@ -319,38 +259,21 @@ namespace Codelex
                 cargarEnFormulario(rtn);
         }
 
-        /// <summary>
-        /// Atiende el clic de por rtn.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porRTNClic(object sender, RoutedEventArgs e)
         {
             buscar("RTN");
         }
 
-        /// <summary>
-        /// Atiende el clic de por nombre.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porNombreClic(object sender, RoutedEventArgs e)
         {
             buscar("NOMBRE");
         }
 
-        /// <summary>
-        /// Cuadro donde se escribe lo que se busca.
-        /// </summary>
-        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
         protected override TextBox cuadroBusqueda()
         {
             return txtBuscar;
         }
 
-        /// <summary>
-        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
-        /// </summary>
         protected override void cargarRegistros()
         {
             cargarClientes();

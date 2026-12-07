@@ -9,9 +9,6 @@ using System.Windows.Threading;
 
 namespace Codelex.FacturasCotizaciones
 {
-    /// <summary>
-    /// Lógica de interacción para cotizacion.xaml
-    /// </summary>
     public partial class Cotizacion : VentanaCodelex
     {
         Cliente clienteBD = new Cliente();
@@ -24,9 +21,6 @@ namespace Codelex.FacturasCotizaciones
         decimal subtotalCotizado = 0;
         int personasNecesarias = 0;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Cotizacion()
         {
             InitializeComponent();
@@ -50,11 +44,6 @@ namespace Codelex.FacturasCotizaciones
             Loaded += ventanaCargada;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -69,11 +58,7 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        // ---------- Carga de datos ----------
 
-        /// <summary>
-        /// Carga servicios.
-        /// </summary>
         private void cargarServicios()
         {
             cmbServicio.Items.Clear();
@@ -85,10 +70,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Carga locaciones.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
         private void cargarLocaciones(string rtn)
         {
             cmbLocacion.Items.Clear();
@@ -104,11 +85,7 @@ namespace Codelex.FacturasCotizaciones
                 aviso("Este cliente no tiene locaciones registradas. Escriba la dirección del servicio.");
         }
 
-        // ---------- Cotización nueva ----------
 
-        /// <summary>
-        /// Deja el formulario listo para una cotización nueva.
-        /// </summary>
         private void nuevaCotizacion()
         {
             txtNDocumento.Text = "(automático)";
@@ -125,9 +102,6 @@ namespace Codelex.FacturasCotizaciones
             recalcularTotales();
         }
 
-        /// <summary>
-        /// Limpia cliente.
-        /// </summary>
         private void limpiarCliente()
         {
             txtIdentidad.Text = "";
@@ -141,13 +115,7 @@ namespace Codelex.FacturasCotizaciones
             cmbLocacion.Items.Clear();
         }
 
-        // ---------- Eventos de cliente ----------
 
-        /// <summary>
-        /// Atiende el clic de buscar cliente.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarClienteClic(object sender, RoutedEventArgs e)
         {
             Cliente clienteBD = new Cliente();
@@ -174,10 +142,6 @@ namespace Codelex.FacturasCotizaciones
                 llenarCliente(ventana.elegido.Row);
         }
 
-        /// <summary>
-        /// Llena cliente.
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
         private void llenarCliente(DataRow fila)
         {
             string rtn = "" + fila["identificacion_cliente"];
@@ -199,21 +163,11 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Borra los datos del cliente del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void limpiarClientes(object sender, RoutedEventArgs e)
         {
             limpiarCliente();
         }
 
-        /// <summary>
-        /// Atiende el cambio de selección de locación.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void locacionSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             cmbTipoLocacion.Items.Clear();
@@ -233,13 +187,7 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        // ---------- Actividades ----------
 
-        /// <summary>
-        /// Atiende el cambio de selección de servicio.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void servicioSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             int servicioId = idSeleccionado(cmbServicio);
@@ -259,11 +207,6 @@ namespace Codelex.FacturasCotizaciones
             recalcularTotales();
         }
 
-        /// <summary>
-        /// Crea una línea de actividad a partir de una fila de la base de datos.
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
-        /// <returns>Resultado de tipo LineaActividad.</returns>
         private LineaActividad nuevaLinea(DataRow fila)
         {
             LineaActividad linea = new LineaActividad();
@@ -273,11 +216,6 @@ namespace Codelex.FacturasCotizaciones
             return linea;
         }
 
-        /// <summary>
-        /// Indica si ya esta en la lista.
-        /// </summary>
-        /// <param name="actividadId">Identificador de actividad.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private bool yaEstaEnLaLista(int actividadId)
         {
             foreach (LineaActividad linea in lineas)
@@ -289,9 +227,6 @@ namespace Codelex.FacturasCotizaciones
             return false;
         }
 
-        /// <summary>
-        /// Actualiza otras actividades.
-        /// </summary>
         private void actualizarOtrasActividades()
         {
             cmbOtraActividad.Items.Clear();
@@ -301,7 +236,6 @@ namespace Codelex.FacturasCotizaciones
             {
                 int id = Convert.ToInt32(fila["actividad_id"]);
 
-                // Una actividad que está en varios servicios aparece en varias filas: se muestra una sola vez
                 if (!yaEstaEnLaLista(id) && !agregadas.Contains(id))
                 {
                     cmbOtraActividad.Items.Add(new ItemLista(id, "" + fila["nombre"] + " (" + fila["unidad"] + ")", ""));
@@ -310,11 +244,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de agregar linea.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarLineaClic(object sender, RoutedEventArgs e)
         {
             int actividadId = idSeleccionado(cmbOtraActividad);
@@ -338,11 +267,6 @@ namespace Codelex.FacturasCotizaciones
             recalcularTotales();
         }
 
-        /// <summary>
-        /// Atiende el clic de quitar linea.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarLineaClic(object sender, RoutedEventArgs e)
         {
             LineaActividad linea = dgLineas.SelectedItem as LineaActividad;
@@ -358,19 +282,11 @@ namespace Codelex.FacturasCotizaciones
             recalcularTotales();
         }
 
-        /// <summary>
-        /// Atiende la pérdida de foco de medida.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void medidaFocoPerdido(object sender, RoutedEventArgs e)
         {
             Dispatcher.BeginInvoke(new Action(recalcularTotales), DispatcherPriority.Background);
         }
 
-        /// <summary>
-        /// Recalcula totales.
-        /// </summary>
         private void recalcularTotales()
         {
             List<int> ids = new List<int>();
@@ -422,10 +338,6 @@ namespace Codelex.FacturasCotizaciones
             mostrarTotales();
         }
 
-        /// <summary>
-        /// Muestra subtotal, descuento, ISV y total con el porcentaje de descuento escrito.
-        /// El ISV se calcula sobre el subtotal ya descontado.
-        /// </summary>
         private void mostrarTotales()
         {
             decimal descuento = facturaBD.calcularDescuento(subtotalCotizado, facturaBD.leerDescuento(txtDescuento.Text));
@@ -440,11 +352,6 @@ namespace Codelex.FacturasCotizaciones
             lblPersonas.Text = "" + personasNecesarias;
         }
 
-        /// <summary>
-        /// Recalcula los totales cuando cambia el porcentaje de descuento.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void descuentoCambiado(object sender, TextChangedEventArgs e)
         {
             if (lblTotal == null)
@@ -453,23 +360,12 @@ namespace Codelex.FacturasCotizaciones
             mostrarTotales();
         }
 
-        // ---------- Botones ----------
 
-        /// <summary>
-        /// Atiende el clic de nuevo documento.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoDocumentoClic(object sender, RoutedEventArgs e)
         {
             nuevaCotizacion();
         }
 
-        /// <summary>
-        /// Valida y guarda los datos del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarClic(object sender, RoutedEventArgs e)
         {
             DatosDocumento datos = new DatosDocumento();
@@ -519,11 +415,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Cancela lo que se está haciendo y cierra o limpia el formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarClic(object sender, RoutedEventArgs e)
         {
             bool hayDatos = txtContacto.Text.Trim() != "" || txtEmpresa.Text.Trim() != "" || lineas.Count > 0;
@@ -537,7 +428,6 @@ namespace Codelex.FacturasCotizaciones
             Close();
         }
 
-        // ---------- Ventana ----------
 
     }
 }

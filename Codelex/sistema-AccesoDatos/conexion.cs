@@ -8,10 +8,6 @@ namespace Codelex.AccesoDatos
         private const string CONEXION_PREDETERMINADA = "Data Source=localhost\\SQLEXPRESS;Initial Catalog=Codelex;Integrated Security=True;Encrypt=False;Connect Timeout=5";
         private static string cadenaConexion = Environment.GetEnvironmentVariable("CODELEX_CONEXION") ?? CONEXION_PREDETERMINADA;
 
-        /// <summary>
-        /// Obtiene conexión.
-        /// </summary>
-        /// <returns>Resultado de tipo SqlConnection.</returns>
         public static SqlConnection obtenerConexion()
         {
             SqlConnection conexion = new SqlConnection(cadenaConexion);

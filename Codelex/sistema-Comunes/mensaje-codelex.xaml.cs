@@ -8,12 +8,6 @@ namespace Codelex
     {
         private bool confirmado = false;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="titulo">Título del cuadro.</param>
-        /// <param name="mensaje">Mensaje con el resultado.</param>
-        /// <param name="exito">true si es un mensaje de éxito; false si es un error.</param>
         public MensajeCodelex(string titulo, string mensaje, bool exito)
         {
             InitializeComponent();
@@ -35,13 +29,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Muestra el cuadro de mensaje de Codelex (de éxito o de error).
-        /// </summary>
-        /// <param name="dueno">Ventana dueña del cuadro.</param>
-        /// <param name="titulo">Título del cuadro.</param>
-        /// <param name="mensaje">Mensaje con el resultado.</param>
-        /// <param name="exito">true si es un mensaje de éxito; false si es un error.</param>
         public static void mostrar(Window dueno, string titulo, string mensaje, bool exito)
         {
             MensajeCodelex ventana = new MensajeCodelex(titulo, mensaje, exito);
@@ -59,13 +46,6 @@ namespace Codelex
             ventana.ShowDialog();
         }
 
-        /// <summary>
-        /// Pregunta al usuario si desea continuar, con el mismo diseño de Codelex.
-        /// </summary>
-        /// <param name="dueno">Ventana dueña del cuadro.</param>
-        /// <param name="titulo">Título del cuadro.</param>
-        /// <param name="pregunta">Pregunta que se le hace al usuario.</param>
-        /// <returns>true si el usuario contestó Sí; false si contestó No.</returns>
         public static bool preguntar(Window dueno, string titulo, string pregunta)
         {
             MensajeCodelex ventana = new MensajeCodelex(titulo, pregunta, true);
@@ -89,32 +69,17 @@ namespace Codelex
             return ventana.confirmado;
         }
 
-        /// <summary>
-        /// Atiende el clic de aceptar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void aceptarClic(object sender, RoutedEventArgs e)
         {
             Close();
         }
 
-        /// <summary>
-        /// Atiende el clic de Sí.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void siClic(object sender, RoutedEventArgs e)
         {
             confirmado = true;
             Close();
         }
 
-        /// <summary>
-        /// Atiende el clic de No.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void noClic(object sender, RoutedEventArgs e)
         {
             confirmado = false;

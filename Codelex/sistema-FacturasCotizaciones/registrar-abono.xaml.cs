@@ -6,10 +6,6 @@ using System.Windows.Input;
 
 namespace Codelex.FacturasCotizaciones
 {
-    /// <summary>
-    /// Lógica de interacción para registrar-abono.xaml
-    /// El abono cubre primero las cuotas más antiguas; aquí se ve cómo quedarían antes de confirmar.
-    /// </summary>
     public partial class RegistrarAbono : VentanaCodelex
     {
         Facturacion facturaBD = new Facturacion();
@@ -17,11 +13,6 @@ namespace Codelex.FacturasCotizaciones
         int facturaId;
         decimal saldo;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="facturaId">Identificador de factura.</param>
-        /// <param name="saldo">Saldo pendiente en lempiras.</param>
         public RegistrarAbono(int facturaId, decimal saldo)
         {
             InitializeComponent();
@@ -35,11 +26,6 @@ namespace Codelex.FacturasCotizaciones
             Loaded += ventanaCargada;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -52,11 +38,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de simular.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void simularClic(object sender, RoutedEventArgs e)
         {
             try
@@ -75,22 +56,12 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende la tecla presionada en monto.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void montoTeclaPresionada(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
                 simularClic(sender, e);
         }
 
-        /// <summary>
-        /// Atiende el clic de registrar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void registrarClic(object sender, RoutedEventArgs e)
         {
             try
@@ -112,13 +83,7 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        // ---------- Ventana ----------
 
-        /// <summary>
-        /// Cierra la ventana.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         protected override void salirClic(object sender, RoutedEventArgs e)
         {
             DialogResult = false;

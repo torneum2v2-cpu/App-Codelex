@@ -8,11 +8,9 @@ BEGIN
 END
 GO
 
--- Necesario para el indice filtrado de FACTURAS (SSMS y la aplicacion ya lo traen activado)
 SET QUOTED_IDENTIFIER ON;
 GO
 
--- Procedimientos que ya no se usan (se borran si la base es de una version anterior)
 DROP PROCEDURE IF EXISTS sp_BuscarUsuarioRecuperacion;
 DROP PROCEDURE IF EXISTS sp_EliminarPasskey;
 DROP PROCEDURE IF EXISTS sp_EliminarUsuario;
@@ -35,7 +33,6 @@ DROP PROCEDURE IF EXISTS sp_ReporteFacturacion;
 DROP PROCEDURE IF EXISTS sp_ReporteInventarioBajo;
 GO
 
--- Login y recuperación de contraseña
 
 CREATE OR ALTER PROCEDURE sp_ObtenerUsuarioLogin
 	@usuario VARCHAR(50)
@@ -68,7 +65,6 @@ BEGIN
 END
 GO
 
--- Cada contraseña mala suma un intento; al tercero la cuenta se bloquea 15 minutos.
 CREATE OR ALTER PROCEDURE sp_RegistrarIntentoFallido
 	@usuario VARCHAR(50),
 	@resultado INT OUTPUT,
@@ -103,7 +99,6 @@ BEGIN
 END
 GO
 
--- Al entrar bien se borran los intentos fallidos.
 CREATE OR ALTER PROCEDURE sp_LimpiarIntentosLogin
 	@usuario VARCHAR(50),
 	@resultado INT OUTPUT,
@@ -255,7 +250,6 @@ BEGIN
 END
 GO
 
--- Usuarios
 
 CREATE OR ALTER PROCEDURE sp_BuscarUsuarios
 	@texto VARCHAR(50) = NULL,
@@ -376,7 +370,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- El rol sale del cargo del empleado
 	DECLARE @rol_id INT = (SELECT c.rol_id
 						   FROM empleados e
 						   INNER JOIN cargos c ON c.cargo_id = e.cargo_id
@@ -431,7 +424,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- El rol sale del cargo del empleado
 	DECLARE @rol_id INT = (SELECT c.rol_id
 						   FROM usuarios u
 						   INNER JOIN empleados e ON e.empleado_id = u.empleado_id
@@ -444,7 +436,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- Si la contraseña viene vacia, se deja la que ya tenia
 	UPDATE usuarios
 	SET usuario = @usuario,
 		rol_id = @rol_id,
@@ -478,7 +469,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- No se puede desactivar al unico administrador activo (nadie podria gestionar usuarios)
 	IF @estado_usuario = 0
 	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
 				WHERE u.usuario_id = @usuario_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
@@ -530,7 +520,6 @@ BEGIN
 END
 GO
 
--- Clientes
 
 CREATE OR ALTER FUNCTION dbo.fn_ValidarIdentificacion (@tipo VARCHAR(10), @numero VARCHAR(30))
 RETURNS VARCHAR(100)
@@ -638,7 +627,6 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
-		-- Las locaciones y las ordenes se actualizan solas (ON UPDATE CASCADE)
 		UPDATE clientes
 		SET identificacion_cliente = @identificacion_cliente,
 			tipo_identificacion = @tipo_identificacion,
@@ -649,7 +637,6 @@ BEGIN
 			correo_cliente = @correo_cliente
 		WHERE cliente_id = @cliente_id;
 
-		-- Las cotizaciones guardan la identificacion como texto
 		IF @anterior <> @identificacion_cliente
 			UPDATE cotizaciones
 			SET identificacion_cliente = @identificacion_cliente
@@ -780,7 +767,6 @@ BEGIN
 END
 GO
 
--- Locaciones
 
 CREATE OR ALTER PROCEDURE sp_ListarLocacionesPorCliente
 	@identificacion_cliente VARCHAR(30)
@@ -960,7 +946,6 @@ BEGIN
 END
 GO
 
--- Empleados
 
 CREATE OR ALTER PROCEDURE sp_ListarCargos
 AS
@@ -1118,7 +1103,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- No se puede cambiar el cargo del unico administrador activo (el sistema se quedaria sin quien gestione usuarios)
 	DECLARE @rol_actual VARCHAR(50) = (SELECT r.nombre_rol FROM empleados e
 									   INNER JOIN cargos c ON c.cargo_id = e.cargo_id
 									   INNER JOIN roles r ON r.rol_id = c.rol_id
@@ -1149,8 +1133,6 @@ BEGIN
 		correo_empleado = NULLIF(@correo_empleado, '')
 	WHERE empleado_id = @empleado_id;
 
-	-- Si cambió el cargo, el usuario del empleado toma el rol del nuevo cargo
-	-- Si el nuevo cargo no tiene rol (por ejemplo Operario), la cuenta se desactiva porque ya no puede entrar
 	UPDATE u
 	SET u.rol_id = c.rol_id,
 		u.estado_usuario = CASE WHEN c.rol_id IS NULL THEN 0 ELSE u.estado_usuario END
@@ -1181,7 +1163,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- No se puede desactivar al empleado que es el unico administrador activo
 	IF @estado_empleado = 0
 	AND EXISTS (SELECT 1 FROM usuarios u INNER JOIN roles r ON r.rol_id = u.rol_id
 				WHERE u.empleado_id = @empleado_id AND r.nombre_rol = 'Usuario Avanzado' AND u.estado_usuario = 1)
@@ -1224,7 +1205,6 @@ BEGIN
 END
 GO
 
--- Importación de asistencia desde un CSV: primero se revisa cada fila (sin guardar nada) y después se guarda todo o nada.
 CREATE OR ALTER PROCEDURE sp_ValidarImportacionAsistencia
 	@filas dbo.tipo_asistencia_importar READONLY
 AS
@@ -1282,7 +1262,6 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
-		-- Se vuelve a revisar con bloqueo para que dos importaciones a la vez no dupliquen días
 		IF EXISTS (SELECT 1 FROM asistencias a WITH (UPDLOCK, HOLDLOCK)
 				   INNER JOIN empleados e ON e.empleado_id = a.empleado_id
 				   INNER JOIN @filas f ON f.identidad = e.identidad AND f.fecha = a.fecha_asistencia)
@@ -1338,7 +1317,6 @@ BEGIN
 END
 GO
 
--- Mi trabajo (órdenes del empleado)
 
 CREATE OR ALTER PROCEDURE sp_MisOrdenes
 	@empleado_id INT
@@ -1458,7 +1436,6 @@ BEGIN
 END
 GO
 
--- Vehículos
 
 CREATE OR ALTER PROCEDURE sp_InsertarVehiculo
 	@placa VARCHAR(15),
@@ -1612,7 +1589,6 @@ BEGIN
 END
 GO
 
--- Órdenes
 
 CREATE OR ALTER PROCEDURE sp_ListarEstadosOrden
 AS
@@ -1653,7 +1629,6 @@ BEGIN
 END
 GO
 
--- Un empleado (o supervisor) que esta en una orden "En proceso" no se puede asignar a otra.
 CREATE OR ALTER FUNCTION dbo.fn_EmpleadoEnProceso (@empleado_id INT, @orden_excluir VARCHAR(50))
 RETURNS BIT
 AS
@@ -1672,7 +1647,6 @@ BEGIN
 END
 GO
 
--- Empleados que pueden supervisar una orden: activos, libres y con cargo de rol Medio o Avanzado.
 CREATE OR ALTER PROCEDURE sp_ListarSupervisoresOrden
 AS
 BEGIN
@@ -1690,8 +1664,6 @@ BEGIN
 END
 GO
 
--- Personal que se puede asignar a una orden: activos y de cargo operativo (los supervisores y administradores no salen).
--- ocupado = 1 si ya esta en una orden "En proceso": se puede dejar en una orden Pendiente, pero no pasarla a "En proceso".
 CREATE OR ALTER PROCEDURE sp_ListarEmpleadosOrden
 AS
 BEGIN
@@ -1709,10 +1681,6 @@ BEGIN
 END
 GO
 
--- Costeo de actividades
--- Precio = (mano de obra + insumos + equipo + transporte + supervision) + gastos administrativos,
--- dividido entre (1 - margen). El ISV se suma al total del documento.
--- Los valores (salario minimo, cargas, margen, etc.) estan en la tabla PARAMETROS_COSTEO.
 
 CREATE OR ALTER FUNCTION dbo.fn_CotizarLineas (@lineas dbo.tipo_lista_medidas READONLY)
 RETURNS TABLE
@@ -1836,7 +1804,6 @@ BEGIN
 END
 GO
 
--- Lo que necesita una cotizacion: productos (cantidad redondeada hacia arriba) y un equipo de cada tipo.
 CREATE OR ALTER FUNCTION dbo.fn_NecesidadesCotizacion (@cotizacion_id VARCHAR(50))
 RETURNS TABLE
 AS
@@ -1900,7 +1867,6 @@ BEGIN
 END
 GO
 
--- @usuario_id NULL = todas (administrador); con valor = solo las que hizo ese usuario.
 CREATE OR ALTER PROCEDURE sp_ListarCotizacionesOrden
 	@texto VARCHAR(50) = '',
 	@identificacion_cliente VARCHAR(30) = '',
@@ -1945,7 +1911,6 @@ BEGIN
 	FROM cotizaciones q
 	LEFT JOIN clientes c ON c.identificacion_cliente = q.identificacion_cliente
 	WHERE NOT EXISTS (SELECT 1 FROM ordenes o WHERE o.cotizacion_id = q.cotizacion_id)
-	  -- Las vencidas ya no se muestran: no sirven para crear una orden.
 	  AND q.valida_hasta >= CAST(GETDATE() AS DATE)
 	  AND (@usuario_id IS NULL OR q.usuario_id = @usuario_id)
 	  AND (@identificacion_cliente = '' OR q.identificacion_cliente = @identificacion_cliente)
@@ -1954,7 +1919,6 @@ BEGIN
 		   OR q.identificacion_cliente LIKE '%' + @texto + '%'
 		   OR q.nombre_empresa LIKE '%' + @texto + '%'
 		   OR ISNULL(q.nombre_cliente, '') + ' ' + ISNULL(q.apellido_cliente, '') LIKE '%' + @texto + '%')
-	-- Primero las disponibles; dentro de cada grupo, las que vencen antes.
 	ORDER BY CASE WHEN c.identificacion_cliente IS NOT NULL AND c.estado_cliente = 1
 					   AND q.servicio_id IS NOT NULL
 					   AND EXISTS (SELECT 1 FROM detalles_cotizacion d
@@ -1983,7 +1947,6 @@ BEGIN
 END
 GO
 
--- Encabezado de una cotizacion para imprimirla.
 CREATE OR ALTER PROCEDURE sp_ObtenerCotizacion
 	@cotizacion_id VARCHAR(50)
 AS
@@ -2040,7 +2003,6 @@ BEGIN
 	SET @identificacion_cliente = LTRIM(RTRIM(ISNULL(@identificacion_cliente, '')));
 	SET @cotizacion_id = LTRIM(RTRIM(ISNULL(@cotizacion_id, '')));
 
-	-- Toda orden nueva nace en Pendiente; despues avanza paso a paso en la gestion de ordenes.
 	SET @estado_orden_id = (SELECT estado_orden_id FROM estados_orden WHERE nombre_estado_orden = 'Pendiente');
 
 	DECLARE @servicio_id INT, @cantidad_personas INT, @nombre VARCHAR(100);
@@ -2122,7 +2084,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- Solo personal operativo: los supervisores y administradores no se asignan como empleados de la orden.
 	IF EXISTS (SELECT 1 FROM @empleados x
 			   INNER JOIN empleados e ON e.empleado_id = x.empleado_id
 			   INNER JOIN cargos ca ON ca.cargo_id = e.cargo_id
@@ -2154,8 +2115,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- La orden nace Pendiente: un empleado ocupado en otra orden "En proceso" se puede dejar aqui.
-	-- La regla de una sola orden en proceso por empleado se revisa al pasar la orden a "En proceso".
 
 	SET @nombre = NULL;
 
@@ -2248,9 +2207,7 @@ BEGIN
 END
 GO
 
--- Gestión de órdenes
 
--- @supervisor_id NULL = todas (administrador); con valor = solo las de ese supervisor.
 CREATE OR ALTER PROCEDURE sp_ListarOrdenesGestion
 	@supervisor_id INT = NULL
 AS
@@ -2322,7 +2279,6 @@ BEGIN
 END
 GO
 
--- seccion: 1 actividades, 2 empleados, 3 productos, 4 equipos
 CREATE OR ALTER PROCEDURE sp_ListasOrdenGestion
 	@orden_id VARCHAR(50)
 AS
@@ -2441,14 +2397,12 @@ BEGIN
 		RETURN;
 	END
 
-	-- Una orden que ya empezo no vuelve a pendiente (sus productos ya se usaron)
 	IF @nuevo = 'Pendiente' AND ISNULL(@actual, '') = 'En proceso'
 	BEGIN
 		SET @mensaje = 'Una orden en proceso no puede volver a pendiente.';
 		RETURN;
 	END
 
-	-- La orden avanza paso a paso: Pendiente -> En proceso -> Completada
 	IF @nuevo = 'Completada' AND ISNULL(@actual, '') <> 'En proceso'
 	BEGIN
 		SET @mensaje = 'Primero pase la orden a En proceso.';
@@ -2493,7 +2447,6 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
-		-- Solo cambia si nadie la cambio mientras tanto (evita devolver el stock dos veces)
 		UPDATE ordenes SET estado_orden_id = @estado_orden_id
 		WHERE orden_id = @orden_id AND ISNULL(estado_orden_id, 0) = ISNULL(@actual_id, 0);
 
@@ -2504,8 +2457,6 @@ BEGIN
 			RETURN;
 		END
 
-		-- Al cancelar una orden que aun no empezo se devuelve el stock de los productos.
-		-- Si ya estaba en proceso, los productos ya se usaron y no se devuelven.
 		IF @nuevo = 'Cancelada' AND ISNULL(@actual, '') <> 'En proceso'
 		BEGIN
 			UPDATE p
@@ -2515,7 +2466,6 @@ BEGIN
 			WHERE op.orden_id = @orden_id;
 		END
 
-		-- Al cerrar la orden (completada o cancelada) los equipos quedan libres
 		IF @nuevo IN ('Completada', 'Cancelada')
 		BEGIN
 			UPDATE orden_equipos SET devuelto = 1 WHERE orden_id = @orden_id;
@@ -2538,9 +2488,6 @@ BEGIN
 END
 GO
 
--- Control de calidad de una orden
--- Una orden en proceso solo se completa si todas sus actividades fueron revisadas (marcadas como hechas).
--- Si falta alguna, la orden sigue en proceso. Al aprobarla queda guardado quién la revisó y cuándo.
 CREATE OR ALTER PROCEDURE sp_CompletarOrdenConControl
 	@orden_id VARCHAR(50),
 	@nota VARCHAR(500) = NULL,
@@ -2608,7 +2555,6 @@ BEGIN
 
 	IF @r = 0
 	BEGIN
-		-- No se pudo completar: el control no queda aprobado
 		UPDATE ordenes
 		SET control_calidad_fecha = NULL, control_calidad_usuario_id = NULL, control_calidad_nota = NULL
 		WHERE orden_id = @orden_id;
@@ -2706,7 +2652,6 @@ BEGIN
 END
 GO
 
--- Inventario
 
 CREATE OR ALTER PROCEDURE sp_BuscarInventario
 	@texto VARCHAR(50) = NULL,
@@ -2876,9 +2821,6 @@ BEGIN
 END
 GO
 
--- Servicios y actividades
--- Las actividades son independientes: una actividad puede estar suelta o en varios servicios, y un servicio reúne varias actividades.
--- Cada actividad necesita rangos de personas, al menos un producto y al menos un equipo.
 
 CREATE OR ALTER PROCEDURE sp_ListarServiciosGestion
 AS
@@ -2979,7 +2921,6 @@ BEGIN
 		RETURN;
 	END
 
-	-- Las actividades del servicio no se borran: quedan sueltas o en otros servicios
 	DELETE FROM servicio_actividades WHERE servicio_id = @servicio_id;
 	DELETE FROM servicios WHERE servicio_id = @servicio_id;
 
@@ -3012,7 +2953,6 @@ BEGIN
 END
 GO
 
--- Actividades que todavía no están en el servicio (para reutilizarlas)
 CREATE OR ALTER PROCEDURE sp_ListarActividadesDisponibles
 	@servicio_id INT
 AS
@@ -3309,7 +3249,6 @@ BEGIN
 			SET @id_guardado = CAST(SCOPE_IDENTITY() AS INT);
 			SET @mensaje = 'Actividad registrada correctamente.';
 
-			-- Si se creó desde un servicio, queda agregada a ese servicio
 			IF ISNULL(@servicio_id, 0) <> 0
 				INSERT INTO servicio_actividades (servicio_id, actividad_id) VALUES (@servicio_id, @id_guardado);
 		END
@@ -3344,7 +3283,6 @@ BEGIN
 		INSERT INTO actividad_equipos (actividad_id, nombre_equipo)
 		SELECT @id_guardado, nombre_equipo FROM @equipos;
 
-		-- Una unidad nueva queda disponible para las demás actividades
 		IF NOT EXISTS (SELECT 1 FROM unidades_medida WHERE nombre_unidad = @unidad)
 			INSERT INTO unidades_medida (nombre_unidad) VALUES (@unidad);
 
@@ -3407,7 +3345,6 @@ BEGIN
 END
 GO
 
--- Un producto nuevo nace ligado a las actividades donde se usa (como minimo una).
 CREATE OR ALTER PROCEDURE sp_InsertarProductoConActividades
 	@nombre_producto VARCHAR(50),
 	@tipo_producto VARCHAR(20),
@@ -3481,7 +3418,6 @@ BEGIN
 END
 GO
 
--- Un equipo nuevo se liga por nombre a las actividades que lo usan (como minimo una).
 CREATE OR ALTER PROCEDURE sp_VincularEquipoActividades
 	@nombre_equipo VARCHAR(50),
 	@actividades dbo.tipo_equipo_actividades READONLY,
@@ -3682,7 +3618,6 @@ BEGIN
 END
 GO
 
--- Facturación y cotizaciones
 
 CREATE OR ALTER PROCEDURE sp_ListarFormasPago
 AS
@@ -3695,7 +3630,6 @@ BEGIN
 END
 GO
 
--- Las líneas de la orden salen de su cotización (una por actividad). Sin cotización, de las actividades.
 CREATE OR ALTER PROCEDURE sp_DetalleOrdenFactura
 	@orden_id VARCHAR(50)
 AS
@@ -3839,7 +3773,6 @@ BEGIN
 			   actividad_id, medida, cantidad_personas
 		FROM dbo.fn_CotizarLineas(@lineas);
 
-		-- El descuento se guarda como una linea negativa: asi la orden y la factura lo heredan solos.
 		IF @descuento > 0
 			INSERT INTO detalles_cotizacion (cotizacion_id, linea, concepto, cantidad, precio_unitario)
 			SELECT @cotizacion_id, MAX(linea) + 1,
@@ -3863,7 +3796,6 @@ BEGIN
 END
 GO
 
--- Contado (1 cuota): factura pagada. De 6 a 24 cuotas: crédito con cuenta por cobrar y cuotas mensuales.
 CREATE OR ALTER PROCEDURE sp_InsertarFactura
 	@orden_id VARCHAR(50),
 	@fecha_factura DATE,
@@ -3947,7 +3879,6 @@ BEGIN
 			DECLARE @cuenta_id INT = CAST(SCOPE_IDENTITY() AS INT);
 			DECLARE @cuota DECIMAL(12, 2) = ROUND(@total / @numero_cuotas, 2);
 
-			-- La última cuota absorbe la diferencia por redondeo
 			;WITH n AS
 			(
 				SELECT 1 AS num
@@ -4087,7 +4018,6 @@ BEGIN
 END
 GO
 
--- Cómo quedan las cuotas si se abona un monto: el abono cubre primero las cuotas más antiguas.
 CREATE OR ALTER FUNCTION dbo.fn_AplicarAbono (@factura_id INT, @monto MONEY)
 RETURNS TABLE
 AS
@@ -4142,7 +4072,6 @@ BEGIN
 END
 GO
 
--- Deja la cuenta y la factura en su estado correcto despues de un pago.
 CREATE OR ALTER PROCEDURE sp_RecalcularEstadoFactura
 	@factura_id INT,
 	@fecha DATE
@@ -4167,7 +4096,6 @@ BEGIN
 END
 GO
 
--- El abono usa el metodo de pago que se eligio al crear la factura.
 CREATE OR ALTER PROCEDURE sp_RegistrarAbono
 	@factura_id INT,
 	@monto MONEY,
@@ -4271,9 +4199,6 @@ BEGIN
 END
 GO
 
--- Deshacer un abono mal registrado
--- Solo se puede deshacer el ultimo abono vigente de la factura. El abono queda anulado con su motivo
--- y las cuotas vuelven a como estaban antes de ese abono.
 CREATE OR ALTER PROCEDURE sp_AnularAbono
 	@abono_id INT,
 	@motivo VARCHAR(100),
@@ -4333,7 +4258,6 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
-		-- Se reclama el abono primero: si otro clic ya lo deshizo, no se resta dos veces
 		UPDATE abonos
 		SET anulado = 1,
 			motivo_anulacion = LTRIM(RTRIM(@motivo)),
@@ -4384,7 +4308,6 @@ BEGIN
 END
 GO
 
--- Salda de un solo clic lo que falta de una cuota, con el metodo de pago de la factura.
 CREATE OR ALTER PROCEDURE sp_SaldarCuota
 	@cuota_id INT,
 	@fecha_pago DATE = NULL,
@@ -4489,7 +4412,6 @@ BEGIN
 END
 GO
 
--- Cuentas por cobrar y cuotas
 
 CREATE OR ALTER PROCEDURE sp_ActualizarCuotasVencidas
 AS
@@ -4511,7 +4433,6 @@ BEGIN
 END
 GO
 
--- Reportes
 
 CREATE OR ALTER PROCEDURE sp_ReporteOrdenes
 	@desde DATE,
@@ -4553,7 +4474,6 @@ BEGIN
 END
 GO
 
--- Días del rango con las horas que se esperan: lunes a viernes 8 horas y sábado 4 (44 horas por semana, jornada diurna de Honduras).
 CREATE OR ALTER FUNCTION dbo.fn_DiasLaborales (@desde DATE, @hasta DATE)
 RETURNS TABLE
 AS
@@ -4570,7 +4490,6 @@ RETURN
 );
 GO
 
--- Indicador de horas: Cumple (95% o más), Aceptable (75% a 94%), Bajo (menos de 75%) o Sin asistencia.
 CREATE OR ALTER FUNCTION dbo.fn_IndicadorHoras (@horas DECIMAL(10, 2), @esperadas DECIMAL(10, 2))
 RETURNS VARCHAR(20)
 AS
@@ -4583,8 +4502,6 @@ BEGIN
 END
 GO
 
--- Asistencia ordenada por empleado y, dentro de cada uno, por fecha.
--- nivel 1 = resumen del empleado en el periodo (horas, esperadas, cumplimiento e indicador); nivel 2 = cada día asistido.
 CREATE OR ALTER PROCEDURE sp_ReporteAsistencia
 	@desde DATE,
 	@hasta DATE,
@@ -4593,7 +4510,6 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	-- Los días que todavía no pasan no cuentan como horas esperadas
 	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
 	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
 
@@ -4667,7 +4583,6 @@ AS
 BEGIN
 	SET NOCOUNT ON;
 
-	-- Los días que todavía no pasan no cuentan como horas esperadas
 	DECLARE @hasta_esperado DATE = CASE WHEN @hasta > CAST(GETDATE() AS DATE) THEN CAST(GETDATE() AS DATE) ELSE @hasta END;
 	DECLARE @esperadas DECIMAL(10, 2) = (SELECT ISNULL(SUM(horas), 0) FROM dbo.fn_DiasLaborales(@desde, @hasta_esperado));
 
@@ -4705,9 +4620,6 @@ BEGIN
 END
 GO
 
--- Anular una factura
--- Una factura se anula con un motivo. Si es a credito y ya tiene abonos no se puede anular.
--- Al anular, la orden queda libre para facturarse otra vez.
 CREATE OR ALTER PROCEDURE sp_AnularFactura
 	@factura_id INT,
 	@motivo VARCHAR(100),
@@ -4768,8 +4680,6 @@ BEGIN
 END
 GO
 
--- Ajustes de inventario
--- Merma y Perdida descuentan unidades del stock. Conteo fija el stock en lo que se conto.
 
 CREATE OR ALTER PROCEDURE sp_AjustarInventario
 	@producto_id INT,
@@ -4834,7 +4744,6 @@ BEGIN
 	BEGIN TRY
 		BEGIN TRANSACTION;
 
-		-- Merma y perdida restan sobre el stock que haya en este momento (una orden pudo usar productos mientras tanto)
 		DECLARE @cambio TABLE (stock_antes INT, stock_despues INT);
 
 		IF @tipo_ajuste = 'Conteo'
@@ -4896,11 +4805,6 @@ BEGIN
 END
 GO
 
--- Bitácora automática (triggers)
--- Cada INSERT, UPDATE o DELETE sobre estas tablas deja un registro en BITACORAS.
--- El usuario sale de SESSION_CONTEXT('usuario_id'), que la aplicación escribe al abrir cada conexión
--- (ver Conexion.cs). Si el cambio se hace directo en SSMS, usuario_id queda en NULL.
--- Se guarda una fila por instrucción, no una por fila afectada.
 
 CREATE OR ALTER TRIGGER trg_bitacora_CLIENTES
 ON clientes

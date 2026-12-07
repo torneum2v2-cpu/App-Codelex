@@ -11,12 +11,6 @@ namespace Codelex
         private readonly bool recordar;
         private readonly string contrasena;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="usuarioLogin">Usuario login.</param>
-        /// <param name="recordar">Recordar.</param>
-        /// <param name="password">Password.</param>
         public VerificarTelefono(Usuario usuarioLogin, bool recordar = false, string password = "")
         {
             InitializeComponent();
@@ -38,11 +32,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de verificar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private async void verificarClic(object sender, RoutedEventArgs e)
         {
             txtError.Visibility = Visibility.Collapsed;
@@ -88,11 +77,6 @@ namespace Codelex
             Close();
         }
 
-        /// <summary>
-        /// Vuelve a la ventana anterior.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void volverClic(object sender, RoutedEventArgs e)
         {
             VentanaPrincipal login = new VentanaPrincipal();

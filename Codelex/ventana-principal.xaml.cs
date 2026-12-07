@@ -9,23 +9,14 @@ namespace Codelex
         private const string TELEFONO_SOPORTE = "32449022";
         private const int MAXIMO_INTENTOS = 3;
 
-        // Intentos fallidos seguidos en esta ventana; al llegar al máximo el programa se cierra.
         private int intentosFallidos = 0;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public VentanaPrincipal()
         {
             InitializeComponent();
             Loaded += (_, _) => txtUser.Focus();
         }
 
-        /// <summary>
-        /// Atiende el cambio de mostrar contraseña.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void mostrarContrasenaCambiado(object sender, RoutedEventArgs e)
         {
             if (btnShowPassword.IsChecked == true)
@@ -45,10 +36,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Devuelve la contraseña que el usuario escribió, esté visible u oculta.
-        /// </summary>
-        /// <returns>Contraseña escrita.</returns>
         private string contrasenaEscrita()
         {
             if (btnShowPassword.IsChecked == true)
@@ -57,11 +44,6 @@ namespace Codelex
             return txtPassword.Password;
         }
 
-        /// <summary>
-        /// Atiende el clic de iniciar sesión.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void iniciarSesionClic(object sender, RoutedEventArgs e)
         {
             txtError.Visibility = Visibility.Collapsed;
@@ -85,7 +67,6 @@ namespace Codelex
                 {
                     intentosFallidos = 0;
 
-                    // Contraseña temporal (por ejemplo la del usuario inicial): hay que cambiarla antes de entrar.
                     if (usuarioDAL.DebeCambiarContrasena)
                     {
                         MensajeCodelex.mostrar(this, "Cambiar contraseña",
@@ -97,7 +78,6 @@ namespace Codelex
 
                     bool recordar = chkRemember.IsChecked == true;
 
-                    // Cuenta ya recordada en este equipo: entra directo, sin verificar con el teléfono.
                     if (CuentasRecordadas.existe(usuarioDAL.NombreUsuario))
                     {
                         if (recordar)
@@ -136,21 +116,12 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Muestra un mensaje con el error ocurrido.
-        /// </summary>
-        /// <param name="message">Mensaje a mostrar.</param>
         private void mostrarError(string message)
         {
             txtError.Text = message;
             txtError.Visibility = Visibility.Visible;
         }
 
-        /// <summary>
-        /// Atiende el clic de olvido contraseña.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void olvidoContrasenaClic(object sender, RoutedEventArgs e)
         {
             IngresarCorreo con = new IngresarCorreo();
@@ -158,11 +129,6 @@ namespace Codelex
             Close();
         }
 
-        /// <summary>
-        /// Atiende el clic de solicitar acceso.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void solicitarAccesoClic(object sender, RoutedEventArgs e)
         {
             string mensaje = "Para solicitar acceso comuníquese con el soporte de Codelex:\n\nTeléfono: "

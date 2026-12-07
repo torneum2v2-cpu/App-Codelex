@@ -6,10 +6,6 @@ using System.Text;
 
 namespace Codelex.AccesoDatos
 {
-    /// <summary>
-    /// Importación de asistencia desde un archivo CSV: lee el archivo, revisa cada fila (formato, fechas, horas, identidad,
-    /// empleado y duplicados) y guarda todo o nada.
-    /// </summary>
     class AsistenciaBD : BaseDatos
     {
         public const int MAXIMO_FILAS = 5000;
@@ -20,10 +16,6 @@ namespace Codelex.AccesoDatos
         private static readonly string[] FORMATOS_FECHA = { "dd/MM/yyyy", "d/M/yyyy", "yyyy-MM-dd" };
         private static readonly string[] FORMATOS_HORA = { "hh\\:mm", "h\\:mm", "hh\\:mm\\:ss" };
 
-        /// <summary>
-        /// Texto de un archivo CSV de ejemplo con el formato que acepta la importación.
-        /// </summary>
-        /// <returns>Contenido del CSV de ejemplo (encabezado y cuatro filas).</returns>
         public string textoPlantilla()
         {
             StringBuilder texto = new StringBuilder();
@@ -37,10 +29,6 @@ namespace Codelex.AccesoDatos
             return texto.ToString();
         }
 
-        /// <summary>
-        /// Crea la tabla donde se muestran las filas del archivo antes de importarlas.
-        /// </summary>
-        /// <returns>Tabla vacía con las columnas de la vista previa.</returns>
         public DataTable crearTablaVista()
         {
             DataTable tabla = new DataTable();
@@ -58,12 +46,6 @@ namespace Codelex.AccesoDatos
             return tabla;
         }
 
-        /// <summary>
-        /// Lee un archivo CSV y llena la vista previa; cada fila queda con su estado (válida o con el problema que tiene).
-        /// </summary>
-        /// <param name="ruta">Ruta del archivo CSV.</param>
-        /// <param name="tabla">Tabla de la vista previa (se vacía y se vuelve a llenar).</param>
-        /// <returns>Texto del problema si el archivo no sirve, o texto vacío si se pudo leer.</returns>
         public string leerArchivo(string ruta, DataTable tabla)
         {
             tabla.Rows.Clear();
@@ -112,11 +94,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Decide qué carácter separa las columnas (punto y coma, coma o tabulador).
-        /// </summary>
-        /// <param name="encabezado">Primera línea del archivo.</param>
-        /// <returns>Carácter separador.</returns>
         private char detectarSeparador(string encabezado)
         {
             if (encabezado.Contains(';'))
@@ -127,12 +104,6 @@ namespace Codelex.AccesoDatos
             return ',';
         }
 
-        /// <summary>
-        /// Revisa que la primera línea tenga las columnas identidad, fecha, entrada y salida, en ese orden.
-        /// </summary>
-        /// <param name="encabezado">Primera línea del archivo.</param>
-        /// <param name="separador">Carácter que separa las columnas.</param>
-        /// <returns>Texto del problema, o texto vacío si el encabezado es correcto.</returns>
         private string revisarEncabezado(string encabezado, char separador)
         {
             string[] esperado = { "identidad", "fecha", "entrada", "salida" };
@@ -152,22 +123,11 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Quita espacios y comillas de una celda.
-        /// </summary>
-        /// <param name="texto">Texto de la celda.</param>
-        /// <returns>Texto limpio.</returns>
         private string limpiarCelda(string texto)
         {
             return texto.Trim().Trim('"').Trim();
         }
 
-        /// <summary>
-        /// Agrega una fila del archivo a la vista previa con su estado.
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa.</param>
-        /// <param name="numero">Número de línea dentro del archivo (el encabezado es la 1).</param>
-        /// <param name="celdas">Valores de la fila.</param>
         private void agregarFila(DataTable tabla, int numero, string[] celdas)
         {
             DataRow fila = tabla.NewRow();
@@ -188,7 +148,6 @@ namespace Codelex.AccesoDatos
 
             string identidad = limpiarCelda(celdas[0]).Replace("-", "").Replace(" ", "");
 
-            // Excel quita el cero de la izquierda de las identidades que empiezan con 0 (departamentos 01 a 09)
             if (identidad.Length == 12 && sonDigitos(identidad))
                 identidad = identidad.PadLeft(13, '0');
 
@@ -217,17 +176,6 @@ namespace Codelex.AccesoDatos
             tabla.Rows.Add(fila);
         }
 
-        /// <summary>
-        /// Revisa los datos de una fila: identidad hondureña, fecha y horas con sentido.
-        /// </summary>
-        /// <param name="identidad">Identidad sin guiones.</param>
-        /// <param name="fechaTexto">Fecha como viene en el archivo.</param>
-        /// <param name="entradaTexto">Hora de entrada como viene en el archivo.</param>
-        /// <param name="salidaTexto">Hora de salida como viene en el archivo.</param>
-        /// <param name="fecha">(salida) Fecha ya convertida.</param>
-        /// <param name="entrada">(salida) Hora de entrada ya convertida.</param>
-        /// <param name="salida">(salida) Hora de salida ya convertida.</param>
-        /// <returns>Texto del problema, o texto vacío si la fila es válida.</returns>
         public string revisarFila(string identidad, string fechaTexto, string entradaTexto, string salidaTexto,
                                   out DateTime fecha, out TimeSpan entrada, out TimeSpan salida)
         {
@@ -263,10 +211,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Marca las filas donde la misma persona aparece dos veces el mismo día.
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa.</param>
         private void marcarRepetidas(DataTable tabla)
         {
             List<string> vistas = new List<string>();
@@ -285,12 +229,6 @@ namespace Codelex.AccesoDatos
             }
         }
 
-        /// <summary>
-        /// Arma la tabla que se manda al procedimiento almacenado con las filas que no tienen problemas.
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa.</param>
-        /// <param name="soloPendientes">true para mandar solo las filas sin problemas locales.</param>
-        /// <returns>Tabla con el formato del tipo tipo_asistencia_importar.</returns>
         private DataTable armarLista(DataTable tabla, bool soloPendientes)
         {
             DataTable lista = new DataTable();
@@ -320,11 +258,6 @@ namespace Codelex.AccesoDatos
             return lista;
         }
 
-        /// <summary>
-        /// Revisa en la base de datos las filas que pasaron las revisiones locales (empleado existe y está activo,
-        /// no hay asistencia ese día) y completa el nombre del empleado y el estado de cada fila.
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa.</param>
         public void revisarEnBaseDatos(DataTable tabla)
         {
             DataTable lista = armarLista(tabla, true);
@@ -357,11 +290,6 @@ namespace Codelex.AccesoDatos
             }
         }
 
-        /// <summary>
-        /// Cuenta las filas que no se pueden importar.
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa.</param>
-        /// <returns>Cantidad de filas con problemas.</returns>
         public int contarProblemas(DataTable tabla)
         {
             int problemas = 0;
@@ -375,12 +303,6 @@ namespace Codelex.AccesoDatos
             return problemas;
         }
 
-        /// <summary>
-        /// Guarda en la base de datos todas las filas del archivo (todo o nada).
-        /// </summary>
-        /// <param name="tabla">Tabla de la vista previa, sin filas con problemas.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si se importó; false en caso contrario.</returns>
         public bool importar(DataTable tabla, out string mensaje)
         {
             if (tabla.Rows.Count == 0)

@@ -12,29 +12,18 @@ namespace Codelex
         string textoBusqueda = "";
         string filtroTipo = "";
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Inventario()
         {
             InitializeComponent();
             tituloMensajes = "Inventario";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             cargarInventario();
             txtBuscar.Focus();
         }
 
-        /// <summary>
-        /// Carga inventario.
-        /// </summary>
         private void cargarInventario()
         {
             try
@@ -49,41 +38,23 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Busca texto.
-        /// </summary>
         private void buscarTexto()
         {
             textoBusqueda = txtBuscar.Text.Trim();
             cargarInventario();
         }
 
-        /// <summary>
-        /// Busca con el texto escrito.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarClic(object sender, RoutedEventArgs e)
         {
             buscarTexto();
         }
 
-        /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarTeclaPresionada(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
                 buscarTexto();
         }
 
-        /// <summary>
-        /// Quita los filtros y muestra todos los registros.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void mostrarTodosClic(object sender, RoutedEventArgs e)
         {
             txtBuscar.Text = "";
@@ -92,33 +63,18 @@ namespace Codelex
             cargarInventario();
         }
 
-        /// <summary>
-        /// Atiende el clic de productos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void productosClic(object sender, RoutedEventArgs e)
         {
             filtroTipo = "PRODUCTO";
             cargarInventario();
         }
 
-        /// <summary>
-        /// Atiende el clic de equipos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void equiposClic(object sender, RoutedEventArgs e)
         {
             filtroTipo = "EQUIPO";
             cargarInventario();
         }
 
-        /// <summary>
-        /// Atiende el clic de agregar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarClic(object sender, RoutedEventArgs e)
         {
             AgregarInventario ventana = new AgregarInventario();
@@ -128,11 +84,6 @@ namespace Codelex
             cargarInventario();
         }
 
-        /// <summary>
-        /// Atiende el clic de ajustar existencias.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ajustarClic(object sender, RoutedEventArgs e)
         {
             AjustarInventario ventana = new AjustarInventario();

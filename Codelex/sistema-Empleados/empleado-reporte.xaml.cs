@@ -21,10 +21,6 @@ namespace Codelex
         DataTable asistencias = new DataTable();
         DataTable ordenes = new DataTable();
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="empleadoId">Identificador de empleado.</param>
         public EmpleadoReporte(int empleadoId)
         {
             InitializeComponent();
@@ -38,11 +34,6 @@ namespace Codelex
             empleadoInicial = empleadoId;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             DateTime hoy = DateTime.Today;
@@ -72,10 +63,6 @@ namespace Codelex
             generarReporte();
         }
 
-        /// <summary>
-        /// Obtiene el identificador del empleado elegido.
-        /// </summary>
-        /// <returns>Identificador del empleado elegido, o 0 si no hay.</returns>
         private int empleadoSeleccionado()
         {
             if (cmbEmpleado.SelectedValue == null)
@@ -84,11 +71,6 @@ namespace Codelex
             return Convert.ToInt32(cmbEmpleado.SelectedValue);
         }
 
-        /// <summary>
-        /// Atiende el cambio de selección de empleado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void empleadoSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             if (cargando)
@@ -98,9 +80,6 @@ namespace Codelex
             generarReporte();
         }
 
-        /// <summary>
-        /// Carga datos empleado.
-        /// </summary>
         private void cargarDatosEmpleado()
         {
             int id = empleadoSeleccionado();
@@ -131,10 +110,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Muestra la foto de perfil del usuario del empleado, o sus iniciales si no tiene.
-        /// </summary>
-        /// <param name="fila">Fila con los datos del empleado.</param>
         private void cargarFoto(DataRow fila)
         {
             string iniciales = "";
@@ -156,7 +131,6 @@ namespace Codelex
             }
             catch
             {
-                // Si no se puede leer la foto, se quedan las iniciales.
             }
 
             if (foto == null)
@@ -175,19 +149,11 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de generar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void generarClic(object sender, RoutedEventArgs e)
         {
             generarReporte();
         }
 
-        /// <summary>
-        /// Genera reporte.
-        /// </summary>
         private void generarReporte()
         {
             int id = empleadoSeleccionado();
@@ -225,18 +191,12 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de imprimir.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void imprimirClic(object sender, RoutedEventArgs e)
         {
             PrintDialog dialogo = new PrintDialog();
             if (dialogo.ShowDialog() != true)
                 return;
 
-            // Si el reporte es más grande que la hoja, se achica para que salga completo.
             Transform transformacionAnterior = areaReporte.LayoutTransform;
             double escalaAncho = dialogo.PrintableAreaWidth / areaReporte.ActualWidth;
             double escalaAlto = dialogo.PrintableAreaHeight / areaReporte.ActualHeight;

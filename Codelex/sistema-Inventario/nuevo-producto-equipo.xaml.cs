@@ -10,7 +10,6 @@ namespace Codelex
         InventarioBD inventarioBD = new InventarioBD();
         ServicioBD servicioBD = new ServicioBD();
 
-        // "" = producto o equipo con sus actividades; "producto" o "equipo" = se abre desde una actividad.
         string tipoFijo = "";
         DataTable actividades = new DataTable();
 
@@ -23,10 +22,6 @@ namespace Codelex
         public string modelo = "";
         public string cantidad = "";
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="tipoFijo">Vacío para elegir producto o equipo; "producto" o "equipo" cuando se abre desde una actividad.</param>
         public NuevoProductoEquipo(string tipoFijo = "")
         {
             InitializeComponent();
@@ -34,11 +29,6 @@ namespace Codelex
             this.tipoFijo = tipoFijo;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             if (tipoFijo == "producto")
@@ -63,9 +53,6 @@ namespace Codelex
             limpiarFormulario();
         }
 
-        /// <summary>
-        /// Carga las actividades que se pueden marcar para el producto o equipo nuevo.
-        /// </summary>
         private void cargarActividades()
         {
             try
@@ -82,11 +69,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el cambio de marca de tipo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void tipoMarcado(object sender, RoutedEventArgs e)
         {
             if (spMarca == null || spModelo == null)
@@ -95,9 +77,6 @@ namespace Codelex
             mostrarCampos();
         }
 
-        /// <summary>
-        /// Muestra u oculta los campos según se registre un producto o un equipo.
-        /// </summary>
         private void mostrarCampos()
         {
             if (rbEquipo.IsChecked == true)
@@ -136,9 +115,6 @@ namespace Codelex
                 txtAyudaActividades.Text = "Todavía no hay actividades. Cree primero un servicio con sus actividades en el módulo Servicios.";
         }
 
-        /// <summary>
-        /// Limpia formulario.
-        /// </summary>
         private void limpiarFormulario()
         {
             txtNombre.Text = "";
@@ -156,11 +132,6 @@ namespace Codelex
             txtNombre.Focus();
         }
 
-        /// <summary>
-        /// Valida y guarda los datos del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarClic(object sender, RoutedEventArgs e)
         {
             try
@@ -229,9 +200,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Valida los datos cuando la ventana se abrió desde una actividad; ahí el artículo se guarda junto con la actividad.
-        /// </summary>
         private void guardarDesdeActividad()
         {
             string mensaje = inventarioBD.validarArticuloDeActividad(tipoFijo, txtNombre.Text, txtTipo.Text, txtCantidad.Text);
@@ -256,11 +224,6 @@ namespace Codelex
             Close();
         }
 
-        /// <summary>
-        /// Limpia los datos del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void limpiarClic(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();

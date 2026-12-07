@@ -418,7 +418,6 @@
                                 <TextBlock Text="Administra quién puede ingresar al sistema. El rol sale del cargo del empleado." Foreground="{StaticResource Muted}" FontSize="13"/>
                             </StackPanel>
                         </StackPanel>
-                        <!-- Design -->
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top">
                             <Button Style="{StaticResource WindowButton}" Click="minimizarClic" ToolTip="Minimizar">
                                 <Path Data="M0,0 L10,0"

@@ -11,7 +11,6 @@ namespace Codelex
     public partial class IngresarCodigo : VentanaCodelex
     {
         private const int LONGITUD_CODIGO = 5;
-        // Contraseña de aplicación de Gmail con la que se envía el código (pegarla entre las comillas).
         private const string CLAVE_CORREO = "vkds dwtb vmtk dldo";
         private const int SEGUNDOS_REENVIO = 30;
         private const int MAXIMO_INTENTOS = 3;
@@ -25,10 +24,6 @@ namespace Codelex
         private int intentosFallidos = 0;
         private DateTime codigoGeneradoEn = DateTime.Now;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="email">Email.</param>
         public IngresarCodigo(string email)
         {
             InitializeComponent();
@@ -42,20 +37,12 @@ namespace Codelex
             temporizador.Tick += temporizadorTic;
             ContentRendered += ventanaLista;
         }
-        /// <summary>
-        /// Pone el cursor en la primera casilla cuando la ventana termina de dibujarse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaLista(object sender, EventArgs e)
         {
             ContentRendered -= ventanaLista;
             enviarYContar();
         }
 
-        /// <summary>
-        /// Envía y contar.
-        /// </summary>
         private async void enviarYContar()
         {
             IsEnabled = false;
@@ -79,21 +66,12 @@ namespace Codelex
             txtC1.Focus();
         }
 
-        /// <summary>
-        /// Muestra el error del código de verificación escrito.
-        /// </summary>
-        /// <param name="message">Mensaje a mostrar.</param>
         private void mostrarErrorCodigo(string message)
         {
             txtError2.Text = message;
             txtError2.Visibility = Visibility.Visible;
         }
 
-        /// <summary>
-        /// Atiende el clic de cambiar correo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarCorreoClic(object sender, RoutedEventArgs e)
         {
             temporizador.Stop();
@@ -101,11 +79,6 @@ namespace Codelex
             Close();
         }
 
-        /// <summary>
-        /// Atiende el clic de verificar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void verificarClic(object sender, RoutedEventArgs e)
         {
             txtError2.Visibility = Visibility.Collapsed;
@@ -156,9 +129,6 @@ namespace Codelex
             new NuevaContra(correo).Show();
             Close();
         }
-        /// <summary>
-        /// Genera y enviar código.
-        /// </summary>
         private async Task generarYEnviarCodigo()
         {
             try
@@ -189,11 +159,6 @@ namespace Codelex
                 mostrarErrorCodigo("No se pudo enviar el correo: " + ex.Message);
             }
         }
-        /// <summary>
-        /// Atiende cada tic de temporizador.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void temporizadorTic(object? sender, EventArgs e)
         {
             segundos--;
@@ -201,9 +166,6 @@ namespace Codelex
             actualizarEspera();
         }
 
-        /// <summary>
-        /// Actualiza espera.
-        /// </summary>
         private void actualizarEspera()
         {
             bool waiting = segundos > 0;
@@ -217,21 +179,12 @@ namespace Codelex
             else
                 tbResend.Visibility = Visibility.Visible;
         }
-        /// <summary>
-        /// Inicia espera.
-        /// </summary>
-        /// <param name="seconds">Seconds.</param>
         private void iniciarEspera(int seconds)
         {
             segundos = seconds;
             actualizarEspera();
             temporizador.Start();
         }
-        /// <summary>
-        /// Atiende el clic de reenviar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void reenviarClic(object sender, RoutedEventArgs e)
         {
             limpiarCodigo();
@@ -239,36 +192,18 @@ namespace Codelex
             enviarYContar();
         }
 
-        /// <summary>
-        /// Devuelve la posición de la casilla dentro del código de verificación.
-        /// </summary>
-        /// <param name="box">Casilla de texto.</param>
-        /// <returns>Posición de la casilla (0 a 5).</returns>
         private int indiceDe(TextBox box) => Array.IndexOf(casillas, box);
 
-        /// <summary>
-        /// Limpia código.
-        /// </summary>
         private void limpiarCodigo()
         {
             foreach (TextBox b in casillas) b.Clear();
         }
 
-        /// <summary>
-        /// Atiende el foco recibido por código.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void codigoFocoRecibido(object sender, KeyboardFocusChangedEventArgs e)
         {
             if (sender is TextBox box) box.SelectAll();
         }
 
-        /// <summary>
-        /// Atiende el texto escrito en código.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void codigoPreviaTextoIngresado(object sender, TextCompositionEventArgs e)
         {
             e.Handled = true;
@@ -282,11 +217,6 @@ namespace Codelex
             if (i < LONGITUD_CODIGO - 1) casillas[i + 1].Focus();
         }
 
-        /// <summary>
-        /// Atiende la tecla presionada en código.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void codigoPreviaTeclaPresionada(object sender, KeyEventArgs e)
         {
             if (sender is not TextBox box) return;
@@ -325,11 +255,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el pegado en código.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void codigoPegado(object sender, DataObjectPastingEventArgs e)
         {
             e.CancelCommand();

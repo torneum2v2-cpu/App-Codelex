@@ -4,17 +4,8 @@ using System.Windows;
 
 namespace Codelex.FacturasCotizaciones
 {
-    /// <summary>
-    /// Imprime una cotización con los datos guardados en la base (encabezado, líneas y totales).
-    /// Se usa al guardar una cotización y desde la pantalla de seleccionar cotización.
-    /// </summary>
     public static class ImpresionCotizacion
     {
-        /// <summary>
-        /// Lee la cotización de la base, arma el documento y abre el cuadro de impresión.
-        /// </summary>
-        /// <param name="dueno">Ventana dueña del cuadro.</param>
-        /// <param name="cotizacionId">Número de la cotización (COT-000001).</param>
         public static void imprimir(Window dueno, string cotizacionId)
         {
             Orden ordenBD = new Orden();
@@ -68,7 +59,6 @@ namespace Codelex.FacturasCotizaciones
             DataTable lineas = ImpresionDocumento.crearLineas();
             foreach (DataRow fila in detalle.Rows)
             {
-                // El descuento no va en la tabla: se muestra en los totales.
                 if (Convert.ToInt32(fila["actividad_id"]) == 0)
                     continue;
 
@@ -91,11 +81,6 @@ namespace Codelex.FacturasCotizaciones
             ImpresionDocumento.imprimir(dueno, "Cotización", cotizacionId, encabezado, lineas, textoTotales);
         }
 
-        /// <summary>
-        /// Arma el texto del cliente: empresa (o contacto) y su RTN o identidad.
-        /// </summary>
-        /// <param name="c">Fila del encabezado de la cotización.</param>
-        /// <returns>Texto del cliente.</returns>
         private static string textoCliente(DataRow c)
         {
             string empresa = ("" + c["nombre_empresa"]).Trim();
@@ -111,11 +96,6 @@ namespace Codelex.FacturasCotizaciones
             return nombre + " (RTN/Identidad: " + rtn + ")";
         }
 
-        /// <summary>
-        /// Da formato dd/MM/yyyy a una fecha de la base.
-        /// </summary>
-        /// <param name="valor">Valor leído de la base.</param>
-        /// <returns>Fecha con formato, o vacío si no hay fecha.</returns>
         private static string fecha(object valor)
         {
             if (valor == DBNull.Value)

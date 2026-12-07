@@ -7,9 +7,6 @@ using System.Windows.Input;
 
 namespace Codelex
 {
-    /// <summary>
-    /// Actividad de la orden en la lista del control de calidad.
-    /// </summary>
     public class ItemControl
     {
         public int ActividadId { get; set; } = 0;
@@ -18,9 +15,6 @@ namespace Codelex
         public string Detalle { get; set; } = "";
     }
 
-    /// <summary>
-    /// Control de calidad de una orden: se revisa cada actividad y solo cuando todas están marcadas se puede completar la orden.
-    /// </summary>
     public partial class ControlCalidad : VentanaCodelex
     {
         GestionOrdenesBD gestionBD = new GestionOrdenesBD();
@@ -28,15 +22,8 @@ namespace Codelex
         DataTable actividades = new DataTable();
         string ordenId = "";
 
-        /// <summary>
-        /// Indica si la orden quedó completada al cerrar el control.
-        /// </summary>
         public bool completada = false;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="ordenId">Identificador de la orden que se va a revisar.</param>
         public ControlCalidad(string ordenId)
         {
             InitializeComponent();
@@ -48,11 +35,6 @@ namespace Codelex
             Loaded += ventanaCargada;
         }
 
-        /// <summary>
-        /// Carga las actividades de la orden cuando termina de abrirse la ventana.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -65,9 +47,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga las actividades de la orden y actualiza el avance.
-        /// </summary>
         private void cargarActividades()
         {
             actividades = gestionBD.listarActividades(ordenId);
@@ -96,9 +75,6 @@ namespace Codelex
             actualizarAvance();
         }
 
-        /// <summary>
-        /// Muestra cuántas actividades van revisadas y activa el botón de aprobar solo si están todas.
-        /// </summary>
         private void actualizarAvance()
         {
             int total = items.Count;
@@ -119,11 +95,6 @@ namespace Codelex
                 lblEstadoControl.Text = "Faltan " + (total - hechas) + " actividades. Mientras falte alguna, la orden sigue en proceso.";
         }
 
-        /// <summary>
-        /// Guarda el cambio cuando se marca o desmarca una actividad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actividadClic(object sender, RoutedEventArgs e)
         {
             CheckBox casilla = (CheckBox)sender;
@@ -147,11 +118,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Pide confirmación y completa la orden con el control de calidad aprobado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void aprobarClic(object sender, RoutedEventArgs e)
         {
             string error = gestionBD.validarControl(actividades, txtNota.Text);

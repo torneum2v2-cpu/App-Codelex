@@ -25,17 +25,14 @@ namespace Codelex
 
         private const string ICONO_GESTION_VEHICULOS = "M8,6 H21 M8,12 H21 M8,18 H21 M3,6 H3.01 M3,12 H3.01 M3,18 H3.01";
 
-        // Nivel mínimo de rol para ver cada sección.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_SECCION = new Dictionary<string, NivelAcceso>
         {
             { "miperfil", NivelAcceso.Medio },
 
-            // Supervisor (medio): sus órdenes y los clientes con los que trabaja.
             { "inicio", NivelAcceso.Medio },
             { "ordenes", NivelAcceso.Medio },
             { "clientes", NivelAcceso.Medio },
 
-            // Administrador (avanzado): todo el sistema.
             { "vehiculos", NivelAcceso.Avanzado },
             { "empleados", NivelAcceso.Avanzado },
             { "inventario", NivelAcceso.Avanzado },
@@ -44,7 +41,6 @@ namespace Codelex
             { "reportes", NivelAcceso.Avanzado }
         };
 
-        // Nivel mínimo de rol para abrir cada módulo.
         private static readonly Dictionary<string, NivelAcceso> NIVEL_POR_DESTINO = new Dictionary<string, NivelAcceso>
         {
             { "MisDatos", NivelAcceso.Medio },
@@ -69,9 +65,6 @@ namespace Codelex
         private DateTime ultimoCierrePerfil = DateTime.MinValue;
         private string seccionActual = "inicio";
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Menu()
         {
             InitializeComponent();
@@ -87,7 +80,6 @@ namespace Codelex
             else
                 txtPopupRol.Text = Sesion.Rol;
 
-            // Sirve para que un clic en el avatar con el panel abierto lo cierre en vez de reabrirlo.
             popupPerfil.Closed += (s, e) => ultimoCierrePerfil = DateTime.Now;
 
             aplicarRol();
@@ -96,43 +88,22 @@ namespace Codelex
             Loaded += async (s, e) => await cargarFoto();
         }
 
-        // ---------- Roles ----------
 
-        /// <summary>
-        /// Devuelve la sección de inicio que corresponde al rol del usuario.
-        /// </summary>
-        /// <returns>Nombre de la sección de inicio.</returns>
         private static string inicioDelRol()
         {
             return "inicio";
         }
 
-        /// <summary>
-        /// Indica si puede seccion.
-        /// </summary>
-        /// <param name="clave">Función que obtiene la clave de cada fila.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private static bool puedeSeccion(string clave)
         {
             return NIVEL_POR_SECCION.TryGetValue(clave, out NivelAcceso minimo) && Sesion.permite(minimo);
         }
 
-        /// <summary>
-        /// Indica si puede destino.
-        /// </summary>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private static bool puedeDestino(string destino)
         {
             return NIVEL_POR_DESTINO.TryGetValue(destino, out NivelAcceso minimo) && Sesion.permite(minimo);
         }
 
-        /// <summary>
-        /// Indica si puede abrir.
-        /// </summary>
-        /// <param name="seccionActual">Seccion actual.</param>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private static bool puedeAbrir(string seccionActual, string destino)
         {
             if (seccionActual == "inicio")
@@ -141,10 +112,6 @@ namespace Codelex
             return puedeDestino(destino);
         }
 
-        // Oculta del menú lateral las secciones que el rol no puede usar.
-        /// <summary>
-        /// Aplica rol.
-        /// </summary>
         private void aplicarRol()
         {
             foreach (RadioButton boton in panelNav.Children)
@@ -154,15 +121,8 @@ namespace Codelex
                     boton.Visibility = Visibility.Collapsed;
         }
 
-        // ---------- Ventana ----------
 
-        // ---------- Perfil y foto ----------
 
-        /// <summary>
-        /// Atiende el clic de perfil.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void perfilClic(object sender, RoutedEventArgs e)
         {
             if ((DateTime.Now - ultimoCierrePerfil).TotalMilliseconds < 250)
@@ -171,22 +131,12 @@ namespace Codelex
             popupPerfil.IsOpen = true;
         }
 
-        /// <summary>
-        /// Atiende el clic de mi perfil.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void miPerfilClic(object sender, RoutedEventArgs e)
         {
             popupPerfil.IsOpen = false;
             mostrarSeccion("miperfil");
         }
 
-        /// <summary>
-        /// Atiende el clic de cerrar sesión.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cerrarSesionClic(object sender, RoutedEventArgs e)
         {
             popupPerfil.IsOpen = false;
@@ -200,9 +150,6 @@ namespace Codelex
             Close();
         }
 
-        /// <summary>
-        /// Carga foto.
-        /// </summary>
         private async Task cargarFoto()
         {
             if (Sesion.UsuarioId == 0)
@@ -219,15 +166,9 @@ namespace Codelex
             }
             catch
             {
-                // Si no se puede leer la foto, se quedan las iniciales.
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de cambiar foto.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private async void cambiarFotoClic(object sender, RoutedEventArgs e)
         {
             popupPerfil.IsOpen = false;
@@ -253,11 +194,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de quitar foto.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private async void quitarFotoClic(object sender, RoutedEventArgs e)
         {
             popupPerfil.IsOpen = false;
@@ -274,11 +210,6 @@ namespace Codelex
             }
         }
 
-        // foto = null deja las iniciales con el degradado.
-        /// <summary>
-        /// Pinta avatar.
-        /// </summary>
-        /// <param name="foto">Bytes de la foto.</param>
         private void pintarAvatar(ImageSource? foto)
         {
             if (foto == null)
@@ -299,24 +230,13 @@ namespace Codelex
             btnQuitarFoto.Visibility = Visibility.Visible;
         }
 
-        // ---------- Navegación ----------
 
-        /// <summary>
-        /// Atiende el clic de nav.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void navClic(object sender, RoutedEventArgs e)
         {
             RadioButton boton = (RadioButton)sender;
             mostrarSeccion("" + boton.Tag);
         }
 
-        /// <summary>
-        /// Atiende el clic de opcion.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void opcionClic(object sender, RoutedEventArgs e)
         {
             Button boton = (Button)sender;
@@ -328,32 +248,18 @@ namespace Codelex
                 abrirDestino(destino);
         }
 
-        // Marca el botón de la barra lateral; si la sección no está en la barra (Mi perfil), no marca ninguno.
-        /// <summary>
-        /// Marca boton.
-        /// </summary>
-        /// <param name="clave">Función que obtiene la clave de cada fila.</param>
         private void marcarBoton(string clave)
         {
             foreach (RadioButton boton in panelNav.Children)
                 boton.IsChecked = "" + boton.Tag == clave;
         }
 
-        /// <summary>
-        /// Pone el título y el subtítulo de la sección que se muestra.
-        /// </summary>
-        /// <param name="titulo">Título del cuadro.</param>
-        /// <param name="subtitulo">Subtítulo de la sección.</param>
         private void encabezado(string titulo, string subtitulo)
         {
             txtTitulo.Text = titulo;
             txtSubtitulo.Text = subtitulo;
         }
 
-        /// <summary>
-        /// Muestra seccion.
-        /// </summary>
-        /// <param name="clave">Función que obtiene la clave de cada fila.</param>
         private void mostrarSeccion(string clave)
         {
             if (Sesion.Nivel == NivelAcceso.SinRol)
@@ -434,26 +340,16 @@ namespace Codelex
                 opciones.Add(new OpcionMenu("Gestión de usuarios", "Administra las cuentas de acceso al sistema.", ICONO_USUARIOS, "Usuarios"));
             }
 
-            // Solo se muestran las opciones que el rol puede usar.
             opciones.RemoveAll(o => !puedeAbrir(clave, o.Destino));
 
             listaOpciones.ItemsSource = opciones;
         }
 
-        /// <summary>
-        /// Vuelve a mostrar el menú cuando se cierra un módulo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void moduloCerrado(object sender, EventArgs e)
         {
             Show();
         }
 
-        /// <summary>
-        /// Abre modulo.
-        /// </summary>
-        /// <param name="ventana">Ventana a usar.</param>
         private void abrirModulo(Window ventana)
         {
             ventana.Closed += moduloCerrado;
@@ -461,13 +357,8 @@ namespace Codelex
             ventana.Show();
         }
 
-        /// <summary>
-        /// Abre destino.
-        /// </summary>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
         private void abrirDestino(string destino)
         {
-            // Segunda barrera: aunque alguien llegue aquí, se vuelve a comprobar el rol.
             if (!puedeDestino(destino))
             {
                 MensajeCodelex.mostrar(this, "Acceso denegado", "Tu rol no tiene permiso para abrir este módulo.", false);
@@ -514,13 +405,6 @@ namespace Codelex
         public string Icono { get; set; }
         public string Destino { get; set; }
 
-        /// <summary>
-        /// Crea el objeto con sus valores iniciales.
-        /// </summary>
-        /// <param name="titulo">Título del cuadro.</param>
-        /// <param name="descripcion">Descripción.</param>
-        /// <param name="icono">Icono.</param>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
         public OpcionMenu(string titulo, string descripcion, string icono, string destino)
         {
             Titulo = titulo;

@@ -14,10 +14,6 @@ namespace Codelex
 
         public DataRowView? cotizacionElegida = null;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
         public SeleccionarCotizacion(string rtn)
         {
             InitializeComponent();
@@ -25,12 +21,6 @@ namespace Codelex
             rtnCliente = rtn;
         }
 
-        /// <summary>
-        /// Abre el cuadro de cotizaciones y devuelve la que se eligió, o null si se cancela.
-        /// </summary>
-        /// <param name="dueno">Ventana dueña del cuadro.</param>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <returns>Fila de la cotización elegida, o null si se canceló.</returns>
         public static DataRow? elegir(Window dueno, string rtn)
         {
             SeleccionarCotizacion ventana = new SeleccionarCotizacion(rtn);
@@ -42,20 +32,12 @@ namespace Codelex
             return null;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             cargarCotizaciones();
             txtBuscar.Focus();
         }
 
-        /// <summary>
-        /// Carga cotizaciones.
-        /// </summary>
         private void cargarCotizaciones()
         {
             try
@@ -70,9 +52,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Confirma la cotización seleccionada y cierra el cuadro.
-        /// </summary>
         private void elegir()
         {
             if (faltaSeleccion(dgCotizaciones.SelectedItem == null, "una cotización"))
@@ -91,11 +70,6 @@ namespace Codelex
             DialogResult = true;
         }
 
-        /// <summary>
-        /// Imprime la cotización seleccionada (o la guarda como PDF), esté disponible o no.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void imprimirClic(object sender, RoutedEventArgs e)
         {
             if (dgCotizaciones.SelectedItem == null)
@@ -116,11 +90,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de agregar cotización.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarCotizacionClic(object sender, RoutedEventArgs e)
         {
             Cotizacion ventana = new Cotizacion();
@@ -130,52 +99,27 @@ namespace Codelex
             cargarCotizaciones();
         }
 
-        /// <summary>
-        /// Busca con el texto escrito.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarClic(object sender, RoutedEventArgs e)
         {
             cargarCotizaciones();
         }
 
-        /// <summary>
-        /// Ejecuta la búsqueda al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarTeclaPresionada(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
                 cargarCotizaciones();
         }
 
-        /// <summary>
-        /// Confirma el elemento seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void seleccionarClic(object sender, RoutedEventArgs e)
         {
             elegir();
         }
 
-        /// <summary>
-        /// Atiende el doble clic en cotizaciones.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cotizacionesDobleClic(object sender, MouseButtonEventArgs e)
         {
             elegir();
         }
 
-        /// <summary>
-        /// Cancela lo que se está haciendo y cierra o limpia el formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarClic(object sender, RoutedEventArgs e)
         {
             DialogResult = false;

@@ -14,9 +14,6 @@ namespace Codelex
         bool empleadoActualActivo = true;
 
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Empleados()
         {
             InitializeComponent();
@@ -24,11 +21,6 @@ namespace Codelex
             Height = Math.Min(Height, SystemParameters.WorkArea.Height - 10);
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -44,9 +36,6 @@ namespace Codelex
             cargarEmpleados();
         }
 
-        /// <summary>
-        /// Carga empleados.
-        /// </summary>
         private void cargarEmpleados()
         {
             try
@@ -60,10 +49,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga en formulario.
-        /// </summary>
-        /// <param name="id">Identificador.</param>
         private void cargarEnFormulario(int id)
         {
             try
@@ -103,11 +88,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el cambio de cargo: muestra con qué rol entra el usuario de ese empleado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cargoSeleccionCambiado(object sender, SelectionChangedEventArgs e)
         {
             if (cmbCargo.SelectedItem == null)
@@ -117,9 +97,6 @@ namespace Codelex
             lblRolCargo.Text = "Con este cargo el usuario entra como: " + fila["nombre_rol"];
         }
 
-        /// <summary>
-        /// Limpia formulario.
-        /// </summary>
         private void limpiarFormulario()
         {
             lblRolCargo.Text = "El cargo define a qué puede entrar el usuario de este empleado.";
@@ -138,9 +115,6 @@ namespace Codelex
             cmbCargo.Focus();
         }
 
-        /// <summary>
-        /// Actualiza botones.
-        /// </summary>
         private void actualizarBotones()
         {
             if (empleadoActual == 0)
@@ -174,10 +148,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Obtiene el identificador del cargo elegido.
-        /// </summary>
-        /// <returns>Identificador del cargo elegido, o 0 si no hay.</returns>
         private int cargoSeleccionado()
         {
             if (cmbCargo.SelectedValue == null)
@@ -186,22 +156,12 @@ namespace Codelex
             return Convert.ToInt32(cmbCargo.SelectedValue);
         }
 
-        /// <summary>
-        /// Limpia el formulario para registrar uno nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoClic(object sender, RoutedEventArgs e)
         {
             dgEmpleados.SelectedItem = null;
             limpiarFormulario();
         }
 
-        /// <summary>
-        /// Valida y guarda el registro nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void crearClic(object sender, RoutedEventArgs e)
         {
             try
@@ -227,11 +187,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Valida y guarda los cambios del registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actualizarClic(object sender, RoutedEventArgs e)
         {
             if (empleadoActual == 0)
@@ -256,11 +211,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Activa o desactiva el registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarEstadoClic(object sender, RoutedEventArgs e)
         {
             if (empleadoActual == 0)
@@ -298,11 +248,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de ver reporte.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void verReporteClic(object sender, RoutedEventArgs e)
         {
             if (faltaSeleccion(empleadoActual == 0, "un empleado"))
@@ -311,11 +256,6 @@ namespace Codelex
             abrirReporte(empleadoActual);
         }
 
-        /// <summary>
-        /// Atiende el clic de empleados.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void empleadosClic(object sender, MouseButtonEventArgs e)
         {
             if (dgEmpleados.SelectedItem == null)
@@ -325,11 +265,6 @@ namespace Codelex
             cargarEnFormulario(Convert.ToInt32(fila["empleado_id"]));
         }
 
-        /// <summary>
-        /// Atiende el doble clic en empleados.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void empleadosDobleClic(object sender, MouseButtonEventArgs e)
         {
             if (dgEmpleados.SelectedItem == null)
@@ -339,10 +274,6 @@ namespace Codelex
             abrirReporte(Convert.ToInt32(fila["empleado_id"]));
         }
 
-        /// <summary>
-        /// Abre reporte.
-        /// </summary>
-        /// <param name="id">Identificador.</param>
         private void abrirReporte(int id)
         {
             EmpleadoReporte reporte = new EmpleadoReporte(id);
@@ -350,48 +281,26 @@ namespace Codelex
             reporte.ShowDialog();
         }
 
-        /// <summary>
-        /// Atiende el clic de por nombre.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porNombreClic(object sender, RoutedEventArgs e)
         {
             buscar("NOMBRE");
         }
 
-        /// <summary>
-        /// Atiende el clic de por identidad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porIdentidadClic(object sender, RoutedEventArgs e)
         {
             buscar("IDENTIDAD");
         }
 
-        /// <summary>
-        /// Atiende el clic de por cargo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porCargoClic(object sender, RoutedEventArgs e)
         {
             buscar("CARGO");
         }
 
-        /// <summary>
-        /// Cuadro donde se escribe lo que se busca.
-        /// </summary>
-        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
         protected override TextBox cuadroBusqueda()
         {
             return txtBuscar;
         }
 
-        /// <summary>
-        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
-        /// </summary>
         protected override void cargarRegistros()
         {
             cargarEmpleados();

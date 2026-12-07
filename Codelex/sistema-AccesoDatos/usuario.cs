@@ -22,28 +22,12 @@ namespace Codelex.AccesoDatos
         public byte[] LlaveId { get; set; } = new byte[0];
         public byte[] LlavePublica { get; set; } = new byte[0];
 
-        /// <summary>
-        /// Mensaje que explica por qué no se pudo iniciar sesión (usuario o contraseña mala, cuenta bloqueada o desactivada).
-        /// </summary>
         public string MensajeLogin { get; private set; } = "";
 
-        /// <summary>
-        /// Indica que la contraseña es temporal y hay que cambiarla antes de entrar al sistema.
-        /// </summary>
         public bool DebeCambiarContrasena { get; private set; }
 
-        /// <summary>
-        /// Correo del empleado (sirve para cambiar la contraseña temporal).
-        /// </summary>
         public string CorreoEmpleado { get; private set; } = "";
 
-        /// <summary>
-        /// Valida login: usuario y contraseña correctos, cuenta activa y sin bloqueo. Cada contraseña mala suma un intento;
-        /// al tercero la cuenta se bloquea 15 minutos.
-        /// </summary>
-        /// <param name="usuario">Nombre de usuario.</param>
-        /// <param name="password">Password.</param>
-        /// <returns>true si todo es válido; false si hay algun problema (el motivo queda en MensajeLogin).</returns>
         public bool validarLogin(string usuario, string password)
         {
             MensajeLogin = "Usuario o contraseña incorrectos. Revisa los datos e inténtalo de nuevo.";
@@ -78,7 +62,6 @@ namespace Codelex.AccesoDatos
                 return false;
             }
 
-            // Solo entran los cargos con rol (Administrador y Supervisor); los operarios son empleados sin acceso.
             if (("" + fila["rol"]).Trim() == "")
             {
                 MensajeLogin = "Tu cargo no tiene acceso al sistema. Comunícate con el administrador.";
@@ -110,10 +93,6 @@ namespace Codelex.AccesoDatos
             return true;
         }
 
-        /// <summary>
-        /// Suma un intento fallido al usuario; si llega a 3, la cuenta queda bloqueada 15 minutos.
-        /// </summary>
-        /// <param name="usuario">Nombre de usuario.</param>
         private void registrarIntentoFallido(string usuario)
         {
             SqlCommand comando = procedimiento("sp_RegistrarIntentoFallido");
@@ -124,10 +103,6 @@ namespace Codelex.AccesoDatos
                 MensajeLogin = "Demasiados intentos fallidos. La cuenta quedó bloqueada por 15 minutos.";
         }
 
-        /// <summary>
-        /// Borra los intentos fallidos del usuario después de entrar bien.
-        /// </summary>
-        /// <param name="usuario">Nombre de usuario.</param>
         private void limpiarIntentos(string usuario)
         {
             SqlCommand comando = procedimiento("sp_LimpiarIntentosLogin");
@@ -137,11 +112,6 @@ namespace Codelex.AccesoDatos
             ejecutar(comando, out mensajeIgnorado);
         }
 
-        /// <summary>
-        /// Cambia una contraseña antigua en texto plano por su hash (se hace al iniciar sesión).
-        /// </summary>
-        /// <param name="usuarioId">Id del usuario.</param>
-        /// <param name="password">Contraseña que escribió el usuario.</param>
         private void guardarHash(int usuarioId, string password)
         {
             SqlCommand comando = procedimiento("sp_CambiarContrasena");
@@ -152,11 +122,6 @@ namespace Codelex.AccesoDatos
             ejecutar(comando, out mensajeIgnorado);
         }
 
-        /// <summary>
-        /// Registra llave.
-        /// </summary>
-        /// <param name="ventana">Ventana a usar.</param>
-        /// <returns>Resultado de tipo Task.</returns>
         public async Task<string> registrarLlave(IntPtr ventana)
         {
             RelyingPartyInformation sitio = new RelyingPartyInformation()
@@ -202,11 +167,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Verifica llave.
-        /// </summary>
-        /// <param name="ventana">Ventana a usar.</param>
-        /// <returns>Resultado de tipo Task.</returns>
         public async Task<string> verificarLlave(IntPtr ventana)
         {
             List<PublicKeyCredentialDescriptor> permitidas = new List<PublicKeyCredentialDescriptor>();
@@ -233,12 +193,6 @@ namespace Codelex.AccesoDatos
             return comprobarInicio(respuesta, reto);
         }
 
-        /// <summary>
-        /// Comprueba registro.
-        /// </summary>
-        /// <param name="respuesta">Respuesta.</param>
-        /// <param name="reto">Reto.</param>
-        /// <returns>Texto resultante.</returns>
         private string comprobarRegistro(AttestationPublicKeyCredential respuesta, byte[] reto)
         {
             AuthenticatorData? datos = leerDatosRegistro(respuesta);
@@ -259,11 +213,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Lee datos registro.
-        /// </summary>
-        /// <param name="respuesta">Respuesta.</param>
-        /// <returns>Resultado de tipo AuthenticatorData.</returns>
         private AuthenticatorData? leerDatosRegistro(AttestationPublicKeyCredential respuesta)
         {
             if (respuesta.Response == null)
@@ -290,12 +239,6 @@ namespace Codelex.AccesoDatos
             return null;
         }
 
-        /// <summary>
-        /// Comprueba inicio.
-        /// </summary>
-        /// <param name="respuesta">Respuesta.</param>
-        /// <param name="reto">Reto.</param>
-        /// <returns>Texto resultante.</returns>
         private string comprobarInicio(AssertionPublicKeyCredential respuesta, byte[] reto)
         {
             AuthenticatorAssertionResponse? datos = respuesta.Response;
@@ -322,14 +265,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Comprueba datos.
-        /// </summary>
-        /// <param name="datos">Datos a usar.</param>
-        /// <param name="json">Json.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="reto">Reto.</param>
-        /// <returns>Texto resultante.</returns>
         private string comprobarDatos(AuthenticatorData datos, string? json, string tipo, byte[] reto)
         {
             if (json == null || datos.RelyingPartyIdHash == null)
@@ -349,10 +284,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Pide teléfono.
-        /// </summary>
-        /// <returns>Resultado de tipo .</returns>
         private string[]? pedirTelefono()
         {
             if (WebAuthnApi.IsPublicKeyCredentialHintSupported)
@@ -361,13 +292,6 @@ namespace Codelex.AccesoDatos
             return null;
         }
 
-        /// <summary>
-        /// Guarda llave.
-        /// </summary>
-        /// <param name="llaveId">Identificador de llave.</param>
-        /// <param name="llavePublica">Llave publica.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private bool guardarLlave(byte[] llaveId, byte[] llavePublica, out string mensaje)
         {
             SqlCommand comando = procedimiento("sp_GuardarPasskey");
@@ -384,12 +308,6 @@ namespace Codelex.AccesoDatos
             return true;
         }
 
-        /// <summary>
-        /// Valida contras.
-        /// </summary>
-        /// <param name="contra">Contra.</param>
-        /// <param name="contra2">Contra 2.</param>
-        /// <returns>Texto resultante.</returns>
         public string validarContras(string contra, string contra2)
         {
             if (contra != contra2)
@@ -398,14 +316,6 @@ namespace Codelex.AccesoDatos
             return validarContrasena(contra, "");
         }
 
-        /// <summary>
-        /// Cambia contraseña.
-        /// </summary>
-        /// <param name="correo">Correo electrónico.</param>
-        /// <param name="contra">Contra.</param>
-        /// <param name="contra2">Contra 2.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool cambiarContrasena(string correo, string contra, string contra2, out string mensaje)
         {
             mensaje = validarContras(contra, contra2);

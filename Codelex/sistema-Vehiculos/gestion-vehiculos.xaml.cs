@@ -15,29 +15,18 @@ namespace Codelex
         bool vehiculoActualActivo = true;
 
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public GestionVehiculos()
         {
             InitializeComponent();
             tituloMensajes = "Vehículos";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
             cargarVehiculos();
         }
 
-        /// <summary>
-        /// Carga vehículos.
-        /// </summary>
         private void cargarVehiculos()
         {
             try
@@ -51,10 +40,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga en formulario.
-        /// </summary>
-        /// <param name="vehiculoId">Identificador de vehículo.</param>
         private void cargarEnFormulario(int vehiculoId)
         {
             try
@@ -85,9 +70,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Limpia formulario.
-        /// </summary>
         private void limpiarFormulario()
         {
             vehiculoActual = 0;
@@ -103,9 +85,6 @@ namespace Codelex
             txtBuscar.Focus();
         }
 
-        /// <summary>
-        /// Actualiza botones.
-        /// </summary>
         private void actualizarBotones()
         {
             bool haySeleccion = vehiculoActual > 0;
@@ -139,22 +118,12 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Impide escribir caracteres que no se permiten en una placa.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void soloPlaca(object sender, TextCompositionEventArgs e)
         {
             if (!vehiculoBD.caracteresDePlaca(e.Text))
                 e.Handled = true;
         }
 
-        /// <summary>
-        /// Atiende el clic de registrar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void registrarClic(object sender, RoutedEventArgs e)
         {
             RegistrarVehiculo ventana = new RegistrarVehiculo();
@@ -164,21 +133,11 @@ namespace Codelex
             cargarVehiculos();
         }
 
-        /// <summary>
-        /// Limpia los datos del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void limpiarClic(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
         }
 
-        /// <summary>
-        /// Valida y guarda los cambios del registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actualizarClic(object sender, RoutedEventArgs e)
         {
             if (vehiculoActual == 0)
@@ -206,11 +165,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Activa o desactiva el registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarEstadoClic(object sender, RoutedEventArgs e)
         {
             if (vehiculoActual == 0)
@@ -247,11 +201,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de vehículos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void vehiculosClic(object sender, MouseButtonEventArgs e)
         {
             if (dgVehiculos.SelectedItem == null)
@@ -263,37 +212,22 @@ namespace Codelex
             cargarEnFormulario(vehiculoId);
         }
 
-        /// <summary>
-        /// Busca texto.
-        /// </summary>
         private void buscarTexto()
         {
             textoBusqueda = txtBuscar.Text.Trim();
             cargarVehiculos();
         }
 
-        /// <summary>
-        /// Busca con el texto escrito.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarClic(object sender, RoutedEventArgs e)
         {
             buscarTexto();
         }
 
-        /// <summary>
-        /// Cuadro donde se escribe lo que se busca.
-        /// </summary>
-        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
         protected override TextBox cuadroBusqueda()
         {
             return txtBuscar;
         }
 
-        /// <summary>
-        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
-        /// </summary>
         protected override void cargarRegistros()
         {
             cargarVehiculos();

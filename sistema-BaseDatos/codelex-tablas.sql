@@ -12,11 +12,9 @@ BEGIN
 END
 GO
 
--- Necesario para el indice filtrado de FACTURAS (SSMS y la aplicacion ya lo traen activado)
 SET QUOTED_IDENTIFIER ON;
 GO
 
--- Tablas
 
 IF OBJECT_ID('cargos') IS NULL
 CREATE TABLE cargos
@@ -48,7 +46,6 @@ CREATE TABLE roles
 )
 GO
 
--- Cada cargo tiene un rol: el rol del usuario sale del cargo de su empleado
 IF COL_LENGTH('cargos', 'rol_id') IS NULL
 	ALTER TABLE cargos
 	ADD rol_id INT NULL
@@ -299,7 +296,6 @@ CREATE TABLE orden_actividades
 )
 GO
 
--- Control de calidad: quién marcó cada actividad y cuándo, y quién aprobó la orden y cuándo
 IF COL_LENGTH('orden_actividades', 'usuario_id') IS NULL
 	ALTER TABLE orden_actividades
 	ADD usuario_id INT NULL
@@ -350,7 +346,6 @@ CREATE TABLE facturas
 )
 GO
 
--- Una orden solo puede tener una factura vigente (si se anula, se puede facturar de nuevo)
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_FACTURAS_orden' AND object_id = OBJECT_ID('facturas'))
 	CREATE UNIQUE INDEX UX_FACTURAS_orden ON facturas(orden_id) WHERE estado_pago <> 'Anulada';
 GO
@@ -540,7 +535,6 @@ IF OBJECT_ID('FK_COTIZACION_DETALLE_ACTIVIDADES') IS NULL
 	ADD CONSTRAINT FK_COTIZACION_DETALLE_ACTIVIDADES FOREIGN KEY (actividad_id) REFERENCES actividades(actividad_id);
 GO
 
--- Usuario que hizo la cotizacion: el supervisor solo ve las suyas (las anteriores quedan sin usuario y solo las ve el administrador).
 IF COL_LENGTH('cotizaciones', 'usuario_id') IS NULL
 	ALTER TABLE cotizaciones ADD usuario_id INT NULL;
 GO
@@ -568,7 +562,6 @@ IF COL_LENGTH('abonos', 'concepto') IS NULL
 		CONSTRAINT DF_ABONOS_concepto DEFAULT 'Abono';
 GO
 
--- Un abono mal registrado se puede deshacer (queda anulado con su motivo, no se borra)
 IF COL_LENGTH('abonos', 'anulado') IS NULL
 	ALTER TABLE abonos
 	ADD anulado BIT NOT NULL
@@ -583,7 +576,6 @@ IF COL_LENGTH('abonos', 'fecha_anulacion') IS NULL
 	ALTER TABLE abonos ADD fecha_anulacion DATE NULL;
 GO
 
--- A qué cuotas se aplicó cada abono (sirve para poder deshacerlo)
 IF OBJECT_ID('abono_cuotas') IS NULL
 CREATE TABLE abono_cuotas
 (
@@ -630,7 +622,6 @@ IF OBJECT_ID('CK_CLIENTES_tipoIdentificacion') IS NULL
 	ADD CONSTRAINT CK_CLIENTES_tipoIdentificacion CHECK (tipo_identificacion IN ('RTN', 'Identidad'));
 GO
 
--- Los numeros de identidad y RTN se guardan sin guiones ni espacios (corrige datos viejos)
 UPDATE cotizaciones
 SET identificacion_cliente = REPLACE(REPLACE(identificacion_cliente, '-', ''), ' ', '')
 WHERE identificacion_cliente LIKE '%[- ]%';
@@ -675,7 +666,6 @@ BEGIN
 END
 GO
 
--- Tipos de tabla que usan los procedimientos
 
 IF TYPE_ID('dbo.tipo_lista_empleados') IS NULL
 	CREATE TYPE dbo.tipo_lista_empleados AS TABLE (empleado_id INT NOT NULL PRIMARY KEY);
@@ -769,7 +759,6 @@ IF TYPE_ID('dbo.tipo_asistencia_importar') IS NULL
 	);
 GO
 
--- Índices para que las búsquedas y los reportes sigan rápidos cuando haya muchos datos
 
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_cliente' AND object_id = OBJECT_ID('ordenes'))
 	CREATE INDEX IX_ORDENES_cliente ON ordenes(identificacion_cliente);
@@ -783,14 +772,12 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_ORDENES_cotizacion' AN
 	CREATE INDEX IX_ORDENES_cotizacion ON ordenes(cotizacion_id);
 GO
 
--- Una cotizacion solo puede dar una orden (si ya hay datos repetidos, no se crea para no fallar).
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'UX_ORDENES_cotizacion' AND object_id = OBJECT_ID('ordenes'))
    AND NOT EXISTS (SELECT cotizacion_id FROM ordenes WHERE cotizacion_id IS NOT NULL
 				   GROUP BY cotizacion_id HAVING COUNT(1) > 1)
 	CREATE UNIQUE INDEX UX_ORDENES_cotizacion ON ordenes(cotizacion_id) WHERE cotizacion_id IS NOT NULL;
 GO
 
--- La conformidad se evalua al completar la orden: las que no estan completadas quedan "Sin evaluar".
 UPDATE o
 SET o.conformidad_cliente = NULL
 FROM ordenes o
@@ -910,7 +897,6 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_COMPRAS_EQUIPOS_equipo
 	CREATE INDEX IX_COMPRAS_EQUIPOS_equipo ON compras_equipos(equipo_id);
 GO
 
--- Datos iniciales
 
 INSERT INTO formas_pago (nombre_forma_pago)
 SELECT v.nombre
@@ -928,8 +914,6 @@ IF NOT EXISTS (SELECT 1 FROM cargos)
 	INSERT INTO cargos (nombre_cargo) VALUES ('Administrador'), ('Operario'), ('Supervisor');
 GO
 
--- Rol de cada cargo: Administrador = Avanzado, Supervisor = Medio.
--- El cargo Operario (y cualquier otro) no tiene rol: son empleados que no entran al sistema.
 UPDATE c
 SET c.rol_id = r.rol_id
 FROM cargos c
@@ -938,7 +922,6 @@ INNER JOIN roles r ON r.nombre_rol = CASE c.nombre_cargo WHEN 'Administrador' TH
 WHERE c.rol_id IS NULL;
 GO
 
--- Se retira el rol "Usuario Básico" (el de los operarios): las cuentas que lo tenían quedan sin rol y desactivadas.
 IF EXISTS (SELECT 1 FROM roles WHERE nombre_rol = 'Usuario Básico')
 BEGIN
 	DECLARE @rol_basico INT = (SELECT rol_id FROM roles WHERE nombre_rol = 'Usuario Básico');
@@ -949,7 +932,6 @@ BEGIN
 END
 GO
 
--- Los usuarios que ya existen toman el rol de su cargo
 UPDATE u
 SET u.rol_id = c.rol_id
 FROM usuarios u
@@ -958,8 +940,6 @@ INNER JOIN cargos c ON c.cargo_id = e.cargo_id
 WHERE c.rol_id IS NOT NULL AND ISNULL(u.rol_id, 0) <> c.rol_id;
 GO
 
--- Usuario inicial: si la base no tiene ningún usuario se crea el administrador "admin".
--- Su contraseña temporal es Codelex2026 y el programa le pide cambiarla la primera vez que entra.
 IF NOT EXISTS (SELECT 1 FROM usuarios)
 BEGIN
 	DECLARE @cargo_admin INT = (SELECT TOP 1 cargo_id FROM cargos WHERE nombre_cargo = 'Administrador');
@@ -979,7 +959,6 @@ BEGIN
 END
 GO
 
--- Las placas se guardan en mayúsculas y sin guion ni espacios (HAB1234)
 UPDATE v
 SET v.placa = UPPER(REPLACE(REPLACE(v.placa, '-', ''), ' ', ''))
 FROM vehiculos v
@@ -1155,7 +1134,6 @@ SELECT a.descripcion, NULL, NULL, a.unidad, a.rendimiento
 FROM @act a
 WHERE NOT EXISTS (SELECT 1 FROM actividades x WHERE x.descripcion = a.descripcion);
 
--- Solo la primera vez: después cada servicio se arma desde la pantalla Servicios y actividades.
 IF NOT EXISTS (SELECT 1 FROM servicio_actividades)
 	INSERT INTO servicio_actividades (servicio_id, actividad_id)
 	SELECT sv.servicio_id, x.actividad_id
@@ -1229,7 +1207,6 @@ INNER JOIN actividades x ON x.descripcion = a.actividad
 WHERE NOT EXISTS (SELECT 1 FROM actividad_equipos y WHERE y.actividad_id = x.actividad_id);
 GO
 
--- Unidades de medida para las actividades (se pueden agregar más desde la pantalla de actividades)
 INSERT INTO unidades_medida (nombre_unidad)
 SELECT v.nombre
 FROM (VALUES ('m²'), ('metro lineal'), ('unidad'), ('hora'), ('baños'), ('escritorios'), ('equipos'), ('muebles'), ('salas'), ('papeleras'), ('tanques')) v(nombre)

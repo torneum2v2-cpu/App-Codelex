@@ -8,15 +8,6 @@ namespace Codelex.AccesoDatos
         public string[] tipos = { "Oficina", "Edificio", "Casa", "Local comercial", "Bodega",
                                   "Clínica / Hospital", "Centro educativo", "Industria", "Otro" };
 
-        /// <summary>
-        /// Inserta locación.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="direccion">Dirección.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool insertarLocacion(string rtn, string nombre, string tipo, string direccion, out string mensaje)
         {
             mensaje = validarLocacion(0, rtn, nombre, tipo, direccion);
@@ -36,16 +27,6 @@ namespace Codelex.AccesoDatos
             return ejecutar(comando, out mensaje);
         }
 
-        /// <summary>
-        /// Actualiza los datos de una locación.
-        /// </summary>
-        /// <param name="locacionId">Identificador de la locación.</param>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="direccion">Dirección.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool actualizarLocacion(int locacionId, string rtn, string nombre, string tipo, string direccion, out string mensaje)
         {
             mensaje = validarLocacion(locacionId, rtn, nombre, tipo, direccion);
@@ -62,13 +43,6 @@ namespace Codelex.AccesoDatos
             return ejecutar(comando, out mensaje);
         }
 
-        /// <summary>
-        /// Activa o desactiva una locación.
-        /// </summary>
-        /// <param name="locacionId">Identificador de la locación.</param>
-        /// <param name="activa">true para activarla; false para desactivarla.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool cambiarEstadoLocacion(int locacionId, bool activa, out string mensaje)
         {
             SqlCommand comando = procedimiento("sp_CambiarEstadoLocacion");
@@ -78,11 +52,6 @@ namespace Codelex.AccesoDatos
             return ejecutar(comando, out mensaje);
         }
 
-        /// <summary>
-        /// Lista todas las locaciones de un cliente, activas e inactivas.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <returns>Tabla con las locaciones del cliente.</returns>
         public DataTable locacionesDeCliente(string rtn)
         {
             SqlCommand comando = procedimiento("sp_BuscarLocaciones");
@@ -91,15 +60,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Valida locación.
-        /// </summary>
-        /// <param name="locacionId">Identificador de la locación que se edita (0 si es nueva).</param>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="direccion">Dirección.</param>
-        /// <returns>Texto resultante.</returns>
         private string validarLocacion(int locacionId, string rtn, string nombre, string tipo, string direccion)
         {
             if (rtn.Trim() == "")

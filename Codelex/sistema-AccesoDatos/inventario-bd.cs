@@ -6,12 +6,6 @@ namespace Codelex.AccesoDatos
 {
     class InventarioBD : BaseDatos
     {
-        /// <summary>
-        /// Busca inventario.
-        /// </summary>
-        /// <param name="texto">Texto a usar.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable buscarInventario(string texto, string tipo)
         {
             SqlCommand comando = procedimiento("sp_BuscarInventario");
@@ -20,11 +14,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Lista productos.
-        /// </summary>
-        /// <param name="texto">Texto a usar.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarProductos(string texto)
         {
             SqlCommand comando = procedimiento("sp_ListarProductosInventario");
@@ -32,11 +21,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Lista equipos.
-        /// </summary>
-        /// <param name="texto">Texto a usar.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarEquipos(string texto)
         {
             SqlCommand comando = procedimiento("sp_ListarEquiposInventario");
@@ -44,33 +28,16 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Lista proveedores.
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarProveedores()
         {
             return consultar(procedimiento("sp_ListarProveedores"));
         }
 
-        /// <summary>
-        /// Lista empleados.
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarEmpleados()
         {
             return consultar(procedimiento("sp_ListarEmpleadosInventario"));
         }
 
-        /// <summary>
-        /// Inserta proveedor.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="telefono">Teléfono.</param>
-        /// <param name="correo">Correo electrónico.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <param name="proveedorId">(salida) Identificador de proveedor.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool insertarProveedor(string nombre, string telefono, string correo, out string mensaje, out int proveedorId)
         {
             proveedorId = 0;
@@ -95,14 +62,6 @@ namespace Codelex.AccesoDatos
             return guardado;
         }
 
-        /// <summary>
-        /// Valida un producto o equipo que se agrega desde una actividad (se guarda junto con la actividad).
-        /// </summary>
-        /// <param name="tipoFijo">"producto" o "equipo".</param>
-        /// <param name="nombre">Nombre escrito.</param>
-        /// <param name="tipo">Tipo de producto (solo productos).</param>
-        /// <param name="cantidadTexto">Cantidad por unidad (solo productos).</param>
-        /// <returns>Texto del error, o texto vacío si es válido.</returns>
         public string validarArticuloDeActividad(string tipoFijo, string nombre, string tipo, string cantidadTexto)
         {
             if (tipoFijo == "producto")
@@ -121,12 +80,6 @@ namespace Codelex.AccesoDatos
             return primerError(requerido(nombre, "El nombre del equipo es obligatorio."), revisarLargo(nombre, "El nombre", 0, 50));
         }
 
-        /// <summary>
-        /// Valida producto.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <returns>Texto resultante.</returns>
         public string validarProducto(string nombre, string tipo)
         {
             nombre = nombre.Trim();
@@ -139,14 +92,6 @@ namespace Codelex.AccesoDatos
             return validarTexto(tipo, "El tipo de producto", 3, 20);
         }
 
-        /// <summary>
-        /// Valida equipo.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="marca">Marca.</param>
-        /// <param name="modelo">Modelo.</param>
-        /// <returns>Texto resultante.</returns>
         public string validarEquipo(string nombre, string tipo, string marca, string modelo)
         {
             nombre = nombre.Trim();
@@ -161,16 +106,8 @@ namespace Codelex.AccesoDatos
                 validarModelo(modelo, "El modelo", 50));
         }
 
-        /// <summary>
-        /// Tipos de ajuste que el usuario puede elegir.
-        /// </summary>
         public string[] tiposAjuste = { "Merma (se dañó o venció)", "Pérdida (se extravió)", "Conteo físico (stock real)" };
 
-        /// <summary>
-        /// Convierte el texto elegido en la pantalla al valor que guarda la base de datos.
-        /// </summary>
-        /// <param name="texto">Texto elegido en la lista de tipos de ajuste.</param>
-        /// <returns>Merma, Perdida, Conteo o texto vacío si no se eligió ninguno.</returns>
         public string valorTipoAjuste(string texto)
         {
             if (texto.StartsWith("Merma"))
@@ -183,15 +120,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Valida los datos de un ajuste de inventario.
-        /// </summary>
-        /// <param name="productoId">Identificador del producto (0 si no se eligió).</param>
-        /// <param name="tipo">Tipo de ajuste elegido (Merma, Perdida o Conteo).</param>
-        /// <param name="cantidadTexto">Cantidad escrita por el usuario.</param>
-        /// <param name="motivo">Motivo del ajuste.</param>
-        /// <param name="cantidad">(salida) Cantidad ya convertida a número.</param>
-        /// <returns>Texto del error, o texto vacío si todo es válido.</returns>
         public string validarAjuste(int productoId, string tipo, string cantidadTexto, string motivo, out int cantidad)
         {
             cantidad = 0;
@@ -217,15 +145,6 @@ namespace Codelex.AccesoDatos
             return validarMotivo(motivo);
         }
 
-        /// <summary>
-        /// Registra un ajuste de inventario (merma, pérdida o conteo físico) de un producto.
-        /// </summary>
-        /// <param name="productoId">Identificador del producto.</param>
-        /// <param name="tipo">Tipo de ajuste elegido (Merma, Perdida o Conteo).</param>
-        /// <param name="cantidadTexto">Cantidad escrita por el usuario.</param>
-        /// <param name="motivo">Motivo del ajuste.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool ajustarInventario(int productoId, string tipo, string cantidadTexto, string motivo, out string mensaje)
         {
             int cantidad;
@@ -242,11 +161,6 @@ namespace Codelex.AccesoDatos
             return ejecutar(comando, out mensaje);
         }
 
-        /// <summary>
-        /// Lista los últimos ajustes de inventario.
-        /// </summary>
-        /// <param name="productoId">Identificador del producto (0 para ver los de todos).</param>
-        /// <returns>Tabla con los ajustes.</returns>
         public DataTable listarAjustes(int productoId)
         {
             SqlCommand comando = procedimiento("sp_ListarAjustesInventario");
@@ -256,10 +170,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Crea lista.
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable crearLista()
         {
             DataTable lista = new DataTable();
@@ -275,17 +185,6 @@ namespace Codelex.AccesoDatos
             return lista;
         }
 
-        /// <summary>
-        /// Agrega producto a lista.
-        /// </summary>
-        /// <param name="lista">Lista de datos.</param>
-        /// <param name="productoId">Identificador de producto.</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="cantidadTexto">Cantidad texto.</param>
-        /// <param name="precioTexto">Precio texto.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool agregarProductoALista(DataTable lista, int productoId, string nombre, string tipo,
                                           string cantidadTexto, string precioTexto, out string mensaje)
         {
@@ -309,18 +208,6 @@ namespace Codelex.AccesoDatos
             return true;
         }
 
-        /// <summary>
-        /// Agrega equipo a lista.
-        /// </summary>
-        /// <param name="lista">Lista de datos.</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="marca">Marca.</param>
-        /// <param name="modelo">Modelo.</param>
-        /// <param name="cantidadTexto">Cantidad texto.</param>
-        /// <param name="precioTexto">Precio texto.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool agregarEquipoALista(DataTable lista, string nombre, string tipo, string marca, string modelo,
                                         string cantidadTexto, string precioTexto, out string mensaje)
         {
@@ -352,11 +239,6 @@ namespace Codelex.AccesoDatos
             return true;
         }
 
-        /// <summary>
-        /// Suma el valor total del inventario.
-        /// </summary>
-        /// <param name="inventario">Tabla de inventario.</param>
-        /// <returns>Valor decimal resultante.</returns>
         public decimal valorTotal(DataTable inventario)
         {
             decimal total = 0;
@@ -370,11 +252,6 @@ namespace Codelex.AccesoDatos
             return total;
         }
 
-        /// <summary>
-        /// Suma las unidades de la lista de inventario.
-        /// </summary>
-        /// <param name="lista">Lista de datos.</param>
-        /// <returns>Número entero resultante.</returns>
         public int totalUnidades(DataTable lista)
         {
             int total = 0;
@@ -387,16 +264,6 @@ namespace Codelex.AccesoDatos
             return total;
         }
 
-        /// <summary>
-        /// Registra ingreso.
-        /// </summary>
-        /// <param name="proveedorId">Identificador de proveedor.</param>
-        /// <param name="empleadoId">Identificador de empleado.</param>
-        /// <param name="factura">Factura.</param>
-        /// <param name="fecha">Fecha.</param>
-        /// <param name="lista">Lista de datos.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool registrarIngreso(int proveedorId, int empleadoId, string factura, DateTime? fecha,
                                      DataTable lista, out string mensaje)
         {
@@ -445,15 +312,6 @@ namespace Codelex.AccesoDatos
             return ejecutar(comando, out mensaje);
         }
 
-        /// <summary>
-        /// Valida ingreso.
-        /// </summary>
-        /// <param name="proveedorId">Identificador de proveedor.</param>
-        /// <param name="empleadoId">Identificador de empleado.</param>
-        /// <param name="factura">Factura.</param>
-        /// <param name="fecha">Fecha.</param>
-        /// <param name="lista">Lista de datos.</param>
-        /// <returns>Texto resultante.</returns>
         private string validarIngreso(int proveedorId, int empleadoId, string factura, DateTime? fecha, DataTable lista)
         {
             if (proveedorId <= 0)
@@ -473,14 +331,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Valida cantidad y precio.
-        /// </summary>
-        /// <param name="cantidadTexto">Cantidad texto.</param>
-        /// <param name="precioTexto">Precio texto.</param>
-        /// <param name="cantidad">(salida) Cantidad.</param>
-        /// <param name="precio">(salida) Precio.</param>
-        /// <returns>Texto resultante.</returns>
         private string validarCantidadYPrecio(string cantidadTexto, string precioTexto, out int cantidad, out decimal precio)
         {
             cantidad = 0;
@@ -502,13 +352,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Valida proveedor.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="telefono">Teléfono.</param>
-        /// <param name="correo">Correo electrónico.</param>
-        /// <returns>Texto resultante.</returns>
         private string validarProveedor(string nombre, string telefono, string correo)
         {
             nombre = nombre.Trim();
@@ -521,13 +364,6 @@ namespace Codelex.AccesoDatos
                 validarCorreo(correo, true, 50));
         }
 
-        /// <summary>
-        /// Agrega tabla.
-        /// </summary>
-        /// <param name="comando">Comando de SQL Server.</param>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="tipo">Tipo de dato.</param>
-        /// <param name="tabla">Tabla de datos.</param>
         private void agregarTabla(SqlCommand comando, string nombre, string tipo, DataTable tabla)
         {
             SqlParameter parametro = comando.Parameters.AddWithValue(nombre, tabla);

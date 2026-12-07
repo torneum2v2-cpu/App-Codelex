@@ -7,17 +7,11 @@ using System.Windows;
 
 namespace Codelex
 {
-    /// <summary>
-    /// Pantalla para cargar la asistencia de los empleados desde un archivo CSV, revisándola fila por fila antes de guardarla.
-    /// </summary>
     public partial class ImportarAsistencia : VentanaCodelex
     {
         AsistenciaBD asistenciaBD = new AsistenciaBD();
         DataTable filas;
 
-        /// <summary>
-        /// Crea la ventana y deja la vista previa vacía.
-        /// </summary>
         public ImportarAsistencia()
         {
             InitializeComponent();
@@ -27,11 +21,6 @@ namespace Codelex
             dgFilas.ItemsSource = filas.DefaultView;
         }
 
-        /// <summary>
-        /// Deja elegir el archivo CSV, lo lee y muestra cada fila con su estado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void elegirArchivoClic(object sender, RoutedEventArgs e)
         {
             OpenFileDialog dialogo = new OpenFileDialog();
@@ -65,9 +54,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Muestra cuántas filas se pueden importar y activa el botón solo si todas están bien.
-        /// </summary>
         private void mostrarResumen()
         {
             int problemas = asistenciaBD.contarProblemas(filas);
@@ -81,11 +67,6 @@ namespace Codelex
             btnImportar.IsEnabled = problemas == 0 && filas.Rows.Count > 0;
         }
 
-        /// <summary>
-        /// Guarda un archivo CSV de ejemplo con el formato que acepta la importación.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarEjemploClic(object sender, RoutedEventArgs e)
         {
             SaveFileDialog dialogo = new SaveFileDialog();
@@ -106,11 +87,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Pide confirmación y guarda en la base de datos todas las filas del archivo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void importarClic(object sender, RoutedEventArgs e)
         {
             string pregunta = "¿Importar " + filas.Rows.Count + " registros de asistencia? Se guardan todos juntos y no se pueden deshacer desde el programa.";

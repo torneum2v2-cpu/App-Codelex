@@ -18,31 +18,18 @@ namespace Codelex
         string rolActual = "";
 
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Usuarios()
         {
             InitializeComponent();
             tituloMensajes = "Usuarios";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
             cargarUsuarios();
         }
 
-        /// <summary>
-        /// Muestra el rol que le toca al empleado según su cargo.
-        /// </summary>
-        /// <param name="rol">Nombre del rol.</param>
-        /// <param name="cargo">Nombre del cargo.</param>
         private void mostrarRol(string rol, string cargo)
         {
             rolActual = rol;
@@ -53,9 +40,6 @@ namespace Codelex
                 txtRol.Text = rol + "  (cargo: " + cargo + ")";
         }
 
-        /// <summary>
-        /// Carga usuarios.
-        /// </summary>
         private void cargarUsuarios()
         {
             try
@@ -69,11 +53,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de usuarios.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void usuariosClic(object sender, MouseButtonEventArgs e)
         {
             if (dgUsuarios.SelectedItem == null)
@@ -82,9 +61,6 @@ namespace Codelex
             cargarUsuario((DataRowView)dgUsuarios.SelectedItem);
         }
 
-        /// <summary>
-        /// Limpia formulario.
-        /// </summary>
         private void limpiarFormulario()
         {
             usuarioActual = 0;
@@ -103,9 +79,6 @@ namespace Codelex
             actualizarBotones();
         }
 
-        /// <summary>
-        /// Actualiza botones.
-        /// </summary>
         private void actualizarBotones()
         {
             bool editando = usuarioActual > 0;
@@ -131,10 +104,6 @@ namespace Codelex
                 txtEstado.Text = "—";
         }
 
-        /// <summary>
-        /// Carga empleado.
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
         private void cargarEmpleado(DataRowView fila)
         {
             usuarioActual = 0;
@@ -164,10 +133,6 @@ namespace Codelex
             actualizarBotones();
         }
 
-        /// <summary>
-        /// Carga usuario.
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
         private void cargarUsuario(DataRowView fila)
         {
             usuarioActual = Convert.ToInt32(fila["usuario_id"]);
@@ -189,12 +154,6 @@ namespace Codelex
             actualizarBotones();
         }
 
-        /// <summary>
-        /// Genera usuario.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <param name="apellido">Apellido.</param>
-        /// <returns>Texto resultante.</returns>
         private string generarUsuario(string nombre, string apellido)
         {
             string primerApellido = apellido.Trim();
@@ -209,11 +168,6 @@ namespace Codelex
             return inicio + soloLetras(primerApellido);
         }
 
-        /// <summary>
-        /// Permite solo letras.
-        /// </summary>
-        /// <param name="texto">Texto a usar.</param>
-        /// <returns>Texto resultante.</returns>
         private string soloLetras(string texto)
         {
             string descompuesto = texto.Normalize(NormalizationForm.FormD);
@@ -231,33 +185,18 @@ namespace Codelex
             return resultado.ToString();
         }
 
-        /// <summary>
-        /// Valida formulario.
-        /// </summary>
-        /// <param name="esNuevo">Es nuevo.</param>
-        /// <returns>Texto resultante.</returns>
         private string validarFormulario(bool esNuevo)
         {
             return usuarioBD.validarFormulario(empleadoActual, txtCorreo.Text, txtUsuario.Text,
                 pbContrasena.Password, pbConfirmar.Password, rolActual, esNuevo);
         }
 
-        /// <summary>
-        /// Limpia el formulario para registrar uno nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoClic(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
             dgUsuarios.SelectedItem = null;
         }
 
-        /// <summary>
-        /// Atiende el clic de buscar empleado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarEmpleadoClic(object sender, RoutedEventArgs e)
         {
             OpcionesElegir opciones = new OpcionesElegir();
@@ -280,11 +219,6 @@ namespace Codelex
                 cargarEmpleado(ventana.elegido);
         }
 
-        /// <summary>
-        /// Valida y guarda el registro nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void crearClic(object sender, RoutedEventArgs e)
         {
             string error = validarFormulario(true);
@@ -315,11 +249,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Valida y guarda los cambios del registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actualizarClic(object sender, RoutedEventArgs e)
         {
             if (usuarioActual == 0)
@@ -354,11 +283,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Activa o desactiva el registro seleccionado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarEstadoClic(object sender, RoutedEventArgs e)
         {
             if (usuarioActual == 0)
@@ -401,58 +325,31 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de por nombre.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porNombreClic(object sender, RoutedEventArgs e)
         {
             buscar("NOMBRE");
         }
 
-        /// <summary>
-        /// Atiende el clic de por usuario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porUsuarioClic(object sender, RoutedEventArgs e)
         {
             buscar("USUARIO");
         }
 
-        /// <summary>
-        /// Atiende el clic de por correo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porCorreoClic(object sender, RoutedEventArgs e)
         {
             buscar("CORREO");
         }
 
-        /// <summary>
-        /// Atiende el clic de por rol.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void porRolClic(object sender, RoutedEventArgs e)
         {
             buscar("ROL");
         }
 
-        /// <summary>
-        /// Cuadro donde se escribe lo que se busca.
-        /// </summary>
-        /// <returns>El cuadro de búsqueda de la pantalla.</returns>
         protected override TextBox cuadroBusqueda()
         {
             return txtBuscar;
         }
 
-        /// <summary>
-        /// Vuelve a cargar la tabla con la búsqueda y el filtro actuales.
-        /// </summary>
         protected override void cargarRegistros()
         {
             cargarUsuarios();

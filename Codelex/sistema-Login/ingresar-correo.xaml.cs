@@ -6,28 +6,16 @@ namespace Codelex
 {
     public partial class IngresarCorreo : VentanaCodelex
     {
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public IngresarCorreo()
         {
             InitializeComponent();
         }
-        /// <summary>
-        /// Muestra el error al pedir el código de verificación.
-        /// </summary>
-        /// <param name="message">Mensaje a mostrar.</param>
         private void mostrarErrorCodigo(string message)
         {
             txtError1.Text = message;
             txtError1.Visibility = Visibility.Visible;
         }
 
-        /// <summary>
-        /// Atiende el clic de volver inicio.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void volverInicioClic(Object sender, RoutedEventArgs e)
         {
             VentanaPrincipal m = new VentanaPrincipal();
@@ -36,21 +24,12 @@ namespace Codelex
         }
         private string correoConsulta = "";
 
-        /// <summary>
-        /// Indica si existe correo en segundo plano.
-        /// </summary>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         private bool existeCorreoEnSegundoPlano()
         {
             Empleado emp = new Empleado();
             return emp.existeCorreo(correoConsulta);
         }
 
-        /// <summary>
-        /// Atiende el clic de siguiente.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private async void siguienteClic(Object sender, RoutedEventArgs e)
         {
             txtError1.Visibility = Visibility.Collapsed;

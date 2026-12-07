@@ -6,11 +6,6 @@ namespace Codelex.AccesoDatos
 {
     public class BaseDatos : Validacion
     {
-        /// <summary>
-        /// Crea un comando listo para llamar a un procedimiento almacenado.
-        /// </summary>
-        /// <param name="nombre">Nombre.</param>
-        /// <returns>Comando listo para ejecutar.</returns>
         protected SqlCommand procedimiento(string nombre)
         {
             SqlCommand comando = new SqlCommand(nombre);
@@ -18,11 +13,6 @@ namespace Codelex.AccesoDatos
             return comando;
         }
 
-        /// <summary>
-        /// Ejecuta un procedimiento almacenado y devuelve el resultado en una tabla.
-        /// </summary>
-        /// <param name="comando">Comando de SQL Server.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         protected DataTable consultar(SqlCommand comando)
         {
             DataTable tabla = new DataTable();
@@ -37,12 +27,6 @@ namespace Codelex.AccesoDatos
             return tabla;
         }
 
-        /// <summary>
-        /// Ejecuta un procedimiento almacenado que responde con un resultado y un mensaje.
-        /// </summary>
-        /// <param name="comando">Comando de SQL Server.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <returns>true si el procedimiento respondió resultado 1; false en caso contrario.</returns>
         protected bool ejecutar(SqlCommand comando, out string mensaje)
         {
             SqlParameter resultado = new SqlParameter("@resultado", SqlDbType.Int);
@@ -63,10 +47,6 @@ namespace Codelex.AccesoDatos
             return Convert.ToInt32(resultado.Value) == 1;
         }
 
-        /// <summary>
-        /// Ejecuta un procedimiento almacenado que no devuelve datos ni mensaje.
-        /// </summary>
-        /// <param name="comando">Comando de SQL Server.</param>
         protected void ejecutarSinRespuesta(SqlCommand comando)
         {
             using (SqlConnection conexion = Conexion.obtenerConexion())
@@ -76,13 +56,6 @@ namespace Codelex.AccesoDatos
             }
         }
 
-        /// <summary>
-        /// Envía una tabla como parámetro de tipo tabla.
-        /// </summary>
-        /// <param name="comando">Comando de SQL Server.</param>
-        /// <param name="nombre">Nombre del parámetro.</param>
-        /// <param name="tipo">Nombre del tipo de tabla en SQL Server.</param>
-        /// <param name="tabla">Tabla de datos.</param>
         protected void agregarLista(SqlCommand comando, string nombre, string tipo, DataTable tabla)
         {
             SqlParameter parametro = comando.Parameters.AddWithValue(nombre, tabla);
@@ -90,10 +63,6 @@ namespace Codelex.AccesoDatos
             parametro.TypeName = tipo;
         }
 
-        /// <summary>
-        /// Lista los servicios activos (sirve para llenar los filtros y listas de elegir servicio).
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarServicios()
         {
             return consultar(procedimiento("sp_ListarServicios"));

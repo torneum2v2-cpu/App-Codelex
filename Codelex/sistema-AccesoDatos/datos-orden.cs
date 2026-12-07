@@ -33,29 +33,16 @@ namespace Codelex.AccesoDatos
 
     class Orden : BaseDatos
     {
-        /// <summary>
-        /// Lista estados orden.
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarEstadosOrden()
         {
             return consultar(procedimiento("sp_ListarEstadosOrden"));
         }
 
-        /// <summary>
-        /// Lista empleados.
-        /// </summary>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarEmpleados()
         {
             return consultar(procedimiento("sp_ListarEmpleadosOrden"));
         }
 
-        /// <summary>
-        /// Lista los empleados que pueden supervisar una orden.
-        /// El administrador ve todos los supervisores libres; un supervisor solo se ve a sí mismo.
-        /// </summary>
-        /// <returns>Tabla con empleado_id y nombre_completo.</returns>
         public DataTable listarSupervisores()
         {
             DataTable supervisores = consultar(procedimiento("sp_ListarSupervisoresOrden"));
@@ -73,11 +60,6 @@ namespace Codelex.AccesoDatos
             return soloYo;
         }
 
-        /// <summary>
-        /// Lee el encabezado de una cotización (cliente, fechas, servicio y total).
-        /// </summary>
-        /// <param name="cotizacionId">Identificador de cotización.</param>
-        /// <returns>Tabla con una fila, o vacía si la cotización no existe.</returns>
         public DataTable obtenerCotizacion(string cotizacionId)
         {
             SqlCommand comando = procedimiento("sp_ObtenerCotizacion");
@@ -85,14 +67,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Calcula los totales de una cotización a partir de sus líneas guardadas.
-        /// Las líneas sin actividad son el descuento (precio negativo).
-        /// El ISV es lo que falta del subtotal con descuento para llegar al total guardado.
-        /// </summary>
-        /// <param name="detalle">Líneas de la cotización (sp_DetalleCotizacion).</param>
-        /// <param name="totalGuardado">Total con ISV guardado en la cotización.</param>
-        /// <returns>Totales listos para mostrar o imprimir.</returns>
         public TotalesCotizacion calcularTotalesCotizacion(DataTable detalle, decimal totalGuardado)
         {
             TotalesCotizacion totales = new TotalesCotizacion();
@@ -121,30 +95,18 @@ namespace Codelex.AccesoDatos
             return totales;
         }
 
-        /// <summary>
-        /// Lista cotizaciones.
-        /// </summary>
-        /// <param name="texto">Texto a usar.</param>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable listarCotizaciones(string texto, string rtn)
         {
             SqlCommand comando = procedimiento("sp_ListarCotizacionesOrden");
             comando.Parameters.AddWithValue("@texto", texto.Trim());
             comando.Parameters.AddWithValue("@identificacion_cliente", rtn.Trim());
 
-            // El supervisor solo ve las cotizaciones que él hizo; el administrador ve todas.
             if (!Sesion.esAdministrador())
                 comando.Parameters.AddWithValue("@usuario_id", Sesion.UsuarioId);
 
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Lista las líneas de una cotización.
-        /// </summary>
-        /// <param name="cotizacionId">Identificador de cotización.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable detalleCotizacion(string cotizacionId)
         {
             SqlCommand comando = procedimiento("sp_DetalleCotizacion");
@@ -152,11 +114,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        /// <summary>
-        /// Resume lo que necesita una cotización (personas, productos y equipos).
-        /// </summary>
-        /// <param name="cotizacionId">Identificador de cotización.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         public DataTable resumenCotizacion(string cotizacionId)
         {
             SqlCommand comando = procedimiento("sp_ResumenCotizacion");
@@ -164,12 +121,6 @@ namespace Codelex.AccesoDatos
             return consultar(comando);
         }
 
-        // Una línea del resumen: lo que necesita la orden y lo que hay disponible.
-        /// <summary>
-        /// Arma el texto de una necesidad de la orden e indica si falta (FALTA - ...).
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
-        /// <returns>Texto resultante.</returns>
         public string textoNecesidad(DataRow fila)
         {
             string tipo = "" + fila["tipo"];
@@ -192,13 +143,6 @@ namespace Codelex.AccesoDatos
             return texto;
         }
 
-        /// <summary>
-        /// Guarda orden.
-        /// </summary>
-        /// <param name="datos">Datos a usar.</param>
-        /// <param name="mensaje">(salida) Mensaje con el resultado.</param>
-        /// <param name="ordenId">(salida) Identificador de orden.</param>
-        /// <returns>true si la operación fue correcta; false en caso contrario.</returns>
         public bool guardarOrden(DatosOrden datos, out string mensaje, out string ordenId)
         {
             ordenId = "";
@@ -238,13 +182,6 @@ namespace Codelex.AccesoDatos
             return guardada;
         }
 
-        /// <summary>
-        /// Valida un paso del asistente de orden.
-        /// Paso 1: cotización. Paso 2: fechas, estado, supervisor y locación. Paso 3: empleados, turno y vehículo.
-        /// </summary>
-        /// <param name="datos">Datos escritos en el asistente.</param>
-        /// <param name="paso">Número del paso (1, 2 o 3).</param>
-        /// <returns>Mensaje de error, o vacío si el paso está bien.</returns>
         public string validarPaso(DatosOrden datos, int paso)
         {
             if (paso == 1)
@@ -297,11 +234,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Valida todos los pasos de la orden antes de guardarla.
-        /// </summary>
-        /// <param name="datos">Datos de la orden.</param>
-        /// <returns>Mensaje de error, o vacío si todo está bien.</returns>
         private string validarOrden(DatosOrden datos)
         {
             for (int paso = 1; paso <= 3; paso++)
@@ -314,12 +246,6 @@ namespace Codelex.AccesoDatos
             return "";
         }
 
-        /// <summary>
-        /// Arma una tabla de un solo campo entero para enviarla al procedimiento almacenado.
-        /// </summary>
-        /// <param name="columna">Nombre de la columna.</param>
-        /// <param name="valores">Valores a procesar.</param>
-        /// <returns>Tabla con los datos consultados.</returns>
         private DataTable tablaDeEnteros(string columna, List<int> valores)
         {
             DataTable tabla = new DataTable();

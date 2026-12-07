@@ -35,7 +35,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Encabezado Superior -->
                 <Border Grid.Row="0" CornerRadius="14,14,0,0" Background="{StaticResource BgGradient}"
                         Padding="28,18,14,18" MouseLeftButtonDown="arrastrarVentana">
                     <Grid>
@@ -79,7 +78,6 @@
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="20">
 
-                        <!-- Datos de la factura -->
                         <Border Style="{StaticResource Card}" Margin="0,0,0,15">
                             <StackPanel>
                                 <TextBlock Text="Datos de la factura" Style="{StaticResource TituloCard}" Margin="0,0,0,12"/>
@@ -114,7 +112,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Cliente y lugar -->
                         <Grid Margin="0,0,0,15">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -150,7 +147,6 @@
                             </Border>
                         </Grid>
 
-                        <!-- Detalle -->
                         <Border Style="{StaticResource Card}" Margin="0,0,0,15">
                             <StackPanel>
                                 <TextBlock Text="Servicios a facturar (de la cotización)" Style="{StaticResource TituloCard}" Margin="0,0,0,10"/>
@@ -190,7 +186,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Forma de pago -->
                         <Border Style="{StaticResource Card}" Margin="0,0,0,15">
                             <StackPanel>
                                 <TextBlock Text="Forma de pago" Style="{StaticResource TituloCard}" Margin="0,0,0,12"/>

@@ -354,7 +354,6 @@
                     <RowDefinition Height="*"/>
                 </Grid.RowDefinitions>
 
-                <!-- Encabezado -->
                 <Border Grid.Row="0" CornerRadius="14,14,0,0" Background="{StaticResource BgGradient}"
                         Padding="28,18,14,18" MouseLeftButtonDown="arrastrarVentana">
                     <Grid>
@@ -396,7 +395,6 @@
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
                     <StackPanel Margin="24,20,24,22">
 
-                        <!-- Tipo de reporte y filtros -->
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
@@ -427,7 +425,6 @@
                                         <DatePicker x:Name="dpHasta"/>
                                     </StackPanel>
 
-                                    <!-- Filtros de órdenes -->
                                     <Grid x:Name="panelOrdenes" Grid.Column="2">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -460,7 +457,6 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- Filtros de asistencia -->
                                     <Grid x:Name="panelAsistencia" Grid.Column="2" Visibility="Collapsed">
                                         <StackPanel Margin="0,0,14,0">
                                             <TextBlock Text="Empleado" Style="{StaticResource Etiqueta}"/>
@@ -474,7 +470,6 @@
                                         </StackPanel>
                                     </Grid>
 
-                                    <!-- Filtros de empleados -->
                                     <Grid x:Name="panelEmpleados" Grid.Column="2" Visibility="Collapsed">
                                         <Grid.ColumnDefinitions>
                                             <ColumnDefinition Width="*"/>
@@ -512,7 +507,6 @@
                             </StackPanel>
                         </Border>
 
-                        <!-- Indicadores -->
                         <ItemsControl x:Name="lstIndicadores" Margin="0,14,-12,0">
                             <ItemsControl.ItemsPanel>
                                 <ItemsPanelTemplate>
@@ -537,7 +531,6 @@
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
 
-                        <!-- Gráficos -->
                         <Grid Margin="0,14,0,0" Height="270">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
@@ -605,7 +598,6 @@
                             </Border>
                         </Grid>
 
-                        <!-- Detalle -->
                         <Border Style="{StaticResource Card}" Margin="0,14,0,0" Height="360" Padding="20,16,20,12">
                             <Grid>
                                 <Grid.RowDefinitions>

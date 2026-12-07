@@ -22,9 +22,6 @@ namespace Codelex
         int personasNecesarias = 0;
         DataRow? cotizacionInicial = null;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public IngresarOrden()
         {
             InitializeComponent();
@@ -38,20 +35,11 @@ namespace Codelex
             cmbLocacion.SelectionChanged += locacionSeleccionCambiada;
             Loaded += ventanaCargada;
         }
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="cotizacion">Cotización.</param>
         public IngresarOrden(DataRow cotizacion) : this()
         {
             cotizacionInicial = cotizacion;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -69,9 +57,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga listas.
-        /// </summary>
         private void cargarListas()
         {
             llenarCombo(cmbEstado, ordenBD.listarEstadosOrden(), "estado_orden_id", "nombre_estado_orden");
@@ -88,13 +73,6 @@ namespace Codelex
             cargarVehiculos();
         }
 
-        /// <summary>
-        /// Llena combo.
-        /// </summary>
-        /// <param name="combo">Lista desplegable.</param>
-        /// <param name="tabla">Tabla de datos.</param>
-        /// <param name="columnaId">Columna con el identificador.</param>
-        /// <param name="columnaTexto">Columna texto.</param>
         private void llenarCombo(ComboBox combo, DataTable tabla, string columnaId, string columnaTexto)
         {
             combo.Items.Clear();
@@ -105,9 +83,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga vehículos.
-        /// </summary>
         private void cargarVehiculos()
         {
             cmbVehiculo.Items.Clear();
@@ -121,9 +96,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga empleados disponibles.
-        /// </summary>
         private void cargarEmpleadosDisponibles()
         {
             lstEmpleadosDisponibles.Items.Clear();
@@ -133,7 +105,6 @@ namespace Codelex
             {
                 string texto = "" + fila["nombre_completo"];
 
-                // Un empleado en otra orden "En proceso" puede quedar en una orden pendiente, pero no pasarla a "En proceso".
                 if (Convert.ToInt32(fila["ocupado"]) == 1)
                     texto += "  (en otra orden en proceso)";
 
@@ -143,9 +114,6 @@ namespace Codelex
             mostrarPersonasNecesarias();
         }
 
-        /// <summary>
-        /// Muestra cuántos empleados pide la cotización como mínimo y cuántos lleva asignados.
-        /// </summary>
         private void mostrarPersonasNecesarias()
         {
             if (personasNecesarias <= 0)
@@ -158,10 +126,6 @@ namespace Codelex
                                          + lstEmpleadosAsignados.Items.Count + ".";
         }
 
-        /// <summary>
-        /// Carga locaciones.
-        /// </summary>
-        /// <param name="rtn">RTN o identidad del cliente (sin guiones).</param>
         private void cargarLocaciones(string rtn)
         {
             cmbLocacion.Items.Clear();
@@ -177,11 +141,6 @@ namespace Codelex
                 aviso("Este cliente no tiene locaciones registradas. Regístrelas desde Clientes.");
         }
 
-        /// <summary>
-        /// Selecciona por texto.
-        /// </summary>
-        /// <param name="combo">Lista desplegable.</param>
-        /// <param name="texto">Texto a usar.</param>
         private void seleccionarPorTexto(ComboBox combo, string texto)
         {
             foreach (ItemLista item in combo.Items)
@@ -197,11 +156,6 @@ namespace Codelex
                 combo.SelectedIndex = 0;
         }
 
-        /// <summary>
-        /// Mueve seleccionado.
-        /// </summary>
-        /// <param name="origen">Texto donde se busca.</param>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
         private void moverSeleccionado(ListBox origen, ListBox destino)
         {
             ItemLista item = origen.SelectedItem as ItemLista;
@@ -214,9 +168,6 @@ namespace Codelex
             mostrarPersonasNecesarias();
         }
 
-        /// <summary>
-        /// Deja el formulario listo para una orden nueva.
-        /// </summary>
         private void nuevaOrden()
         {
             txtNOrden.Text = "(automático)";
@@ -226,7 +177,6 @@ namespace Codelex
             seleccionarPorTexto(cmbEstado, "Pendiente");
             cmbSupervisor.SelectedIndex = -1;
 
-            // Un supervisor solo puede crear órdenes a su nombre.
             if (!Sesion.esAdministrador())
             {
                 if (cmbSupervisor.Items.Count > 0)
@@ -257,10 +207,6 @@ namespace Codelex
             irAPaso(1);
         }
 
-        /// <summary>
-        /// Carga cotización.
-        /// </summary>
-        /// <param name="cotizacion">Cotización.</param>
         private void cargarCotizacion(DataRow cotizacion)
         {
             nuevaOrden();
@@ -289,7 +235,6 @@ namespace Codelex
                 string texto = linea["concepto"] + "   L " + Convert.ToDecimal(linea["subtotal"]).ToString("N2");
                 lstCotizacion.Items.Add(texto);
 
-                // Las líneas sin actividad (como el descuento) solo cuentan en el total.
                 if (Convert.ToInt32(linea["actividad_id"]) != 0)
                     lstActividadesOrden.Items.Add(linea["concepto"]);
             }
@@ -306,11 +251,6 @@ namespace Codelex
             mostrarPersonasNecesarias();
         }
 
-        /// <summary>
-        /// Selecciona por id.
-        /// </summary>
-        /// <param name="combo">Lista desplegable.</param>
-        /// <param name="id">Identificador.</param>
         private void seleccionarPorId(ComboBox combo, int id)
         {
             foreach (ItemLista item in combo.Items)
@@ -323,9 +263,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Limpia cliente.
-        /// </summary>
         private void limpiarCliente()
         {
             clienteRtn = "";
@@ -340,11 +277,6 @@ namespace Codelex
             cmbLocacion.Items.Clear();
         }
 
-        /// <summary>
-        /// Atiende el clic de cambiar cotización.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cambiarCotizacionClic(object sender, RoutedEventArgs e)
         {
             DataRow? cotizacion = SeleccionarCotizacion.elegir(this, "");
@@ -362,10 +294,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Llena cliente.
-        /// </summary>
-        /// <param name="fila">Fila con los datos.</param>
         private void llenarCliente(DataRow fila)
         {
             clienteRtn = "" + fila["identificacion_cliente"];
@@ -387,11 +315,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el cambio de selección de locación.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void locacionSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             cmbTipoLocacion.Items.Clear();
@@ -412,31 +335,16 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de agregar empleado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarEmpleadoClic(object sender, RoutedEventArgs e)
         {
             moverSeleccionado(lstEmpleadosDisponibles, lstEmpleadosAsignados);
         }
 
-        /// <summary>
-        /// Atiende el clic de quitar empleado.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarEmpleadoClic(object sender, RoutedEventArgs e)
         {
             moverSeleccionado(lstEmpleadosAsignados, lstEmpleadosDisponibles);
         }
 
-        /// <summary>
-        /// Atiende el clic de guardar orden.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarOrdenClic(object sender, RoutedEventArgs e)
         {
             for (int paso = 1; paso <= 3; paso++)
@@ -471,11 +379,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Cancela lo que se está haciendo y cierra o limpia el formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarClic(object sender, RoutedEventArgs e)
         {
             if (clienteRtn != "")
@@ -487,14 +390,9 @@ namespace Codelex
             Close();
         }
 
-        // ---------- Pasos ----------
 
         int pasoActual = 1;
 
-        /// <summary>
-        /// Va a paso.
-        /// </summary>
-        /// <param name="paso">Número del paso.</param>
         private void irAPaso(int paso)
         {
             pasoActual = paso;
@@ -537,13 +435,6 @@ namespace Codelex
             scrollPasos.ScrollToTop();
         }
 
-        /// <summary>
-        /// Pinta indicador.
-        /// </summary>
-        /// <param name="numero">Número a revisar.</param>
-        /// <param name="circulo">Circulo.</param>
-        /// <param name="texto">Texto a usar.</param>
-        /// <param name="titulo">Título del cuadro.</param>
         private void pintarIndicador(int numero, Border circulo, TextBlock texto, TextBlock titulo)
         {
             if (numero < pasoActual)
@@ -572,11 +463,6 @@ namespace Codelex
             }
         }
 
-        // Avanza hasta el paso pedido validando cada paso intermedio. Si uno falla, se queda en él.
-        /// <summary>
-        /// Avanza hasta.
-        /// </summary>
-        /// <param name="destino">Ventana que se va a mostrar.</param>
         private void avanzarHasta(int destino)
         {
             for (int paso = pasoActual; paso < destino; paso++)
@@ -594,10 +480,6 @@ namespace Codelex
             irAPaso(destino);
         }
 
-        /// <summary>
-        /// Junta los datos escritos en el asistente.
-        /// </summary>
-        /// <returns>Datos de la orden.</returns>
         private DatosOrden armarDatos()
         {
             DatosOrden datos = new DatosOrden();
@@ -624,29 +506,17 @@ namespace Codelex
             return datos;
         }
 
-        /// <summary>
-        /// Valida un paso del asistente con las reglas de la clase Orden.
-        /// </summary>
-        /// <param name="paso">Número del paso.</param>
-        /// <returns>Mensaje de error, o vacío si el paso está bien.</returns>
         private string validarPaso(int paso)
         {
             return ordenBD.validarPaso(armarDatos(), paso);
         }
 
-        /// <summary>
-        /// Muestra el mensaje de error del paso actual del asistente.
-        /// </summary>
-        /// <param name="mensaje">Mensaje con el resultado.</param>
         private void mostrarErrorPaso(string mensaje)
         {
             txtErrorPaso.Text = mensaje;
             txtErrorPaso.Visibility = Visibility.Visible;
         }
 
-        /// <summary>
-        /// Arma resumen.
-        /// </summary>
         private void armarResumen()
         {
             string fecha = dpFechaLimpieza.SelectedDate == null
@@ -662,11 +532,6 @@ namespace Codelex
                 "Supervisor: " + cmbSupervisor.SelectedItem;
         }
 
-        /// <summary>
-        /// Atiende el clic de paso.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void pasoClic(object sender, MouseButtonEventArgs e)
         {
             int destino = int.Parse("" + ((FrameworkElement)sender).Tag);
@@ -677,21 +542,11 @@ namespace Codelex
                 avanzarHasta(destino);
         }
 
-        /// <summary>
-        /// Atiende el clic de siguiente.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void siguienteClic(object sender, RoutedEventArgs e)
         {
             avanzarHasta(pasoActual + 1);
         }
 
-        /// <summary>
-        /// Atiende el clic de atras.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void atrasClic(object sender, RoutedEventArgs e)
         {
             if (pasoActual > 1)

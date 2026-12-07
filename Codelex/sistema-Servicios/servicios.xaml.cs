@@ -12,29 +12,17 @@ namespace Codelex
         int servicioActual = 0;
         bool cargando = false;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public Servicios()
         {
             InitializeComponent();
             tituloMensajes = "Servicios";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             cargarServicios(0);
         }
 
-        /// <summary>
-        /// Carga la lista de servicios y deja elegido el que se indica.
-        /// </summary>
-        /// <param name="seleccionar">Identificador del servicio a elegir, 0 para ninguno.</param>
         private void cargarServicios(int seleccionar)
         {
             try
@@ -67,9 +55,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga las actividades del servicio elegido, o de todos si no hay uno elegido.
-        /// </summary>
         private void cargarActividades()
         {
             try
@@ -90,11 +75,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el cambio de servicio elegido en la tabla.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void servicioSeleccionado(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
         {
             if (cargando)
@@ -116,11 +96,6 @@ namespace Codelex
             cargarActividades();
         }
 
-        /// <summary>
-        /// Limpia la selección para escribir un servicio nuevo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoServicioClic(object sender, RoutedEventArgs e)
         {
             dgServicios.SelectedItem = null;
@@ -130,11 +105,6 @@ namespace Codelex
             txtServicio.Focus();
         }
 
-        /// <summary>
-        /// Valida y guarda el servicio escrito.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarServicioClic(object sender, RoutedEventArgs e)
         {
             try
@@ -155,11 +125,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Elimina el servicio elegido después de confirmar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void eliminarServicioClic(object sender, RoutedEventArgs e)
         {
             if (faltaSeleccion(servicioActual == 0, "un servicio"))
@@ -185,31 +150,16 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Quita el filtro y muestra las actividades de todos los servicios.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void verTodasClic(object sender, RoutedEventArgs e)
         {
             nuevoServicioClic(sender, e);
         }
 
-        /// <summary>
-        /// Abre la ventana para crear una actividad en el servicio elegido.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevaActividadClic(object sender, RoutedEventArgs e)
         {
             abrirEditor(servicioActual, null);
         }
 
-        /// <summary>
-        /// Abre la ventana para editar la actividad elegida.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void editarActividadClic(object sender, RoutedEventArgs e)
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;
@@ -220,22 +170,12 @@ namespace Codelex
             abrirEditor(servicioActual, fila!.Row);
         }
 
-        /// <summary>
-        /// Abre el editor al hacer doble clic sobre una actividad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void actividadDobleClic(object sender, MouseButtonEventArgs e)
         {
             if (dgActividades.SelectedItem != null)
                 editarActividadClic(sender, e);
         }
 
-        /// <summary>
-        /// Muestra el editor de actividades y recarga las listas si se guardó algo.
-        /// </summary>
-        /// <param name="servicioId">Servicio con el que abre el editor.</param>
-        /// <param name="actividad">Fila de la actividad a editar, o null si es nueva.</param>
         private void abrirEditor(int servicioId, DataRow? actividad)
         {
             ActividadEditar ventana = new ActividadEditar(servicioId, actividad);
@@ -246,14 +186,6 @@ namespace Codelex
                 cargarServicios(servicioActual);
         }
 
-        /// <summary>
-        /// Elimina la actividad elegida después de confirmar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
-        /// <summary>
-        /// Muestra u oculta el panel para reutilizar actividades y llena la lista con las que todavía no están en el servicio.
-        /// </summary>
         private void cargarDisponibles()
         {
             cmbDisponibles.Items.Clear();
@@ -275,11 +207,6 @@ namespace Codelex
             btnQuitar.IsEnabled = true;
         }
 
-        /// <summary>
-        /// Agrega al servicio elegido una actividad que ya existe (se puede reutilizar en varios servicios).
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarExistenteClic(object sender, RoutedEventArgs e)
         {
             ItemLista? item = cmbDisponibles.SelectedItem as ItemLista;
@@ -306,11 +233,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Saca la actividad elegida del servicio, sin borrarla.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarDelServicioClic(object sender, RoutedEventArgs e)
         {
             DataRowView? fila = dgActividades.SelectedItem as DataRowView;

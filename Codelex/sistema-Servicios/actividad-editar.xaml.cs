@@ -18,11 +18,6 @@ namespace Codelex
 
         public bool guardada = false;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="servicioInicial">Servicio que aparece elegido al abrir.</param>
-        /// <param name="actividad">Fila de la actividad a editar, o null si es nueva.</param>
         public ActividadEditar(int servicioInicial, DataRow? actividad)
         {
             InitializeComponent();
@@ -37,11 +32,6 @@ namespace Codelex
             dgEquipos.ItemsSource = datos.equipos.DefaultView;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -62,9 +52,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Muestra a qué servicio se agregará la actividad nueva, o en qué servicios se usa la que se está editando.
-        /// </summary>
         private void mostrarServicio()
         {
             if (actividad != null)
@@ -86,9 +73,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Llena la lista de unidades de medida que ya existen.
-        /// </summary>
         private void cargarUnidades()
         {
             cmbUnidad.Items.Clear();
@@ -97,21 +81,12 @@ namespace Codelex
                 cmbUnidad.Items.Add("" + fila["nombre_unidad"]);
         }
 
-        /// <summary>
-        /// Pasa la unidad elegida en la lista al cuadro de texto.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void unidadElegida(object sender, SelectionChangedEventArgs e)
         {
             if (cmbUnidad.SelectedItem != null)
                 txtUnidad.Text = "" + cmbUnidad.SelectedItem;
         }
 
-        /// <summary>
-        /// Llena la lista de productos registrados y elige el indicado.
-        /// </summary>
-        /// <param name="seleccionar">Identificador del producto a elegir, 0 para ninguno.</param>
         private void cargarProductos(int seleccionar)
         {
             cmbProducto.Items.Clear();
@@ -130,10 +105,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Llena la lista de equipos registrados y elige el indicado.
-        /// </summary>
-        /// <param name="seleccionar">Nombre del equipo a elegir, vacío para ninguno.</param>
         private void cargarEquipos(string seleccionar)
         {
             cmbEquipo.Items.Clear();
@@ -145,9 +116,6 @@ namespace Codelex
                 cmbEquipo.SelectedItem = seleccionar;
         }
 
-        /// <summary>
-        /// Carga los datos de la actividad que se va a editar.
-        /// </summary>
         private void cargarActividad()
         {
             if (actividad == null)
@@ -174,13 +142,7 @@ namespace Codelex
                 datos.equipos.Rows.Add(fila["nombre_equipo"]);
         }
 
-        // ---------- Rangos ----------
 
-        /// <summary>
-        /// Agrega el rango de personas escrito a la tabla.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarRangoClic(object sender, RoutedEventArgs e)
         {
             string mensaje;
@@ -197,23 +159,12 @@ namespace Codelex
             txtDesde.Focus();
         }
 
-        /// <summary>
-        /// Quita de la tabla el rango elegido.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarRangoClic(object sender, RoutedEventArgs e)
         {
             quitarFila(dgRangos, datos.rangos, "un rango");
         }
 
-        // ---------- Productos ----------
 
-        /// <summary>
-        /// Agrega a la actividad el producto elegido con su cantidad por unidad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarProductoClic(object sender, RoutedEventArgs e)
         {
             ItemLista? item = cmbProducto.SelectedItem as ItemLista;
@@ -235,11 +186,6 @@ namespace Codelex
             txtCantidadProducto.Text = "";
         }
 
-        /// <summary>
-        /// Obtiene el nombre del producto sin el tipo que se muestra entre paréntesis.
-        /// </summary>
-        /// <param name="item">Elemento de la lista de productos.</param>
-        /// <returns>Nombre del producto.</returns>
         private string nombreSinTipo(ItemLista item)
         {
             if (item.tipo == "")
@@ -248,11 +194,6 @@ namespace Codelex
             return item.texto.Substring(0, item.texto.Length - item.tipo.Length - 3);
         }
 
-        /// <summary>
-        /// Abre la ventana para crear un producto nuevo que se guarda junto con la actividad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoProductoClic(object sender, RoutedEventArgs e)
         {
             NuevoProductoEquipo ventana = new NuevoProductoEquipo("producto");
@@ -268,23 +209,12 @@ namespace Codelex
                 mostrarAviso(mensaje);
         }
 
-        /// <summary>
-        /// Quita de la actividad el producto elegido.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarProductoClic(object sender, RoutedEventArgs e)
         {
             quitarFila(dgProductos, datos.productos, "un producto");
         }
 
-        // ---------- Equipos ----------
 
-        /// <summary>
-        /// Agrega a la actividad el equipo elegido.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void agregarEquipoClic(object sender, RoutedEventArgs e)
         {
             string mensaje;
@@ -302,11 +232,6 @@ namespace Codelex
             cmbEquipo.SelectedItem = null;
         }
 
-        /// <summary>
-        /// Abre la ventana para registrar un equipo nuevo y lo agrega a la actividad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void nuevoEquipoClic(object sender, RoutedEventArgs e)
         {
             NuevoProductoEquipo ventana = new NuevoProductoEquipo("equipo");
@@ -322,22 +247,11 @@ namespace Codelex
                 mostrarAviso(mensaje);
         }
 
-        /// <summary>
-        /// Quita de la actividad el equipo elegido.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void quitarEquipoClic(object sender, RoutedEventArgs e)
         {
             quitarFila(dgEquipos, datos.equipos, "un equipo");
         }
 
-        /// <summary>
-        /// Quita de una tabla la fila elegida en la cuadrícula.
-        /// </summary>
-        /// <param name="cuadricula">Cuadrícula que muestra la tabla.</param>
-        /// <param name="tabla">Tabla de datos.</param>
-        /// <param name="texto">Texto para el mensaje, por ejemplo "un rango".</param>
         private void quitarFila(DataGrid cuadricula, DataTable tabla, string texto)
         {
             DataRowView? fila = cuadricula.SelectedItem as DataRowView;
@@ -351,13 +265,7 @@ namespace Codelex
             tabla.Rows.Remove(fila.Row);
         }
 
-        // ---------- Guardar ----------
 
-        /// <summary>
-        /// Valida y guarda la actividad con sus rangos, productos y equipos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarClic(object sender, RoutedEventArgs e)
         {
             try
@@ -394,7 +302,6 @@ namespace Codelex
             }
         }
 
-        // ---------- Entrada de datos ----------
 
     }
 }

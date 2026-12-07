@@ -6,16 +6,8 @@ using System.Windows.Input;
 
 namespace Codelex
 {
-    /// <summary>
-    /// Método que busca los elementos de la lista según el texto escrito.
-    /// </summary>
-    /// <param name="texto">Texto escrito en el cuadro de búsqueda.</param>
-    /// <returns>Tabla con los elementos encontrados.</returns>
     public delegate DataTable BuscarElementos(string texto);
 
-    /// <summary>
-    /// Columna que se muestra en la lista para elegir.
-    /// </summary>
     public class ColumnaLista
     {
         public string encabezado;
@@ -23,13 +15,6 @@ namespace Codelex
         public double ancho;
         public bool esTelefono;
 
-        /// <summary>
-        /// Crea la columna con sus valores.
-        /// </summary>
-        /// <param name="encabezado">Título de la columna.</param>
-        /// <param name="columna">Nombre del dato que muestra.</param>
-        /// <param name="ancho">Ancho relativo.</param>
-        /// <param name="esTelefono">true si el dato es un teléfono y se muestra con el formato +504.</param>
         public ColumnaLista(string encabezado, string columna, double ancho, bool esTelefono)
         {
             this.encabezado = encabezado;
@@ -39,9 +24,6 @@ namespace Codelex
         }
     }
 
-    /// <summary>
-    /// Textos, columnas y búsqueda de una ventana para elegir un elemento (cliente, empleado...).
-    /// </summary>
     public class OpcionesElegir
     {
         public string titulo = "";
@@ -54,20 +36,12 @@ namespace Codelex
         public List<ColumnaLista> columnas = new List<ColumnaLista>();
     }
 
-    /// <summary>
-    /// Ventana única para buscar y elegir un elemento de una lista; reemplaza a las ventanas
-    /// repetidas para elegir cliente y elegir empleado.
-    /// </summary>
     public partial class ElegirDeLista : VentanaCodelex
     {
         OpcionesElegir opciones;
 
         public DataRowView? elegido = null;
 
-        /// <summary>
-        /// Crea la ventana con los textos y las columnas indicadas.
-        /// </summary>
-        /// <param name="opciones">Qué se va a elegir, cómo se busca y qué columnas se muestran.</param>
         public ElegirDeLista(OpcionesElegir opciones)
         {
             InitializeComponent();
@@ -95,20 +69,12 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga la lista al abrir la ventana.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             cargarLista();
             txtBuscar.Focus();
         }
 
-        /// <summary>
-        /// Busca con el texto escrito y llena la tabla.
-        /// </summary>
         private void cargarLista()
         {
             try
@@ -123,9 +89,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Confirma el elemento seleccionado y cierra el cuadro.
-        /// </summary>
         private void elegir()
         {
             if (dgLista.SelectedItem == null)
@@ -138,52 +101,27 @@ namespace Codelex
             DialogResult = true;
         }
 
-        /// <summary>
-        /// Busca con el botón Buscar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarClic(object sender, RoutedEventArgs e)
         {
             cargarLista();
         }
 
-        /// <summary>
-        /// Busca al presionar Enter.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarTeclaPresionada(object sender, KeyEventArgs e)
         {
             if (e.Key == Key.Enter)
                 cargarLista();
         }
 
-        /// <summary>
-        /// Elige con el botón Seleccionar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void seleccionarClic(object sender, RoutedEventArgs e)
         {
             elegir();
         }
 
-        /// <summary>
-        /// Elige con doble clic en la tabla.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void listaDobleClic(object sender, MouseButtonEventArgs e)
         {
             elegir();
         }
 
-        /// <summary>
-        /// Cierra sin elegir nada.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarClic(object sender, RoutedEventArgs e)
         {
             DialogResult = false;

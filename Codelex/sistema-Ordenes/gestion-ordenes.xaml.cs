@@ -10,34 +10,23 @@ using System.Windows.Media;
 namespace Codelex.Ordenes
 {
 
-        // Elemento de los combos de filtro y de cambio de estado.
         class OpcionFiltro
         {
             public int id;
             public string texto;
 
-            /// <summary>
-            /// Crea el objeto con sus valores iniciales.
-            /// </summary>
-            /// <param name="id">Identificador.</param>
-            /// <param name="texto">Texto a usar.</param>
             public OpcionFiltro(int id, string texto)
             {
                 this.id = id;
                 this.texto = texto;
             }
 
-            /// <summary>
-            /// Devuelve el texto que se muestra en las listas.
-            /// </summary>
-            /// <returns>Texto resultante.</returns>
             public override string ToString()
             {
                 return texto;
             }
         }
 
-        // Una fila de la tabla de órdenes. Las propiedades son las que usa el XAML.
         class FilaOrden
         {
             public string OrdenId { get; }
@@ -55,16 +44,11 @@ namespace Codelex.Ordenes
             public Brush EstadoFondo { get; }
             public Brush EstadoTexto { get; }
 
-            // Completada y Cancelada ya no pueden cambiar de estado.
             public bool EsFinal
             {
                 get { return Estado == "Completada" || Estado == "Cancelada"; }
             }
 
-            /// <summary>
-            /// Crea el objeto con sus valores iniciales.
-            /// </summary>
-            /// <param name="fila">Fila con los datos.</param>
             public FilaOrden(DataRow fila)
             {
                 OrdenId = "" + fila["orden_id"];
@@ -113,11 +97,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Convierte un valor de fecha en texto dd/MM/yyyy, o un guion si no hay fecha.
-            /// </summary>
-            /// <param name="valor">Valor a usar.</param>
-            /// <returns>Fecha como dd/MM/yyyy, o un guion si no hay fecha.</returns>
             private static DateTime? fecha(object valor)
             {
                 if (valor is DateTime fecha)
@@ -134,20 +113,14 @@ namespace Codelex.Ordenes
             Orden ordenBD = new Orden();
 
             List<FilaOrden> todas = new List<FilaOrden>();
-            // Todos los estados de la base; la lista de cambio solo muestra los que siguen.
             List<OpcionFiltro> estadosOrden = new List<OpcionFiltro>();
 
-            // Evita reaccionar a los eventos mientras se llenan los controles.
             bool listo = false;
             bool reconstruyendo = false;
 
             string detalleMostrado = "";
-            // Factura de la orden mostrada en el detalle (0 = todavía no tiene).
             int facturaIdActual = 0;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public GestionOrdenes()
             {
                 InitializeComponent();
@@ -155,13 +128,7 @@ namespace Codelex.Ordenes
                 cmbCambiarEstado.SelectionChanged += cambiarEstadoSeleccionCambiada;
             }
 
-            // ---------- Carga ----------
 
-            /// <summary>
-            /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void ventanaCargada(object sender, RoutedEventArgs e)
             {
                 try
@@ -178,9 +145,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Carga estados.
-            /// </summary>
             private void cargarEstados()
             {
                 DataTable estados = ordenBD.listarEstadosOrden();
@@ -201,13 +165,6 @@ namespace Codelex.Ordenes
                 cmbFiltroEstado.SelectedIndex = 0;
             }
 
-            // Lee las órdenes de la base y vuelve a aplicar los filtros.
-            // forzarDetalle = true vuelve a leer el detalle de la orden seleccionada.
-            /// <summary>
-            /// Carga órdenes.
-            /// </summary>
-            /// <param name="idSeleccionar">Id seleccionar.</param>
-            /// <param name="forzarDetalle">Forzar detalle.</param>
             private void cargarOrdenes(string idSeleccionar, bool forzarDetalle)
             {
                 try
@@ -230,9 +187,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Actualiza resumen.
-            /// </summary>
             private void actualizarResumen()
             {
                 txtTotal.Text = todas.Count.ToString();
@@ -242,10 +196,6 @@ namespace Codelex.Ordenes
                 txtCanceladas.Text = todas.Count(f => f.Estado == "Cancelada").ToString();
             }
 
-            // El filtro de supervisor solo ofrece los supervisores que tienen órdenes.
-            /// <summary>
-            /// Reconstruye filtro supervisor.
-            /// </summary>
             private void reconstruirFiltroSupervisor()
             {
                 int previo = 0;
@@ -283,26 +233,13 @@ namespace Codelex.Ordenes
                 listo = estabaListo;
             }
 
-            // ---------- Filtros ----------
 
-            /// <summary>
-            /// Indica si un texto contiene a otro sin distinguir mayúsculas.
-            /// </summary>
-            /// <param name="origen">Texto donde se busca.</param>
-            /// <param name="texto">Texto a usar.</param>
-            /// <returns>true si el texto contiene al otro; false en caso contrario.</returns>
             private static bool contiene(string origen, string texto)
             {
-                // Sin importar mayúsculas ni tildes.
                 return CultureInfo.InvariantCulture.CompareInfo.IndexOf(
                     origen, texto, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
             }
 
-            /// <summary>
-            /// Aplica filtros.
-            /// </summary>
-            /// <param name="idSeleccionar">Id seleccionar.</param>
-            /// <param name="forzarDetalle">Forzar detalle.</param>
             private void aplicarFiltros(string idSeleccionar, bool forzarDetalle)
             {
                 if (!listo)
@@ -378,31 +315,16 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Atiende el cambio de texto de buscar.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void buscarTextoCambiado(object sender, TextChangedEventArgs e)
             {
                 aplicarFiltros("", false);
             }
 
-            /// <summary>
-            /// Atiende el cambio de filtro.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void filtroCambiado(object sender, SelectionChangedEventArgs e)
             {
                 aplicarFiltros("", false);
             }
 
-            /// <summary>
-            /// Atiende el clic de limpiar filtros.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void limpiarFiltrosClic(object sender, RoutedEventArgs e)
             {
                 listo = false;
@@ -417,13 +339,7 @@ namespace Codelex.Ordenes
                 txtBuscar.Focus();
             }
 
-            // ---------- Detalle ----------
 
-            /// <summary>
-            /// Atiende el cambio de selección de órdenes.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void ordenesSeleccionCambiada(object sender, SelectionChangedEventArgs e)
             {
                 if (reconstruyendo)
@@ -435,9 +351,6 @@ namespace Codelex.Ordenes
                     limpiarDetalle();
             }
 
-            /// <summary>
-            /// Limpia detalle.
-            /// </summary>
             private void limpiarDetalle()
             {
                 detalleMostrado = "";
@@ -449,10 +362,6 @@ namespace Codelex.Ordenes
                 actualizarAcciones(null);
             }
 
-            /// <summary>
-            /// Muestra detalle.
-            /// </summary>
-            /// <param name="fila">Fila con los datos.</param>
             private void mostrarDetalle(FilaOrden fila)
             {
                 try
@@ -502,10 +411,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Llena listas.
-            /// </summary>
-            /// <param name="ordenId">Identificador de orden.</param>
             private void llenarListas(string ordenId)
             {
                 DataTable tabla = gestionBD.listarDetalle(ordenId);
@@ -533,7 +438,7 @@ namespace Codelex.Ordenes
                     if (seccion == 2)
                         empleados.Add(texto);
                     else
-                        productos.Add(texto);   // productos (3) y equipos (4)
+                        productos.Add(texto);
                 }
 
                 if (actividades.Count == 0)
@@ -548,21 +453,11 @@ namespace Codelex.Ordenes
                 lstProductos.ItemsSource = productos;
             }
 
-            /// <summary>
-            /// Une lineas.
-            /// </summary>
-            /// <param name="lineas">Lineas.</param>
-            /// <returns>Texto resultante.</returns>
             private static string unirLineas(List<string> lineas)
             {
                 return string.Join(Environment.NewLine, lineas.Where(l => l.Trim() != ""));
             }
 
-            /// <summary>
-            /// Arma el texto del cliente que se muestra en el detalle de la orden.
-            /// </summary>
-            /// <param name="d">Fila con los datos de la orden.</param>
-            /// <returns>Texto resultante.</returns>
             private static string textoCliente(DataRow d)
             {
                 string empresa = ("" + d["nombre_empresa"]).Trim();
@@ -588,11 +483,6 @@ namespace Codelex.Ordenes
                 return unirLineas(lineas);
             }
 
-            /// <summary>
-            /// Arma el texto del lugar del servicio que se muestra en el detalle de la orden.
-            /// </summary>
-            /// <param name="d">Fila con los datos de la orden.</param>
-            /// <returns>Texto resultante.</returns>
             private static string textoLugar(DataRow d)
             {
                 string locacion = ("" + d["locacion"]).Trim();
@@ -615,13 +505,6 @@ namespace Codelex.Ordenes
                 return lineas.Count == 0 ? "Sin locación" : unirLineas(lineas);
             }
 
-            // Igual que el reporte de órdenes: vacío = sin evaluar, 1 = conforme, 0 = no conforme.
-            /// <summary>
-            /// Arma el texto del control de calidad que se muestra en el detalle de la orden.
-            /// </summary>
-            /// <param name="d">Fila con el detalle de la orden.</param>
-            /// <param name="estado">Estado actual de la orden.</param>
-            /// <returns>Texto con quién y cuándo aprobó el control, o su situación actual.</returns>
             private static string textoControl(DataRow d, string estado)
             {
                 if (d["control_calidad_fecha"] == DBNull.Value)
@@ -644,11 +527,6 @@ namespace Codelex.Ordenes
                 return texto;
             }
 
-            /// <summary>
-            /// Arma el texto de la conformidad del cliente que se muestra en el detalle de la orden.
-            /// </summary>
-            /// <param name="d">Fila con los datos de la orden.</param>
-            /// <returns>Texto resultante.</returns>
             private static string textoConformidad(DataRow d)
             {
                 if ("" + d["estado"] != "Completada")
@@ -660,11 +538,6 @@ namespace Codelex.Ordenes
                 return "Sin evaluar";
             }
 
-            /// <summary>
-            /// Arma el texto de la factura que se muestra en el detalle de la orden.
-            /// </summary>
-            /// <param name="d">Fila con los datos de la orden.</param>
-            /// <returns>Texto resultante.</returns>
             private static string textoFactura(DataRow d)
             {
                 if (d["factura_id"] is DBNull)
@@ -682,12 +555,7 @@ namespace Codelex.Ordenes
                 return unirLineas(lineas);
             }
 
-            // ---------- Cambio de estado ----------
 
-            /// <summary>
-            /// Actualiza acciones.
-            /// </summary>
-            /// <param name="fila">Fila con los datos.</param>
             private void actualizarAcciones(FilaOrden? fila)
             {
                 if (fila == null)
@@ -704,7 +572,6 @@ namespace Codelex.Ordenes
                     return;
                 }
 
-                // El control de calidad se hace con la orden en proceso; la conformidad se registra al completarla.
                 btnControlCalidad.Visibility = Visibility.Collapsed;
                 if (fila.Estado == "En proceso")
                     btnControlCalidad.Visibility = Visibility.Visible;
@@ -713,7 +580,6 @@ namespace Codelex.Ordenes
                 if (fila.Estado == "Completada")
                     panelConformidad.Visibility = Visibility.Visible;
 
-                // Crear factura: orden completada sin factura. Ver factura: orden completada con factura.
                 bool completada = fila.Estado == "Completada";
                 btnCrearFactura.Visibility = completada && facturaIdActual == 0 ? Visibility.Visible : Visibility.Collapsed;
                 btnVerFactura.Visibility = completada && facturaIdActual > 0 ? Visibility.Visible : Visibility.Collapsed;
@@ -730,21 +596,12 @@ namespace Codelex.Ordenes
                 actualizarBotonAplicar();
             }
 
-            /// <summary>
-            /// Abre el control de calidad de la orden seleccionada.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void controlCalidadClic(object sender, RoutedEventArgs e)
             {
                 if (dgOrdenes.SelectedItem is FilaOrden fila)
                     abrirControlCalidad(fila);
             }
 
-            /// <summary>
-            /// Abre el control de calidad: la orden solo se completa por aquí, cuando todas sus actividades están revisadas.
-            /// </summary>
-            /// <param name="fila">Orden que se va a revisar.</param>
             private void abrirControlCalidad(FilaOrden fila)
             {
                 if (fila.Estado != "En proceso")
@@ -757,34 +614,19 @@ namespace Codelex.Ordenes
                 ventana.Owner = this;
                 ventana.ShowDialog();
 
-                // Se recarga siempre: aunque no se complete, ya pudieron marcarse actividades.
                 cargarOrdenes(fila.OrdenId, true);
             }
 
-            /// <summary>
-            /// Registra que el cliente quedó conforme con el servicio.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void conformeClic(object sender, RoutedEventArgs e)
             {
                 guardarConformidad(true);
             }
 
-            /// <summary>
-            /// Registra que el cliente no quedó conforme con el servicio.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void noConformeClic(object sender, RoutedEventArgs e)
             {
                 guardarConformidad(false);
             }
 
-            /// <summary>
-            /// Guarda la conformidad del cliente y vuelve a mostrar el detalle de la orden.
-            /// </summary>
-            /// <param name="conforme">true si el cliente quedó conforme; false si no.</param>
             private void guardarConformidad(bool conforme)
             {
                 if (dgOrdenes.SelectedItem is not FilaOrden fila)
@@ -806,10 +648,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Llena la lista de cambio de estado con el estado actual y solo los estados que siguen.
-            /// </summary>
-            /// <param name="fila">Orden seleccionada.</param>
             private void llenarEstadosPermitidos(FilaOrden fila)
             {
                 List<string> permitidos = gestionBD.estadosSiguientes(fila.Estado);
@@ -828,9 +666,6 @@ namespace Codelex.Ordenes
                 }
             }
 
-            /// <summary>
-            /// Actualiza boton aplicar.
-            /// </summary>
             private void actualizarBotonAplicar()
             {
                 FilaOrden? fila = dgOrdenes.SelectedItem as FilaOrden;
@@ -840,21 +675,11 @@ namespace Codelex.Ordenes
                                              && nuevo != null && nuevo.id != fila.EstadoId;
             }
 
-            /// <summary>
-            /// Atiende el cambio de selección de cambiar estado.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void cambiarEstadoSeleccionCambiada(object sender, SelectionChangedEventArgs e)
             {
                 actualizarBotonAplicar();
             }
 
-            /// <summary>
-            /// Atiende el clic de aplicar estado.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void aplicarEstadoClic(object sender, RoutedEventArgs e)
             {
                 if (dgOrdenes.SelectedItem is not FilaOrden fila || cmbCambiarEstado.SelectedItem is not OpcionFiltro nuevo)
@@ -863,7 +688,6 @@ namespace Codelex.Ordenes
                 if (nuevo.id == fila.EstadoId)
                     return;
 
-                // Una orden no se completa con solo cambiar el estado: tiene que pasar por el control de calidad.
                 if (nuevo.texto == "Completada")
                 {
                     abrirControlCalidad(fila);
@@ -882,11 +706,6 @@ namespace Codelex.Ordenes
                 cambiarEstado(fila, nuevo.id);
             }
 
-            /// <summary>
-            /// Atiende el clic de cancelar orden.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void cancelarOrdenClic(object sender, RoutedEventArgs e)
             {
                 if (dgOrdenes.SelectedItem is not FilaOrden fila)
@@ -913,11 +732,6 @@ namespace Codelex.Ordenes
                 cambiarEstado(fila, canceladaId);
             }
 
-            /// <summary>
-            /// Explica qué pasa con el inventario al cancelar una orden, según su estado actual.
-            /// </summary>
-            /// <param name="estadoActual">Estado en que se encuentra la orden.</param>
-            /// <returns>Texto que se muestra en la confirmación.</returns>
             private string textoCancelacion(string estadoActual)
             {
                 if (estadoActual == "En proceso")
@@ -926,11 +740,6 @@ namespace Codelex.Ordenes
                 return "Los productos de la orden vuelven al inventario. La orden se conserva, pero ya no podrá cambiar de estado.";
             }
 
-            /// <summary>
-            /// Cambia estado.
-            /// </summary>
-            /// <param name="fila">Fila con los datos.</param>
-            /// <param name="estadoId">Identificador del estado.</param>
             private void cambiarEstado(FilaOrden fila, int estadoId)
             {
                 try
@@ -940,7 +749,6 @@ namespace Codelex.Ordenes
 
                     mostrarMensaje(guardado, mensaje);
 
-                    // Se recarga también si falló: casi siempre es porque la lista estaba desactualizada.
                     cargarOrdenes(fila.OrdenId, true);
                 }
                 catch (Exception ex)
@@ -949,13 +757,7 @@ namespace Codelex.Ordenes
                 }
             }
 
-        // ---------- Botones ----------
 
-            /// <summary>
-            /// Atiende el clic de crear factura.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void crearFacturaClic(object sender, RoutedEventArgs e)
             {
                 if (dgOrdenes.SelectedItem is not FilaOrden fila)
@@ -965,15 +767,9 @@ namespace Codelex.Ordenes
                 ventana.Owner = this;
                 ventana.ShowDialog();
 
-                // Al volver se relee la orden: si ya se facturó, el botón cambia a "Ver factura".
                 cargarOrdenes(fila.OrdenId, true);
             }
 
-            /// <summary>
-            /// Atiende el clic de ver factura.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void verFacturaClic(object sender, RoutedEventArgs e)
             {
                 if (facturaIdActual <= 0)
@@ -986,21 +782,11 @@ namespace Codelex.Ordenes
                     cargarOrdenes(fila.OrdenId, true);
             }
 
-            /// <summary>
-            /// Valida y guarda los cambios del registro seleccionado.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void actualizarClic(object sender, RoutedEventArgs e)
                 {
                     cargarOrdenes("", true);
                 }
 
-            /// <summary>
-            /// Atiende el clic de nueva orden.
-            /// </summary>
-            /// <param name="sender">Control que originó el evento.</param>
-            /// <param name="e">Datos del evento.</param>
             private void nuevaOrdenClic(object sender, RoutedEventArgs e)
             {
                 DataRow? cotizacion = SeleccionarCotizacion.elegir(this, "");
@@ -1014,7 +800,6 @@ namespace Codelex.Ordenes
                 cargarOrdenes("", false);
             }
 
-            // ---------- Ventana ----------
 
         }
 }

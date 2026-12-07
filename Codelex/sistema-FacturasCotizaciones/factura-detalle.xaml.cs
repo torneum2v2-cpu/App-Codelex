@@ -7,10 +7,6 @@ using System.Windows.Media;
 
 namespace Codelex.FacturasCotizaciones
 {
-    /// <summary>
-    /// Lógica de interacción para factura-detalle.xaml
-    /// Muestra (solo lectura) una factura ya emitida.
-    /// </summary>
     public partial class FacturaDetalle : VentanaCodelex
     {
         Facturacion facturaBD = new Facturacion();
@@ -22,10 +18,6 @@ namespace Codelex.FacturasCotizaciones
         DataTable lineasActuales = new DataTable();
         int abonoPorDeshacer = 0;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
-        /// <param name="facturaId">Identificador de factura.</param>
         public FacturaDetalle(int facturaId)
         {
             InitializeComponent();
@@ -35,11 +27,6 @@ namespace Codelex.FacturasCotizaciones
             Loaded += ventanaCargada;
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -52,9 +39,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Carga factura.
-        /// </summary>
         private void cargarFactura()
         {
             DataTable cabecera = facturaBD.obtenerFactura(facturaId);
@@ -109,7 +93,6 @@ namespace Codelex.FacturasCotizaciones
             dTipoLocacion.Text = vacio("" + f["tipo_locacion"]);
             dDireccion.Text = vacio("" + f["direccion"]);
 
-            // Detalle y totales
             DataTable lineas = facturaBD.detalleFactura(facturaId);
             lineasActuales = lineas;
             dgLineas.ItemsSource = lineas.DefaultView;
@@ -120,7 +103,6 @@ namespace Codelex.FacturasCotizaciones
                 subtotal += Convert.ToDecimal(linea["subtotal"]);
             }
 
-            // El total es el que quedó guardado en la factura; el ISV es la diferencia.
             decimal total = Convert.ToDecimal(f["precio_facturado"]);
             decimal isv = total - subtotal;
 
@@ -132,7 +114,6 @@ namespace Codelex.FacturasCotizaciones
             lblPagado.Text = facturaBD.dinero(Convert.ToDecimal(f["pagado"]));
             lblSaldo.Text = facturaBD.dinero(saldoActual);
 
-            // Cuotas y abonos (solo si la factura fue a crédito)
             if (("" + f["tipo_pago"]) == "Credito")
             {
                 facturaBD.actualizarCuotasVencidas();
@@ -144,7 +125,6 @@ namespace Codelex.FacturasCotizaciones
                 DataTable abonos = facturaBD.listarAbonos(facturaId);
                 dgAbonos.ItemsSource = abonos.DefaultView;
 
-                // El único abono que se puede deshacer es el último que sigue vigente.
                 abonoPorDeshacer = 0;
                 foreach (DataRow abono in abonos.Rows)
                 {
@@ -154,7 +134,6 @@ namespace Codelex.FacturasCotizaciones
 
                 btnDeshacer.Visibility = Visibility.Collapsed;
                 pnlDeshacer.Visibility = Visibility.Collapsed;
-                // Deshacer abonos y anular facturas es solo del administrador.
                 if (abonoPorDeshacer > 0 && estadoPago != "Anulada" && Sesion.esAdministrador())
                     btnDeshacer.Visibility = Visibility.Visible;
 
@@ -173,7 +152,6 @@ namespace Codelex.FacturasCotizaciones
                 pnlCuotas.Visibility = Visibility.Collapsed;
             }
 
-            // Una factura anulada ya no se puede anular ni pagar; se muestra el motivo.
             pnlAnular.Visibility = Visibility.Collapsed;
             if (estadoPago == "Anulada")
             {
@@ -192,11 +170,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de imprimir: arma el documento con los datos de la factura y abre el cuadro de impresión.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void imprimirClic(object sender, RoutedEventArgs e)
         {
             if (cabeceraActual == null)
@@ -232,11 +205,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de deshacer abono: muestra el cuadro para escribir el motivo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void deshacerClic(object sender, RoutedEventArgs e)
         {
             txtMotivoAbono.Text = "";
@@ -244,21 +212,11 @@ namespace Codelex.FacturasCotizaciones
             txtMotivoAbono.Focus();
         }
 
-        /// <summary>
-        /// Cierra el cuadro del motivo sin deshacer el abono.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarDeshacerClic(object sender, RoutedEventArgs e)
         {
             pnlDeshacer.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>
-        /// Valida el motivo, pide confirmación y deshace el último abono.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void confirmarDeshacerClic(object sender, RoutedEventArgs e)
         {
             string error = Validacion.validarMotivo(txtMotivoAbono.Text);
@@ -291,11 +249,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de anular: muestra el cuadro para escribir el motivo.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void anularClic(object sender, RoutedEventArgs e)
         {
             txtMotivo.Text = "";
@@ -303,21 +256,11 @@ namespace Codelex.FacturasCotizaciones
             txtMotivo.Focus();
         }
 
-        /// <summary>
-        /// Cierra el cuadro del motivo sin anular la factura.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void cancelarAnulacionClic(object sender, RoutedEventArgs e)
         {
             pnlAnular.Visibility = Visibility.Collapsed;
         }
 
-        /// <summary>
-        /// Valida el motivo, pide confirmación y anula la factura.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void confirmarAnulacionClic(object sender, RoutedEventArgs e)
         {
             string error = facturaBD.validarAnulacion(txtMotivo.Text);
@@ -350,11 +293,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de saldar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void saldarClic(object sender, RoutedEventArgs e)
         {
             string mensaje;
@@ -390,11 +328,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Atiende el clic de abono.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void abonoClic(object sender, RoutedEventArgs e)
         {
             RegistrarAbono ventana = new RegistrarAbono(facturaId, saldoActual);
@@ -415,11 +348,6 @@ namespace Codelex.FacturasCotizaciones
             }
         }
 
-        /// <summary>
-        /// Convierte un valor de fecha en texto dd/MM/yyyy, o un guion si no hay fecha.
-        /// </summary>
-        /// <param name="valor">Valor a usar.</param>
-        /// <returns>Fecha como dd/MM/yyyy, o un guion si no hay fecha.</returns>
         private static string fecha(object valor)
         {
             if (valor is DateTime fecha)
@@ -428,13 +356,7 @@ namespace Codelex.FacturasCotizaciones
             return "—";
         }
 
-        // ---------- Ventana ----------
 
-        /// <summary>
-        /// Cierra la ventana.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         protected override void salirClic(object sender, RoutedEventArgs e)
         {
             DialogResult = huboCambios;

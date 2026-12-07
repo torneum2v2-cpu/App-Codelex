@@ -13,20 +13,12 @@ namespace Codelex
         int productoActual = 0;
         int stockActual = 0;
 
-        /// <summary>
-        /// Inicializa la ventana y prepara sus controles.
-        /// </summary>
         public AjustarInventario()
         {
             InitializeComponent();
             tituloMensajes = "Ajustar inventario";
         }
 
-        /// <summary>
-        /// Prepara la ventana y carga los datos iniciales cuando termina de abrirse.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void ventanaCargada(object sender, RoutedEventArgs e)
         {
             try
@@ -46,27 +38,18 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Carga la lista de productos según el texto de búsqueda.
-        /// </summary>
         private void cargarProductos()
         {
             DataTable tabla = inventarioBD.listarProductos(txtBuscar.Text);
             dgProductos.ItemsSource = tabla.DefaultView;
         }
 
-        /// <summary>
-        /// Carga los últimos ajustes (del producto elegido o de todos).
-        /// </summary>
         private void cargarAjustes()
         {
             DataTable tabla = inventarioBD.listarAjustes(productoActual);
             dgAjustes.ItemsSource = tabla.DefaultView;
         }
 
-        /// <summary>
-        /// Limpia los campos del ajuste.
-        /// </summary>
         private void limpiarFormulario()
         {
             cmbTipo.SelectedIndex = -1;
@@ -75,21 +58,11 @@ namespace Codelex
             lblCantidad.Text = "Cantidad *";
         }
 
-        /// <summary>
-        /// Atiende el cambio de texto de buscar.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void buscarTextoCambiado(object sender, TextChangedEventArgs e)
         {
             buscarConRetraso(cargarProductos);
         }
 
-        /// <summary>
-        /// Atiende el cambio de selección de productos.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void productosSeleccionCambiada(object sender, SelectionChangedEventArgs e)
         {
             if (dgProductos.SelectedItem == null)
@@ -112,11 +85,6 @@ namespace Codelex
             }
         }
 
-        /// <summary>
-        /// Atiende el cambio de tipo de ajuste: cambia el texto de la cantidad.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void tipoSeleccionCambiado(object sender, SelectionChangedEventArgs e)
         {
             if (cmbTipo.SelectedItem == null)
@@ -130,21 +98,11 @@ namespace Codelex
                 lblCantidad.Text = "Cantidad a descontar *";
         }
 
-        /// <summary>
-        /// Limpia los datos del formulario.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void limpiarClic(object sender, RoutedEventArgs e)
         {
             limpiarFormulario();
         }
 
-        /// <summary>
-        /// Valida y guarda el ajuste, pidiendo confirmación antes.
-        /// </summary>
-        /// <param name="sender">Control que originó el evento.</param>
-        /// <param name="e">Datos del evento.</param>
         private void guardarClic(object sender, RoutedEventArgs e)
         {
             try
